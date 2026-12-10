@@ -157,9 +157,10 @@ export function setFieldErrors(
   errorContainer: HTMLElement,
   inputContainer: HTMLElement,
   input: HTMLInputElement,
-  errors: string[]
+  errors: string[],
+  invalid = errors.length > 0
 ): void {
-  setFieldInvalidStyle(inputContainer, input, errors.length > 0);
+  setFieldInvalidStyle(inputContainer, input, invalid);
 
   // Only the first failing rule is shown. The container is a live region:
   // rebuilding it with the same message would announce it again on every

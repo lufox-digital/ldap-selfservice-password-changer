@@ -12,7 +12,7 @@
  */
 
 import { buildChecklistValidators, buildPolicyRules, type PolicyOpts, type PolicyRule } from "./validators.js";
-import { isLufoxPreset, setFieldErrors, setFieldInvalidStyle } from "./error-utils.js";
+import { isLufoxPreset, setFieldErrors } from "./error-utils.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -180,9 +180,9 @@ export function bindPolicyChecklist(
       errorContainer,
       inputContainer,
       field.input,
-      errors.filter((e) => !covered.has(e))
+      errors.filter((e) => !covered.has(e)),
+      errors.length > 0
     );
-    setFieldInvalidStyle(inputContainer, field.input, errors.length > 0);
   };
 
   return update;
