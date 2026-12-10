@@ -118,7 +118,7 @@ Comprehensive ARIA implementation:
   <!-- Password reveal -->
   <button aria-label="Show password" aria-pressed="false">
     <!-- Form validation -->
-    <input aria-invalid="false" aria-describedby="password-policy-length password-policy-numbers errors-new_password" />
+    <input aria-invalid="false" aria-describedby="errors-new_password password-policy-length password-policy-numbers" />
   </button>
 </button>
 ```
@@ -145,7 +145,7 @@ A field that needs a hint shows it permanently below its label, for example the 
 
 - **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
 - **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
-- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the password contains the username or matches the current password) appears as inline error text, which the description also includes
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the password contains the username or matches the current password) appears as inline error text. The description reads that error container first, then one item per rule; which rules exist depends on the configured minimums, so the ids in the example above vary
 
 ### 7. Password Manager Support
 
