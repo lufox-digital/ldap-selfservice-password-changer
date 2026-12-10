@@ -96,6 +96,10 @@ const invalidResetLinkKey = "invalidResetLink"
 // locked; the reset page shows it in place of the form.
 const resetButLockedKey = "resetButLocked"
 
+// passwordResetKey names the server's success text for a reset, which the
+// reset page shows in its success state.
+const passwordResetKey = "passwordReset"
+
 // InputOpts holds configuration for rendering HTML input fields with validation and accessibility attributes.
 type InputOpts struct {
 	Name         string
@@ -244,6 +248,7 @@ func RenderResetPassword(opts *options.Opts) ([]byte, error) {
 		brandingKey:         brandingFor(opts),
 		invalidResetLinkKey: rpchandler.MsgInvalidResetLink,
 		resetButLockedKey:   rpchandler.MsgResetButLocked,
+		passwordResetKey:    rpchandler.MsgPasswordReset,
 	}
 	return renderTemplate("reset-password", rawResetPassword, data)
 }

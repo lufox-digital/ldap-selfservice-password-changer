@@ -17,8 +17,10 @@ const MsgInvalidResetLink = "This reset link is invalid or has expired. Request 
 // errInvalidResetLink is returned for every token failure; see MsgInvalidResetLink.
 var errInvalidResetLink error = userError(MsgInvalidResetLink)
 
-// msgPasswordReset is the success message returned after a password reset.
-const msgPasswordReset = "Your password has been reset. You can now sign in with your new password."
+// MsgPasswordReset is the success message returned after a password reset. It
+// is exported because the reset page renders the same text for its success
+// state.
+const MsgPasswordReset = "Your password has been reset. You can now sign in with your new password."
 
 // resetPassword handles completing a password reset with a valid token.
 func (h *Handler) resetPassword(params []string) ([]string, error) {
@@ -106,7 +108,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	slog.Info("password_reset_completed", "username", token.Username, "email", token.Email)
 
 	// Return success message
-	return []string{msgPasswordReset}, nil
+	return []string{MsgPasswordReset}, nil
 }
 
 // resetClient returns the reset LDAP client, creating it on first use. Lazy
