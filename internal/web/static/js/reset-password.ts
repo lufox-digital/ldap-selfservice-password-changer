@@ -137,8 +137,12 @@ export const init = (opts: Opts) => {
   const policyList = document.querySelector<HTMLUListElement>("#password-policy");
   const newPasswordField = fields.find((f) => f.name === "new_password");
   const policyUpdater = policyList && newPasswordField ? renderPolicyList(policyList, buildPolicyRules(opts)) : null;
-  if (policyUpdater && newPasswordField) {
+  if (policyList && policyUpdater && newPasswordField) {
     policyUpdater(newPasswordField.getValue());
+    // The field has no hint and its inline error text is suppressed, so the
+    // checklist is its description: without this, focus announces no rules.
+    const describedBy = newPasswordField.input.getAttribute("aria-describedby") ?? "";
+    newPasswordField.input.setAttribute("aria-describedby", `${policyList.id} ${describedBy}`.trim());
     newPasswordField.paint = (errors) => {
       newPasswordField.paintBorderOnly(errors.length > 0);
     };

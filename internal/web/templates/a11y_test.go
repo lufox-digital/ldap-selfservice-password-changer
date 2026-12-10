@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 
+	"golang.org/x/net/html"
+
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 )
 
@@ -32,27 +34,119 @@ func TestA11y_PrimaryButtonKeepsItsNameWhileLoading(t *testing.T) {
 // The button keeps one background in both modes; blue-800 also meets the
 // repository's 7:1 target.
 func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
-	for name, html := range renderAllPages(t, options.DefaultBranding()) {
-		if strings.Contains(html, "dark:bg-blue-500") {
-			t.Errorf("%s: dark mode must not lighten the primary button", name)
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		buttons := elementsWhere(t, page, func(n *html.Node) bool {
+			return n.Data == "button" && attrValue(n, "type") == "submit"
+		})
+		if len(buttons) != 1 {
+			t.Fatalf("%s: want 1 submit button, found %d", name, len(buttons))
 		}
-		if !strings.Contains(html, "bg-blue-800") {
+		classes := classTokens(buttons[0])
+		if !classes["bg-blue-800"] {
 			t.Errorf("%s: primary button should use bg-blue-800", name)
+		}
+		for token := range classes {
+			if strings.HasPrefix(token, "dark:bg-") || strings.HasPrefix(token, "dark:hover:bg-") {
+				t.Errorf("%s: dark mode must not override the primary button background (%s)", name, token)
+			}
 		}
 	}
 }
 
-// An empty input is recognizable only by its border, so the border needs 3:1
-// against the card (WCAG 1.4.11); gray-300 measured 1.47:1.
-func TestA11y_InputBorderIsVisible(t *testing.T) {
-	for name, html := range renderAllPages(t, options.DefaultBranding()) {
-		if strings.Contains(html, "border-gray-300 bg-white") {
-			t.Errorf("%s: input border still uses gray-300", name)
+// An empty input is recognizable only by its border, and an icon-only button
+// only by its border, so each border needs 3:1 against the card (WCAG 1.4.11);
+// gray-300 measured 1.47:1. The icons sit centered in the fixed-size buttons.
+func TestA11y_InputAndButtonBordersAreVisible(t *testing.T) {
+	wantReveal := map[string]int{"index": 3, "reset-password": 2, "forgot-password": 0}
+
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		containers := elementsWhere(t, page, func(n *html.Node) bool {
+			return n.Data == "div" && attrValue(n, "data-purpose") == "inputContainer"
+		})
+		reveals := elementsWhere(t, page, func(n *html.Node) bool {
+			return n.Data == "button" && attrValue(n, "data-purpose") == "reveal"
+		})
+		toolbar := elementsWhere(t, page, func(n *html.Node) bool {
+			id := attrValue(n, "id")
+			return n.Data == "button" && (id == "densityToggle" || id == "themeToggle")
+		})
+
+		if len(containers) == 0 {
+			t.Errorf("%s: no input container found", name)
 		}
-		if !strings.Contains(html, "border-2 border-gray-500 bg-white") {
-			t.Errorf("%s: input border should use gray-500", name)
+		if len(reveals) != wantReveal[name] {
+			t.Errorf("%s: want %d reveal buttons, found %d", name, wantReveal[name], len(reveals))
+		}
+		if len(toolbar) != 2 {
+			t.Errorf("%s: want 2 toolbar buttons, found %d", name, len(toolbar))
+		}
+
+		for _, n := range containers {
+			assertVisibleBorder(t, name+" input container", classTokens(n))
+		}
+		for _, n := range append(reveals, toolbar...) {
+			what := name + " button " + attrValue(n, "id") + attrValue(n, "data-purpose")
+			classes := classTokens(n)
+			assertVisibleBorder(t, what, classes)
+			for _, token := range []string{"flex", "items-center", "justify-center"} {
+				if !classes[token] {
+					t.Errorf("%s: icon must be centered (missing %s)", what, token)
+				}
+			}
 		}
 	}
+}
+
+func assertVisibleBorder(t *testing.T, what string, classes map[string]bool) {
+	t.Helper()
+	for _, token := range []string{"border-2", "border-gray-500", "dark:border-gray-400"} {
+		if !classes[token] {
+			t.Errorf("%s: border should carry %s", what, token)
+		}
+	}
+	if classes["border-gray-300"] {
+		t.Errorf("%s: border still uses gray-300", what)
+	}
+}
+
+// elementsWhere parses page and returns every element for which match is true.
+// Class attributes contain ">" (arbitrary variants), so a regex over the tag
+// text would cut them short.
+func elementsWhere(t *testing.T, page string, match func(*html.Node) bool) []*html.Node {
+	t.Helper()
+	doc, err := html.Parse(strings.NewReader(page))
+	if err != nil {
+		t.Fatalf("parse page: %v", err)
+	}
+	var found []*html.Node
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		if n.Type == html.ElementNode && match(n) {
+			found = append(found, n)
+		}
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
+			walk(c)
+		}
+	}
+	walk(doc)
+	return found
+}
+
+func attrValue(n *html.Node, key string) string {
+	for _, a := range n.Attr {
+		if a.Key == key {
+			return a.Val
+		}
+	}
+	return ""
+}
+
+func classTokens(n *html.Node) map[string]bool {
+	tokens := map[string]bool{}
+	for _, token := range strings.Fields(attrValue(n, "class")) {
+		tokens[token] = true
+	}
+	return tokens
 }
 
 // Hints are shown permanently and referenced by aria-describedby; there is no
@@ -80,6 +174,24 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 		}
 		if strings.Contains(html, "compact:text-[11px]") || strings.Contains(html, "font-semibold text-gray-900 uppercase") {
 			t.Errorf("%s: field labels should be 14px and not uppercase", name)
+		}
+	}
+}
+
+// The forgot-password field accepts a username in "username" and "both"
+// mode, and then shows the same format hint as the change-password page.
+func TestA11y_ForgotPasswordUsernameHint(t *testing.T) {
+	for _, mode := range []options.ResetIdentifierMode{options.ResetIdentifierUsername, options.ResetIdentifierBoth} {
+		raw, err := RenderForgotPassword(&options.Opts{Branding: options.DefaultBranding(), ResetIdentifierMode: mode})
+		if err != nil {
+			t.Fatalf("%s: render: %v", mode, err)
+		}
+		page := string(raw)
+		if !strings.Contains(page, `<p id="help-email"`) || !strings.Contains(page, "for example firstname.lastname") {
+			t.Errorf("%s: the username format hint must be rendered as visible text", mode)
+		}
+		if !strings.Contains(page, `aria-describedby="help-email errors-email"`) {
+			t.Errorf("%s: the input must reference its hint", mode)
 		}
 	}
 }
