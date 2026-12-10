@@ -54,4 +54,14 @@ func TestChrome_CompanionIsNotATabStop(t *testing.T) {
 	if !strings.Contains(tag, `tabindex="-1"`) {
 		t.Errorf("companion should carry tabindex=\"-1\": %s", tag)
 	}
+	// Its label becomes the shadow button's accessible name. Without a tab
+	// stop the arrow keys are out of keyboard reach, so the label must not
+	// offer them.
+	label := regexp.MustCompile(`\blabel="([^"]*)"`).FindStringSubmatch(tag)
+	if label == nil || label[1] == "" {
+		t.Fatalf("companion should carry a label: %s", tag)
+	}
+	if strings.Contains(strings.ToLower(label[1]), "arrow") {
+		t.Errorf("companion label advertises keys that cannot be reached: %q", label[1])
+	}
 }
