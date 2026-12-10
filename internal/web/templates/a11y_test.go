@@ -75,9 +75,13 @@ func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
 	wantButtons := map[string]int{"index": 3 + 2, "reset-password": 2 + 2, "forgot-password": 0 + 2}
 
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		want, ok := wantButtons[name]
+		if !ok {
+			t.Fatalf("%s: no expected button count for this page", name)
+		}
 		buttons := elementsWhere(t, page, isIconButton)
-		if len(buttons) != wantButtons[name] {
-			t.Errorf("%s: want %d reveal and toolbar buttons, found %d", name, wantButtons[name], len(buttons))
+		if len(buttons) != want {
+			t.Errorf("%s: want %d reveal and toolbar buttons, found %d", name, want, len(buttons))
 		}
 		for _, n := range buttons {
 			what := name + " button " + attrValue(n, "id") + attrValue(n, "data-purpose")
@@ -139,8 +143,9 @@ func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
 // The password checklist is text the user must read; it stays 14px in both
 // densities, like labels and error text.
 func TestA11y_PolicyChecklistIs14px(t *testing.T) {
+	pages := renderAllPages(t, options.DefaultBranding())
 	for _, name := range []string{"index", "reset-password"} {
-		page := renderAllPages(t, options.DefaultBranding())[name]
+		page := pages[name]
 		lists := elementsWhere(t, page, func(n *html.Node) bool { return attrValue(n, "id") == "password-policy" })
 		if len(lists) != 1 {
 			t.Fatalf("%s: want 1 password policy list, found %d", name, len(lists))
