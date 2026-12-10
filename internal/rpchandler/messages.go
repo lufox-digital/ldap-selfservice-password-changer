@@ -8,8 +8,8 @@ type userError string
 func (e userError) Error() string { return string(e) }
 
 // Texts of the errors the forms show. An unknown user and a wrong current
-// password share msgChangeFailed, so the response does not reveal which
-// accounts exist.
+// password share msgChangeFailed, so the text of the response does not reveal
+// which accounts exist. The response time still can; see msgChangeFailed.
 const (
 	msgUsernameRequired = "Enter your username."
 	// #nosec G101 -- prompt text, not a credential

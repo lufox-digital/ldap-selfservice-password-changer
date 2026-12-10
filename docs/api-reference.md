@@ -125,7 +125,7 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 
 **HTTP Status**: 500 Internal Server Error
 
-Every error of the directory change returns this one text: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. The cause is logged as `password_change_failed`.
+Every error of the directory change returns this one text: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. The text does not reveal it; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. The cause is logged as `password_change_failed`.
 
 ##### Invalid Method
 

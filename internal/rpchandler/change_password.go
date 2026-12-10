@@ -12,8 +12,10 @@ const msgPasswordChanged = "password changed successfully"
 // username or current password, a new password the directory's own policy
 // rejects (history, minimum age, complexity), or a directory that cannot be
 // reached. Errors after the user lookup (an outage, a required TLS layer)
-// would otherwise tell an unknown user from a known one, so the text names
-// all causes and asserts none.
+// would otherwise tell an unknown user from a known one by the text, so the
+// text names all causes and asserts none. The response time can still tell
+// them apart: an unknown user fails at the lookup, a known one goes on to the
+// change.
 const msgChangeFailed = "We could not change your password. " +
 	"Check your username and current password and try again. " +
 	"If they are correct, the new password may not meet your organization's password rules, " +
@@ -53,7 +55,7 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 
 	if err := c.ldap.ChangePasswordForSAMAccountName(sAMAccountName, currentPassword, newPassword); err != nil {
 		slog.Error("password_change_failed", "username", sAMAccountName, "error", err)
-		// One text for every cause, so the response does not reveal which
+		// One text for every cause, so the text does not reveal which
 		// accounts exist; the log above keeps the cause.
 		return nil, userError(msgChangeFailed)
 	}
