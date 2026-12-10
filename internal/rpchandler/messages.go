@@ -11,15 +11,17 @@ func (e userError) Error() string { return string(e) }
 // password share msgChangeFailed, so the response does not reveal which
 // accounts exist.
 const (
-	msgUsernameRequired     = "Enter your username."
+	msgUsernameRequired = "Enter your username."
+	// #nosec G101 -- prompt text, not a credential
 	msgCurrentPasswordEmpty = "Enter your current password."
 	msgNewPasswordEmpty     = "Enter a new password."
-	msgPasswordUnchanged    = "Choose a new password that is different from your current one."
-	msgPasswordHasUsername  = "The new password must not contain your username."
-	msgBadRequest           = "The request was incomplete. Reload the page and try again."
-	msgUnknownMethod        = "The request was not understood. Reload the page and try again."
-	msgResetDisabled        = "Password reset is not available here. Contact your administrator."
-	msgResetUnavailable     = "Password reset is not set up correctly on this server. " +
+	// #nosec G101 -- prompt text, not a credential
+	msgPasswordUnchanged   = "Choose a new password that is different from your current one."
+	msgPasswordHasUsername = "The new password must not contain your username."
+	msgBadRequest          = "The request was incomplete. Reload the page and try again."
+	msgUnknownMethod       = "The request was not understood. Reload the page and try again."
+	msgResetDisabled       = "Password reset is not available here. Contact your administrator."
+	msgResetUnavailable    = "Password reset is not set up correctly on this server. " +
 		"Contact your administrator."
 	msgResetFailed = "We could not reset your password. " +
 		"Try again, and contact your administrator if this keeps happening."
