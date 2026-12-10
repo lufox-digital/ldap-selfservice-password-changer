@@ -83,3 +83,17 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 		}
 	}
 }
+
+// A text input's intrinsic width is about 20 characters, and the card takes
+// its width from its content. Without w-full and min-w-0 the password rows
+// push the card past a 320px viewport in comfortable mode (WCAG 1.4.10).
+func TestA11y_InputRowCanShrink(t *testing.T) {
+	for name, html := range renderAllPages(t, options.DefaultBranding()) {
+		if !strings.Contains(html, `class="w-full min-w-0 flex-1 bg-transparent`) {
+			t.Errorf("%s: the input must be allowed to shrink (min-w-0)", name)
+		}
+		if !strings.Contains(html, "compact:h-9 min-w-0 flex-1") {
+			t.Errorf("%s: the input container must be allowed to shrink (min-w-0)", name)
+		}
+	}
+}
