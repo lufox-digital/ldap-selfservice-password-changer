@@ -26,5 +26,28 @@ function initTheme(): void {
   }
 }
 
+/**
+ * Keeps the browser chrome in step with the page theme. A theme-color meta
+ * tag that carries data-light and data-dark (the Lufox preset) gets the value
+ * for the dark class on html whenever that class changes, whether this script,
+ * the theme toggle or a system preference change set it. Without those
+ * attributes the tag has one color for both themes and is left alone.
+ */
+function syncThemeColor(): void {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][data-dark]');
+  if (!meta) {
+    return;
+  }
+  const update = (): void => {
+    const color = document.documentElement.classList.contains("dark") ? meta.dataset["dark"] : meta.dataset["light"];
+    if (color) {
+      meta.content = color;
+    }
+  };
+  update();
+  new MutationObserver(update).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+}
+
 // Run immediately (before DOMContentLoaded to prevent flash)
 initTheme();
+syncThemeColor();

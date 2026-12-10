@@ -49,8 +49,17 @@ func TestTheme_LufoxMarksThePageAndPreloadsItsFonts(t *testing.T) {
 				t.Errorf("%s: no preload for %s", name, font)
 			}
 		}
-		if !strings.Contains(html, `content="#F5F3EE" media="(prefers-color-scheme: light)"`) {
-			t.Errorf("%s: theme-color does not follow the preset", name)
+		// One tag that theme-init.ts switches with the dark class: the page
+		// theme can differ from the system preference a media query follows.
+		metas := regexp.MustCompile(`<meta name="theme-color"[^>]*>`).FindAllString(html, -1)
+		if len(metas) != 1 {
+			t.Fatalf("%s: want one theme-color tag, got %v", name, metas)
+		}
+		if strings.Contains(metas[0], "media=") {
+			t.Errorf("%s: theme-color follows the system preference, not the page theme: %s", name, metas[0])
+		}
+		if !strings.Contains(metas[0], `content="#F5F3EE" data-light="#F5F3EE" data-dark="#15171C"`) {
+			t.Errorf("%s: theme-color does not carry the preset's light and dark values: %s", name, metas[0])
 		}
 	}
 }
