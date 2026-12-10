@@ -11,8 +11,8 @@
  * string concatenation. Rule labels reach the DOM via textContent.
  */
 
-import { isLufoxPreset } from "./error-utils.js";
-import type { PolicyRule } from "./validators.js";
+import { buildChecklistValidators, buildPolicyRules, type PolicyOpts, type PolicyRule } from "./validators.js";
+import { isLufoxPreset, setFieldErrors, setFieldInvalidStyle } from "./error-utils.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -124,13 +124,56 @@ export function renderPolicyList(list: HTMLElement, rules: PolicyRule[]): (value
 }
 
 /**
- * Make the checklist the input's description: reference each rule item by
- * id, ahead of whatever the input already references (its error container).
- * The items are referenced one by one because the list's own aria-label
- * would otherwise replace their text in the description.
+ * Make the checklist part of the input's description, after whatever the
+ * input already references (its error container, so a blocking reason is
+ * read before the rules). The rule items are referenced one by one because
+ * the list's own aria-label would otherwise replace their text.
  */
-export function describeInputByPolicyList(input: HTMLInputElement, list: HTMLElement): void {
+function describeInputByPolicyList(input: HTMLInputElement, list: HTMLElement): void {
   const ruleIds = Array.from(list.querySelectorAll("li"), (li) => li.id).filter((id) => id.length > 0);
   const describedBy = input.getAttribute("aria-describedby") ?? "";
-  input.setAttribute("aria-describedby", [...ruleIds, describedBy].join(" ").trim());
+  input.setAttribute("aria-describedby", [describedBy, ...ruleIds].join(" ").trim());
+}
+
+export interface ChecklistField {
+  label: string;
+  input: HTMLInputElement;
+  getValue: () => string;
+  paint: (errors: string[]) => void;
+}
+
+/**
+ * Attach the live checklist to a password field: render the rules, make them
+ * part of the field's description, and replace the field's paint() so that
+ * its inline text shows only the errors no checklist row covers (e.g. the
+ * password contains the username). Border and aria-invalid still follow
+ * every error. Returns the updater to call on every keystroke.
+ */
+export function bindPolicyChecklist(
+  list: HTMLElement,
+  field: ChecklistField,
+  opts: PolicyOpts
+): (value: string) => void {
+  const update = renderPolicyList(list, buildPolicyRules(opts));
+  const checklistValidators = buildChecklistValidators(opts, field.label);
+  update(field.getValue());
+  describeInputByPolicyList(field.input, list);
+
+  const inputContainer = field.input.closest<HTMLElement>('[data-purpose="inputContainer"]');
+  const errorContainer = document.getElementById(`errors-${field.input.name}`);
+  if (!inputContainer || !errorContainer) throw new Error(`Containers for "${field.input.name}" do not exist`);
+
+  field.paint = (errors) => {
+    const value = field.getValue();
+    const covered = new Set(checklistValidators.map((v) => v(value)));
+    setFieldErrors(
+      errorContainer,
+      inputContainer,
+      field.input,
+      errors.filter((e) => !covered.has(e))
+    );
+    setFieldInvalidStyle(inputContainer, field.input, errors.length > 0);
+  };
+
+  return update;
 }

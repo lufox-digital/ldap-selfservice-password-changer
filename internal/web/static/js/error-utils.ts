@@ -141,11 +141,18 @@ export function setFieldErrors(
   input: HTMLInputElement,
   errors: string[]
 ): void {
-  // Clear existing errors using safe DOM method
-  errorContainer.replaceChildren();
-
   setFieldInvalidStyle(inputContainer, input, errors.length > 0);
 
-  const first = errors[0];
-  if (first) errorContainer.appendChild(createErrorElement(first));
+  // Only the first failing rule is shown. The container is a live region:
+  // rebuilding it with the same message would announce it again on every
+  // keystroke.
+  const wanted = errors.slice(0, 1);
+  const shown = Array.from(errorContainer.children, (el) => el.textContent);
+  if (shown.length === wanted.length && shown.every((text, i) => text === wanted[i])) return;
+
+  // Clear existing errors using safe DOM method
+  errorContainer.replaceChildren();
+  for (const error of wanted) {
+    errorContainer.appendChild(createErrorElement(error));
+  }
 }

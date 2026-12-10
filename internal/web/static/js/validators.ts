@@ -280,3 +280,15 @@ export const buildPolicyRules = (opts: PolicyOpts): PolicyRule[] => {
   }
   return rules;
 };
+
+/**
+ * The validators behind the checklist rows of buildPolicyRules, producing
+ * the error messages those rows stand for. Keep both lists in step.
+ */
+export const buildChecklistValidators = (opts: PolicyOpts, fieldName: string): ((v: string) => string)[] => [
+  mustBeLongerThan(opts.minLength, fieldName),
+  mustIncludeNumbers(opts.minNumbers, fieldName),
+  mustIncludeSymbols(opts.minSymbols, fieldName),
+  mustIncludeUppercase(opts.minUppercase, fieldName),
+  mustIncludeLowercase(opts.minLowercase, fieldName)
+];

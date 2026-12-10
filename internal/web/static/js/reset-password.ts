@@ -1,23 +1,8 @@
-import {
-  buildPolicyRules,
-  mustBeLongerThan,
-  mustIncludeLowercase,
-  mustIncludeNumbers,
-  mustIncludeSymbols,
-  mustIncludeUppercase,
-  mustMatchNewPassword,
-  mustNotBeEmpty
-} from "./validators.js";
+import { buildChecklistValidators, mustMatchNewPassword, mustNotBeEmpty } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
 import { bindSubmit, showSuccess } from "./form-submit.js";
-import {
-  type FieldError,
-  setFieldErrors,
-  setFieldInvalidStyle,
-  setSubmitError,
-  updateErrorSummary
-} from "./error-utils.js";
-import { describeInputByPolicyList, renderPolicyList } from "./policy-ui.js";
+import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
+import { bindPolicyChecklist } from "./policy-ui.js";
 import {
   ensureTurnstileWidget,
   getTurnstileToken,
@@ -73,17 +58,12 @@ export const init = (opts: Opts) => {
 
   type Field = [string, string, ((v: string) => string)[]];
 
-  // The validators the live checklist shows as rows (see buildPolicyRules).
-  const newPasswordChecklistValidators = [
-    mustBeLongerThan(opts.minLength, "New Password"),
-    mustIncludeNumbers(opts.minNumbers, "New Password"),
-    mustIncludeSymbols(opts.minSymbols, "New Password"),
-    mustIncludeUppercase(opts.minUppercase, "New Password"),
-    mustIncludeLowercase(opts.minLowercase, "New Password")
-  ];
-
   const fieldsWithValidators = [
-    ["new_password", "New Password", [mustNotBeEmpty("New Password"), ...newPasswordChecklistValidators]],
+    [
+      "new_password",
+      "New Password",
+      [mustNotBeEmpty("New Password"), ...buildChecklistValidators(opts, "New Password")]
+    ],
     [
       "confirm_password",
       "Confirm New Password",
@@ -108,11 +88,6 @@ export const init = (opts: Opts) => {
     const paint = (errors: string[]) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };
-    // Border and aria-invalid follow every error; the text shows only `shown`.
-    const paintPartial = (invalid: boolean, shown: string[]) => {
-      setFieldErrors(errorContainer, inputContainer, input, shown);
-      setFieldInvalidStyle(inputContainer, input, invalid);
-    };
 
     if (revealButton) {
       revealButton.addEventListener("click", (e) => {
@@ -126,30 +101,12 @@ export const init = (opts: Opts) => {
       });
     }
 
-    return { name, label, input, getValue, getErrors, paint, paintPartial };
+    return { name, label, input, getValue, getErrors, paint };
   });
 
-  // Live policy checklist tied to the New Password field. When present, it
-  // becomes the visual source of truth for password-rule violations — we
-  // suppress the field's inline error text so the user doesn't see the
-  // same rules twice (the red border + aria-invalid still flip on).
   const policyList = document.querySelector<HTMLUListElement>("#password-policy");
   const newPasswordField = fields.find((f) => f.name === "new_password");
-  const policyUpdater = policyList && newPasswordField ? renderPolicyList(policyList, buildPolicyRules(opts)) : null;
-  if (policyList && policyUpdater && newPasswordField) {
-    policyUpdater(newPasswordField.getValue());
-    describeInputByPolicyList(newPasswordField.input, policyList);
-    // Show inline only the errors no checklist row covers (e.g. the password
-    // contains the username); the checklist already shows the others.
-    newPasswordField.paint = (errors) => {
-      const value = newPasswordField.getValue();
-      const covered = new Set(newPasswordChecklistValidators.map((v) => v(value)));
-      newPasswordField.paintPartial(
-        errors.length > 0,
-        errors.filter((e) => !covered.has(e))
-      );
-    };
-  }
+  const policyUpdater = policyList && newPasswordField ? bindPolicyChecklist(policyList, newPasswordField, opts) : null;
 
   const touched = new Set<string>();
 
