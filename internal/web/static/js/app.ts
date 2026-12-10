@@ -67,7 +67,7 @@ export const init = (opts: Opts) => {
     [
       "new_password",
       "New Password",
-      [mustNotBeEmpty("New Password"), ...buildChecklistValidators(opts, "New Password"), ...newPasswordCrossChecks]
+      [mustNotBeEmpty("New Password"), ...newPasswordCrossChecks, ...buildChecklistValidators(opts, "New Password")]
     ],
     [
       "confirm_password",
@@ -116,12 +116,25 @@ export const init = (opts: Opts) => {
   const touched = new Set<string>();
   const newPasswordErrors = document.getElementById("errors-new_password");
   const dependsOnOtherFields = (name: string) => name === "username" || name === "current_password";
+  // True while the username or current password is being typed: New Password
+  // then holds back cross-field errors it does not show yet until that blur.
+  let crossChecksDeferred = false;
+
+  // The errors a field shows; the inline errors and the summary both use it,
+  // so they never disagree.
+  const visibleErrors = (f: (typeof fields)[number]): string[] => {
+    const errors = f.getErrors();
+    if (f !== newPasswordField || !crossChecksDeferred) return errors;
+    const value = f.getValue();
+    const crossErrors = new Set(newPasswordCrossChecks.map((v) => v(value)));
+    const shown = new Set(Array.from(newPasswordErrors?.children ?? [], (el) => el.textContent));
+    return errors.filter((err) => !crossErrors.has(err) || shown.has(err));
+  };
 
   const buildSummary = (): FieldError[] => {
     const out: FieldError[] = [];
     for (const f of fields) {
-      const errs = f.getErrors();
-      const first = errs[0];
+      const first = visibleErrors(f)[0];
       if (first) out.push({ fieldId: f.input.id, label: f.label, error: first });
     }
     return out;
@@ -143,6 +156,7 @@ export const init = (opts: Opts) => {
       const f = fields.find((x) => x.input === target);
       if (!f) return;
       touched.add(f.name);
+      if (dependsOnOtherFields(f.name)) crossChecksDeferred = false;
       f.paint(f.getErrors());
       // Leaving the username or current password settles New Password's
       // cross-field errors, including ones that newly apply.
@@ -164,6 +178,7 @@ export const init = (opts: Opts) => {
 
     const target = e.target as HTMLElement;
     const f = fields.find((x) => x.input === target);
+    if (f) crossChecksDeferred = dependsOnOtherFields(f.name);
     if (f && touched.has(f.name)) f.paint(f.getErrors());
 
     if (f?.name === "new_password") {
@@ -175,11 +190,8 @@ export const init = (opts: Opts) => {
     // New Password errors that no longer apply: adding them per keystroke
     // would flash the alert in and out ("j" matches, "jo" does not).
     // Blur adds the ones that newly apply.
-    if (f && dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
-      const value = newPasswordField.getValue();
-      const crossErrors = new Set(newPasswordCrossChecks.map((v) => v(value)));
-      const shown = new Set(Array.from(newPasswordErrors?.children ?? [], (el) => el.textContent));
-      newPasswordField.paint(newPasswordField.getErrors().filter((err) => !crossErrors.has(err) || shown.has(err)));
+    if (crossChecksDeferred && newPasswordField && touched.has("new_password")) {
+      newPasswordField.paint(visibleErrors(newPasswordField));
     }
 
     if (!errorSummary.classList.contains("hidden")) {
@@ -189,6 +201,7 @@ export const init = (opts: Opts) => {
 
   const handleSubmit = async (e: SubmitEvent): Promise<void> => {
     e.preventDefault();
+    crossChecksDeferred = false;
 
     // Paint every field red; the user is trying to submit, so they should
     // see all the work that's left.
