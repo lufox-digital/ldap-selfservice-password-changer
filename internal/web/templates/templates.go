@@ -9,6 +9,7 @@ import (
 	"io/fs"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/rpchandler"
 	webstatic "github.com/netresearch/ldap-selfservice-password-changer/internal/web/static"
 )
 
@@ -86,6 +87,10 @@ const optsKey = "opts"
 // The header, footer and page title templates are invoked with this value
 // directly rather than the whole data map, so they stay usable in isolation.
 const brandingKey = "branding"
+
+// invalidResetLinkKey names the text the reset page shows for a link without
+// a token: the server's own text for an invalid link, so both read the same.
+const invalidResetLinkKey = "invalidResetLink"
 
 // InputOpts holds configuration for rendering HTML input fields with validation and accessibility attributes.
 type InputOpts struct {
@@ -231,8 +236,9 @@ func RenderForgotPassword(opts *options.Opts) ([]byte, error) {
 // RenderResetPassword renders the password reset completion page with the provided configuration options.
 func RenderResetPassword(opts *options.Opts) ([]byte, error) {
 	data := map[string]any{
-		optsKey:     opts,
-		brandingKey: brandingFor(opts),
+		optsKey:             opts,
+		brandingKey:         brandingFor(opts),
+		invalidResetLinkKey: rpchandler.MsgInvalidResetLink,
 	}
 	return renderTemplate("reset-password", rawResetPassword, data)
 }

@@ -32,6 +32,8 @@ interface Opts {
   minSymbols: number;
   minUppercase: number;
   minLowercase: number;
+  /** The server's text for an invalid reset link, rendered into the page. */
+  invalidLinkMessage: string;
 }
 
 export const init = (opts: Opts) => {
@@ -64,7 +66,7 @@ export const init = (opts: Opts) => {
   const token = urlParams.get("token");
 
   if (!token) {
-    setSubmitError(submitErrorContainer, "This reset link is invalid or has expired. Request a new link.");
+    setSubmitError(submitErrorContainer, opts.invalidLinkMessage);
     submitButton.disabled = true;
     return;
   }

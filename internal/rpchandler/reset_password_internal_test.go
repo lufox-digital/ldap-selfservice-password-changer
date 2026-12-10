@@ -117,7 +117,7 @@ func TestResetPasswordInvalidToken(t *testing.T) {
 		t.Error("Expected error for invalid token")
 	}
 
-	expectedErr := msgInvalidResetLink
+	expectedErr := MsgInvalidResetLink
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -154,8 +154,8 @@ func TestResetPasswordExpiredToken(t *testing.T) {
 		t.Error("Expected error for expired token")
 	}
 
-	if err.Error() != msgInvalidResetLink {
-		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -190,8 +190,8 @@ func TestResetPasswordUsedToken(t *testing.T) {
 		t.Error("Expected error for used token")
 	}
 
-	if err.Error() != msgInvalidResetLink {
-		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -562,8 +562,8 @@ func TestResetPasswordShortToken(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for invalid token")
 	}
-	if err.Error() != msgInvalidResetLink {
-		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -603,8 +603,8 @@ func TestResetPasswordEmptyUsername(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for empty username in token")
 	}
-	if err.Error() != msgInvalidResetLink {
-		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 

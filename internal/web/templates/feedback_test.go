@@ -2,12 +2,14 @@
 package templates
 
 import (
+	"html"
 	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/rpchandler"
 )
 
 // The forms validate in the page script and report through the error summary;
@@ -63,6 +65,19 @@ func TestFeedback_ResetSuccessLinksToChangePassword(t *testing.T) {
 	}
 	if !slices.Contains(strings.Fields(m[1]), "hidden") {
 		t.Errorf("reset-password: the link must start hidden, class=%q", m[1])
+	}
+}
+
+// The reset page shows the server's text for a link without a token, read
+// from a data attribute, so the two texts cannot drift apart.
+func TestFeedback_ResetPageCarriesInvalidLinkText(t *testing.T) {
+	reset := renderAllPages(t, options.DefaultBranding())["reset-password"]
+	m := regexp.MustCompile(`data-invalid-link-message="([^"]*)"`).FindStringSubmatch(reset)
+	if len(m) < 2 {
+		t.Fatal("reset-password: no data-invalid-link-message attribute")
+	}
+	if got := html.UnescapeString(m[1]); got != rpchandler.MsgInvalidResetLink {
+		t.Errorf("data-invalid-link-message = %q, want %q", got, rpchandler.MsgInvalidResetLink)
 	}
 }
 

@@ -11,6 +11,8 @@ import { runInit } from "./form-submit.js";
 
 const currentScript = document.querySelector<HTMLScriptElement>('script[src*="reset-password-init.js"]');
 
+const invalidLinkMessage = currentScript?.dataset["invalidLinkMessage"];
+
 const config = {
   minLength: Number(currentScript?.dataset["minLength"] ?? "8"),
   minNumbers: Number(currentScript?.dataset["minNumbers"] ?? "0"),
@@ -20,5 +22,6 @@ const config = {
 };
 
 runInit(() => {
-  init(config);
+  if (!invalidLinkMessage) throw new Error("Missing data-invalid-link-message on the reset-password script");
+  init({ ...config, invalidLinkMessage });
 });

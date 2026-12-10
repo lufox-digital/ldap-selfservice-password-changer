@@ -7,13 +7,15 @@ import (
 	ldap "github.com/netresearch/simple-ldap-go"
 )
 
-// msgInvalidResetLink is shown for every token failure: unknown, expired,
+// MsgInvalidResetLink is shown for every token failure: unknown, expired,
 // already used. One text for all of them keeps the response from telling an
-// attacker which tokens exist, and it names the way out for the user.
-const msgInvalidResetLink = "This reset link is invalid or has expired. Request a new link."
+// attacker which tokens exist, and it names the way out for the user. It is
+// exported because the reset page shows the same text for a link without a
+// token.
+const MsgInvalidResetLink = "This reset link is invalid or has expired. Request a new link."
 
-// errInvalidResetLink is returned for every token failure; see msgInvalidResetLink.
-var errInvalidResetLink error = userError(msgInvalidResetLink)
+// errInvalidResetLink is returned for every token failure; see MsgInvalidResetLink.
+var errInvalidResetLink error = userError(MsgInvalidResetLink)
 
 // msgPasswordReset is the success message returned after a password reset.
 const msgPasswordReset = "Your password has been reset. You can now sign in with your new password."
