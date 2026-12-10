@@ -167,3 +167,82 @@ func TestTheme_LufoxMapsEveryColorStepInUse(t *testing.T) {
 		t.Errorf("the Lufox preset maps no value for %v", missing)
 	}
 }
+
+// A logo-dark.webp alone replaces only the dark Lufox file, as it replaces
+// only the stock dark logo in the default look.
+func TestTheme_LufoxHonoursTheOperatorDarkLogo(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "logo-dark.webp"), []byte("webp"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	b, err := options.NewBranding(dir, options.DefaultProductName, "", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err = b.WithTheme("lufox"); err != nil {
+		t.Fatal(err)
+	}
+	header := regexp.MustCompile(`(?s)<header.*?</header>`)
+	for name, html := range renderAllPages(t, b) {
+		h := header.FindString(html)
+		if !strings.Contains(h, "lufox/logo.svg") {
+			t.Errorf("%s: header lost the light Lufox logo: %s", name, h)
+		}
+		if strings.Contains(h, "lufox/logo-dark.svg") {
+			t.Errorf("%s: header shows the Lufox dark logo although BRANDING_DIR supplies logo-dark.webp", name)
+		}
+		if !regexp.MustCompile(`src="/static/logo-dark\.webp"[^>]*dark:block`).MatchString(h) {
+			t.Errorf("%s: header does not show the operator dark logo in dark mode: %s", name, h)
+		}
+	}
+}
+
+// Under the preset every icon is a Material Symbol (viewBox 0 -960 960 960,
+// filled); the default look keeps the heroicons. GitHubIcon is a brand mark
+// and is the same in both.
+func TestTheme_IconSetFollowsThePreset(t *testing.T) {
+	const symbolBox = `viewBox="0 -960 960 960"`
+	const heroOutline = `stroke-width="1.5"`
+	for name, html := range renderAllPages(t, options.DefaultBranding()) {
+		if strings.Contains(html, symbolBox) {
+			t.Errorf("%s: default theme renders a Material Symbol", name)
+		}
+		if !strings.Contains(html, heroOutline) {
+			t.Errorf("%s: default theme lost its heroicons", name)
+		}
+	}
+	for name, html := range renderAllPages(t, lufoxBranding(t, true)) {
+		if strings.Contains(html, heroOutline) || strings.Contains(html, `viewBox="0 0 20 20"`) {
+			t.Errorf("%s: Lufox preset still renders a heroicon", name)
+		}
+		if !strings.Contains(html, symbolBox) {
+			t.Errorf("%s: Lufox preset renders no Material Symbol", name)
+		}
+	}
+}
+
+// Every icon block has a Material Symbols counterpart, so no heroicon can
+// survive under the preset when an icon is added to icons.html.
+func TestTheme_EveryIconHasASymbol(t *testing.T) {
+	define := regexp.MustCompile(`\{\{ define "([A-Za-z0-9]+)" \}\}`)
+	names := func(src string) map[string]bool {
+		set := map[string]bool{}
+		for _, m := range define.FindAllStringSubmatch(src, -1) {
+			set[m[1]] = true
+		}
+
+		return set
+	}
+	symbols := names(rawIconsLufox)
+	for icon := range names(rawIcons) {
+		if icon == "GitHubIcon" {
+			continue
+		}
+		if !symbols[icon] {
+			t.Errorf("icons-lufox.html lacks %s", icon)
+		}
+	}
+	if symbols["GitHubIcon"] {
+		t.Error("GitHubIcon is a brand mark and must not be replaced")
+	}
+}

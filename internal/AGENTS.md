@@ -78,7 +78,8 @@ PASSWORD_CAN_INCLUDE_USERNAME=false
 # Setting both is accepted, but the alt text yields to the wordmark.
 # BRANDING_THEME selects a preset (gopherpass or lufox); the lufox preset is
 # html[data-brand="lufox"] in web/tailwind.css plus fonts/ and lufox/ in
-# web/static. Unknown values abort startup.
+# web/static, and templates/atoms/icons-lufox.html for the icons. Unknown
+# values abort startup.
 BRANDING_PRODUCT_NAME=GopherPass
 BRANDING_PAGE_TITLE=
 BRANDING_LOGO_ALT=

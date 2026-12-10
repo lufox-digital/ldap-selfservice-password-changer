@@ -11,6 +11,7 @@
  * string concatenation. Rule labels reach the DOM via textContent.
  */
 
+import { isLufoxPreset } from "./error-utils.js";
 import type { PolicyRule } from "./validators.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -29,19 +30,28 @@ function makeDotIcon(): SVGSVGElement {
   return svg;
 }
 
+// Material Symbols Rounded "check" (FILL 1, weight 400) for the Lufox preset.
+const LUFOX_CHECK_PATH =
+  "m378-332 363-363q9-9 21.5-9t21.5 9q9 9 9 21.5t-9 21.5L399-267q-9 9-21 9t-21-9L175-449q-9-9-8.5-21.5T176-492q9-9 21.5-9t21.5 9l159 160Z";
+
 function makeCheckIcon(): SVGSVGElement {
+  const lufox = isLufoxPreset();
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("viewBox", lufox ? "0 -960 960 960" : "0 0 20 20");
   svg.setAttribute("fill", "currentColor");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("class", "inline-block h-4 w-4 shrink-0");
   const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("fill-rule", "evenodd");
-  path.setAttribute("clip-rule", "evenodd");
-  path.setAttribute(
-    "d",
-    "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-  );
+  if (lufox) {
+    path.setAttribute("d", LUFOX_CHECK_PATH);
+  } else {
+    path.setAttribute("fill-rule", "evenodd");
+    path.setAttribute("clip-rule", "evenodd");
+    path.setAttribute(
+      "d",
+      "M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+    );
+  }
   svg.appendChild(path);
   return svg;
 }
