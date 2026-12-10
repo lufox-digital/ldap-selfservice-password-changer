@@ -98,7 +98,8 @@
  *
  * Text and controls keep the repository's contrast targets where the brand
  * allows it. White on the brand blue is 5.2:1: AA, but below the 7:1 the
- * default look reaches. Footer links use the dark ink-muted value (11:1)
+ * default look reaches. The primary button darkens on hover to #1d4ed8
+ * (6.7:1): blue-700 in light mode, blue-600 in dark mode. Footer links use the dark ink-muted value (11:1)
  * rather than ink-subtle (6.8:1) for the same reason.
  *
  * html[data-brand] outranks the :root rules of the prefers-contrast blocks
@@ -158,7 +159,7 @@ html[data-brand="lufox"] {
   --color-blue-400: #60a5fa;
   --color-blue-500: #2563eb;
   --color-blue-600: #2563eb;
-  --color-blue-700: #2563eb;
+  --color-blue-700: #1d4ed8;
   --color-blue-800: #2563eb;
   --color-blue-900: #1d4ed8;
   --color-blue-950: #1e3a8a;
@@ -179,6 +180,9 @@ html.dark[data-brand="lufox"] {
   --color-gray-800: #2a2d34;
   --color-gray-900: #1f2228;
   --color-gray-950: #15171c;
+
+  /* The primary button is blue-500 in dark mode and blue-600 on hover. */
+  --color-blue-600: #1d4ed8;
 }
 
 html[data-brand="lufox"] :is(h1, h2, header p) {

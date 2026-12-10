@@ -168,6 +168,66 @@ func TestTheme_LufoxMapsEveryColorStepInUse(t *testing.T) {
 	}
 }
 
+// The primary button changes color on hover in both color schemes: the step
+// its hover class names must have a different Lufox value from its base step.
+func TestTheme_LufoxPrimaryButtonHoverChangesColor(t *testing.T) {
+	css, err := os.ReadFile("../tailwind.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ramp := func(selector string) map[string]string {
+		block := regexp.MustCompile(`(?s)\n` + regexp.QuoteMeta(selector) + ` \{(.*?)\n\}`).FindSubmatch(css)
+		if block == nil {
+			t.Fatalf("tailwind.css has no %s block", selector)
+		}
+		values := map[string]string{}
+		for _, m := range regexp.MustCompile(`--color-(blue-\d+): (#[0-9a-f]+);`).FindAllSubmatch(block[1], -1) {
+			values[string(m[1])] = string(m[2])
+		}
+
+		return values
+	}
+	light := ramp(`html[data-brand="lufox"]`)
+	dark := map[string]string{}
+	for k, v := range light {
+		dark[k] = v
+	}
+	for k, v := range ramp(`html.dark[data-brand="lufox"]`) {
+		dark[k] = v
+	}
+
+	class := regexp.MustCompile(`class="([^"]*)"`).FindStringSubmatch(rawButtonPrimary)
+	if class == nil {
+		t.Fatal("button-primary.html has no class attribute")
+	}
+	steps := map[string]string{}
+	for _, token := range strings.Fields(class[1]) {
+		for _, prefix := range []string{"bg-", "hover:bg-", "dark:bg-", "dark:hover:bg-"} {
+			if strings.HasPrefix(token, prefix+"blue-") {
+				steps[prefix] = strings.TrimPrefix(token, prefix)
+			}
+		}
+	}
+	for _, scheme := range []struct {
+		name, base, hover string
+		values            map[string]string
+	}{
+		{"light", "bg-", "hover:bg-", light},
+		{"dark", "dark:bg-", "dark:hover:bg-", dark},
+	} {
+		base, hover := steps[scheme.base], steps[scheme.hover]
+		if base == "" || hover == "" {
+			t.Fatalf("%s: primary button lacks a blue %s or %s class: %v", scheme.name, scheme.base, scheme.hover, steps)
+		}
+		if scheme.values[base] == "" || scheme.values[hover] == "" {
+			t.Fatalf("%s: the preset maps no value for %s or %s", scheme.name, base, hover)
+		}
+		if scheme.values[base] == scheme.values[hover] {
+			t.Errorf("%s: %s and %s are both %s, so hover shows no change", scheme.name, base, hover, scheme.values[base])
+		}
+	}
+}
+
 // A logo-dark.webp alone replaces only the dark Lufox file, as it replaces
 // only the stock dark logo in the default look.
 func TestTheme_LufoxHonoursTheOperatorDarkLogo(t *testing.T) {
