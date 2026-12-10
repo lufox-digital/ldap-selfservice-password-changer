@@ -74,7 +74,8 @@ export function updateErrorSummary(
     a.className = "underline hover:no-underline focus:ring-2 focus:ring-error-dark dark:focus:ring-error-light rounded";
     // Most messages already start with the field name ("Username must not be
     // empty"); prefixing the label again would read "Username: Username …".
-    a.textContent = fe.error.startsWith(fe.label) ? fe.error : `${fe.label}: ${fe.error}`;
+    // The label must be a whole word, so "Email" does not swallow "Emailed …".
+    a.textContent = fe.error.startsWith(`${fe.label} `) ? fe.error : `${fe.label}: ${fe.error}`;
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const target = document.getElementById(fe.fieldId);
