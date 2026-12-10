@@ -61,17 +61,21 @@ func TestFeedback_SuccessMessageFocusIsVisibleAndAnnouncedOnce(t *testing.T) {
 	}
 }
 
-// After a reset the page offers the next step: a link to the change-password
-// page, hidden until the success state shows it.
-func TestFeedback_ResetSuccessLinksToChangePassword(t *testing.T) {
+// The reset page links to the change-password page in every state: before
+// success a user with a valid link has no other way back, and after success it
+// is the next step. So the link is neither hidden nor toggled by the script.
+func TestFeedback_ResetLinksToChangePasswordInEveryState(t *testing.T) {
 	reset := renderAllPages(t, options.DefaultBranding())["reset-password"]
-	re := regexp.MustCompile(`(?s)<div class="([^"]*)" data-show-on-success>\s*<a\s+href="/"`)
+	re := regexp.MustCompile(`(?s)<div([^>]*)>\s*<a\s+href="/"`)
 	m := re.FindStringSubmatch(reset)
 	if m == nil {
-		t.Fatal("reset-password: no link to / marked data-show-on-success")
+		t.Fatal("reset-password: no link to /")
 	}
-	if !slices.Contains(strings.Fields(m[1]), "hidden") {
-		t.Errorf("reset-password: the link must start hidden, class=%q", m[1])
+	attrs := m[1]
+	class := regexp.MustCompile(`class="([^"]*)"`).FindStringSubmatch(attrs)
+	if (len(class) == 2 && slices.Contains(strings.Fields(class[1]), "hidden")) ||
+		strings.Contains(attrs, "data-show-on-success") || strings.Contains(attrs, "data-hide-on-success") {
+		t.Errorf("reset-password: the link to / must show in every state, wrapper=%q", attrs)
 	}
 }
 

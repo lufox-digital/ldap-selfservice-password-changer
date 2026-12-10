@@ -23,8 +23,7 @@ export const bindSubmit = (
 /**
  * Switches a page to its success state: the form and every element marked
  * `data-hide-on-success` (subtitles, navigation that no longer applies) are
- * hidden, every element marked `data-show-on-success` (the next step) is
- * shown, and the success message is shown and focused. Without the focus
+ * hidden, and the success message is shown and focused. Without the focus
  * call, hiding the form would drop focus to <body> together with the submit
  * button that held it (WCAG 2.4.3).
  */
@@ -32,9 +31,6 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
   form.classList.add("hidden");
   for (const el of document.querySelectorAll<HTMLElement>("[data-hide-on-success]")) {
     el.classList.add("hidden");
-  }
-  for (const el of document.querySelectorAll<HTMLElement>("[data-show-on-success]")) {
-    el.classList.remove("hidden");
   }
   successContainer.classList.remove("hidden");
   successContainer.focus();
