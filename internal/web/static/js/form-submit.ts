@@ -37,6 +37,27 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
 };
 
 /**
+ * Runs a field's blur work, unless the blur comes from a press on the submit
+ * button: an inline error painted then pushes the button down under the
+ * pointer, and the click lands beside it. The work then runs once after the
+ * mouse is released, when the click (and the submit, which paints every
+ * field) has happened. Tabbing onto the button is not a press.
+ */
+export const runUnlessSubmitPressed = (submitButton: HTMLButtonElement, work: () => void): void => {
+  if (!submitButton.matches(":active")) {
+    work();
+    return;
+  }
+  document.addEventListener(
+    "mouseup",
+    () => {
+      setTimeout(work, 0);
+    },
+    { capture: true, once: true }
+  );
+};
+
+/**
  * Runs a page's init function and, if it throws, tells the user in the form's
  * submit error area. The submit button stays disabled in that case, and
  * without a message the form would just look broken.

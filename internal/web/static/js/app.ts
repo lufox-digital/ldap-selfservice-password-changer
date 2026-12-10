@@ -7,7 +7,7 @@ import {
   toggleValidator
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, showSuccess } from "./form-submit.js";
+import { bindSubmit, runUnlessSubmitPressed, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import { bindPolicyChecklist } from "./policy-ui.js";
 import {
@@ -155,17 +155,19 @@ export const init = (opts: Opts) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      touched.add(f.name);
-      if (dependsOnOtherFields(f.name)) crossChecksDeferred = false;
-      f.paint(f.getErrors());
-      // Leaving the username or current password settles New Password's
-      // cross-field errors, including ones that newly apply.
-      if (dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
-        newPasswordField.paint(newPasswordField.getErrors());
-      }
-      if (!errorSummary.classList.contains("hidden")) {
-        updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
-      }
+      runUnlessSubmitPressed(submitButton, () => {
+        touched.add(f.name);
+        if (dependsOnOtherFields(f.name)) crossChecksDeferred = false;
+        f.paint(f.getErrors());
+        // Leaving the username or current password settles New Password's
+        // cross-field errors, including ones that newly apply.
+        if (dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
+          newPasswordField.paint(newPasswordField.getErrors());
+        }
+        if (!errorSummary.classList.contains("hidden")) {
+          updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
+        }
+      });
     },
     true // capture: blur doesn't bubble
   );

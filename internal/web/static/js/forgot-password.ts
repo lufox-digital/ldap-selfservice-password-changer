@@ -1,6 +1,6 @@
 import { mustNotBeEmpty, isValidEmail, invalidEmailMessage } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, showSuccess } from "./form-submit.js";
+import { bindSubmit, runUnlessSubmitPressed, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import {
   ensureTurnstileWidget,
@@ -114,11 +114,13 @@ export const init = (rawMode: string) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      touched.add(f.name);
-      f.paint(f.getErrors());
-      if (!errorSummary.classList.contains("hidden")) {
-        updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
-      }
+      runUnlessSubmitPressed(submitButton, () => {
+        touched.add(f.name);
+        f.paint(f.getErrors());
+        if (!errorSummary.classList.contains("hidden")) {
+          updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
+        }
+      });
     },
     true
   );
