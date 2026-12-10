@@ -742,8 +742,10 @@ environment:
 ```
 
 Template fields are `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`,
-`{{.Recipient}}`, `{{.ExpiryMinutes}}` and `{{.ProductName}}` (the name the web
-pages show). Leaving one of the two body templates
+`{{.Recipient}}`, `{{.ExpiryMinutes}}` and `{{.ProductName}}`. `{{.ProductName}}`
+is `BRANDING_PRODUCT_NAME`, which the pages also show as the wordmark; if that is
+set empty, it is `BRANDING_LOGO_ALT`, which startup then requires and which the
+pages use only as the logo's alt text, without a wordmark. Leaving one of the two body templates
 unset is fine — the unset side falls back to the template embedded in the binary,
 which is a useful way to compare a custom body against the default in one message.
 
