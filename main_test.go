@@ -547,6 +547,43 @@ func TestBuildApp_ManifestFollowsBranding(t *testing.T) {
 	})
 }
 
+// TestManifestHandler_ServesTheOverrideItself checks that the manifest route
+// answers an operator override itself. Handing the request on to the static
+// handler would open the file a second time, and a file removed or grown past
+// the size cap in between would fall back to the embedded assets, which hold no
+// manifest. No other route is registered here, so a handler that defers to
+// the next one answers 404.
+func TestManifestHandler_ServesTheOverrideItself(t *testing.T) {
+	dir := t.TempDir()
+	override := filepath.Join(dir, webstatic.ManifestFile)
+	require.NoError(t, os.WriteFile(override, []byte(`{"name":"Operator"}`), 0o600))
+	assets, err := webstatic.NewOverlay(dir)
+	require.NoError(t, err)
+
+	app := fiber.New()
+	app.Get("/static/"+webstatic.ManifestFile, manifestHandler(assets, []byte(`{"name":"Generated"}`)))
+	get := func(t *testing.T) (int, string) {
+		t.Helper()
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/static/"+webstatic.ManifestFile, http.NoBody)
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		defer func() { _ = resp.Body.Close() }()
+		data, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		return resp.StatusCode, string(data)
+	}
+
+	status, body := get(t)
+	require.Equal(t, http.StatusOK, status)
+	assert.JSONEq(t, `{"name":"Operator"}`, body)
+
+	require.NoError(t, os.Remove(override))
+	status, body = get(t)
+	require.Equal(t, http.StatusOK, status)
+	assert.JSONEq(t, `{"name":"Generated"}`, body)
+}
+
 // TestBuildApp_VersionedAssets checks that scripts and the stylesheet are
 // served under their content version with a long immutable cache lifetime,
 // and that another version still resolves without being cached: the templates

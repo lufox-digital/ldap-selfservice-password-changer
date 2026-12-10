@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -68,25 +69,31 @@ func writeAsset(t *testing.T, name string) string {
 	return dir
 }
 
-func TestServesOverride(t *testing.T) {
+func TestReadOverride(t *testing.T) {
 	dir := t.TempDir()
-	writeFile(t, dir, static.ManifestFile, "{}")
+	writeFile(t, dir, static.ManifestFile, `{"name":"Operator"}`)
 	writeFile(t, dir, "notes.txt", "not an asset")
 
 	withManifest := newOverlay(t, dir)
 	withoutManifest := newOverlay(t, t.TempDir())
 
-	if !static.ServesOverride(withManifest, static.ManifestFile) {
-		t.Error("an overlay holding site.webmanifest should serve it")
+	if got, ok := static.ReadOverride(withManifest, static.ManifestFile); !ok || string(got) != `{"name":"Operator"}` {
+		t.Errorf("an overlay holding site.webmanifest should return its content, got %q, %v", got, ok)
 	}
-	if static.ServesOverride(withoutManifest, static.ManifestFile) {
-		t.Error("an overlay without site.webmanifest serves the embedded file, not an override")
+	if _, ok := static.ReadOverride(withoutManifest, static.ManifestFile); ok {
+		t.Error("an overlay without site.webmanifest has no override; the manifest is generated, not built in")
 	}
-	if static.ServesOverride(withManifest, "notes.txt") {
+	if _, ok := static.ReadOverride(withManifest, "notes.txt"); ok {
 		t.Error("a file outside the allowlist must not count as an override")
 	}
-	if static.ServesOverride(fstest.MapFS{static.ManifestFile: {Data: []byte("{}")}}, static.ManifestFile) {
+	if _, ok := static.ReadOverride(fstest.MapFS{static.ManifestFile: {Data: []byte("{}")}}, static.ManifestFile); ok {
 		t.Error("a file system that is not an overlay has no overrides")
+	}
+
+	oversized := t.TempDir()
+	writeFile(t, oversized, static.ManifestFile, strings.Repeat("x", static.MaxOverrideBytes+1))
+	if _, ok := static.ReadOverride(newOverlay(t, oversized), static.ManifestFile); ok {
+		t.Error("an override above the size cap must not be read")
 	}
 }
 

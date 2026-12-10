@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -255,16 +256,8 @@ func buildApp(opts *options.Opts) (*fiber.App, error) {
 
 	// The manifest is generated from the branding, so the installed app has the
 	// name the pages show. A site.webmanifest in the branding directory still
-	// wins and is served by the static handler below.
-	app.Get("/static/"+webstatic.ManifestFile, func(c fiber.Ctx) error {
-		if webstatic.ServesOverride(assets, webstatic.ManifestFile) {
-			return c.Next()
-		}
-		c.Set(fiber.HeaderContentType, "application/manifest+json")
-		c.Set(fiber.HeaderCacheControl, fmt.Sprintf("public, max-age=%d", staticCacheMaxAgeSeconds))
-
-		return c.Send(manifest)
-	})
+	// wins.
+	app.Get("/static/"+webstatic.ManifestFile, manifestHandler(assets, manifest))
 
 	app.Use("/static", static.New("", static.Config{
 		FS:     assets,
@@ -272,6 +265,25 @@ func buildApp(opts *options.Opts) (*fiber.App, error) {
 	}))
 
 	return app, nil
+}
+
+// manifestHandler answers the web app manifest: the operator's
+// site.webmanifest when the branding directory holds a servable one, otherwise
+// the generated manifest. The override is read here, in a single open, rather
+// than left to the static handler: that handler would open it a second time,
+// and a file removed or grown past the size cap in between would fall back to
+// the embedded assets, which hold no manifest, and answer 404.
+func manifestHandler(assets fs.FS, generated []byte) fiber.Handler {
+	return func(c fiber.Ctx) error {
+		body := generated
+		if override, ok := webstatic.ReadOverride(assets, webstatic.ManifestFile); ok {
+			body = override
+		}
+		c.Set(fiber.HeaderContentType, "application/manifest+json")
+		c.Set(fiber.HeaderCacheControl, fmt.Sprintf("public, max-age=%d", staticCacheMaxAgeSeconds))
+
+		return c.Send(body)
+	}
 }
 
 // brandedManifest builds the web app manifest for the configured branding. An

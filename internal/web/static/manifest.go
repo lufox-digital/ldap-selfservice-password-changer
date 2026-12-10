@@ -3,6 +3,7 @@ package static
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 )
 
@@ -49,22 +50,31 @@ func Manifest(name, themeColor string) ([]byte, error) {
 	return data, nil
 }
 
-// ServesOverride reports whether fsys, as returned by NewOverlay, currently
-// answers name from the operator's branding directory. It applies the same
-// checks as Open, so a file Open would refuse does not count.
-func ServesOverride(fsys fs.FS, name string) bool {
+// ReadOverride returns the content of name from the operator's branding
+// directory when fsys, as returned by NewOverlay, currently serves it. It
+// applies the same checks as Open, so a file Open would refuse does not count,
+// and it reads at most MaxOverrideBytes: a file that grew past the cap after
+// the check is refused rather than read whole. Checking and reading through
+// one open keeps the file from changing between the two.
+func ReadOverride(fsys fs.FS, name string) ([]byte, bool) {
 	o, ok := fsys.(overlayFS)
 	if !ok {
-		return false
+		return nil, false
 	}
 	if _, allowed := overridableAssets[name]; !allowed {
-		return false
+		return nil, false
 	}
 
 	f, ok := o.openOverride(name)
-	if ok {
-		_ = f.Close() //nolint:errcheck // a read-only probe; a failed close changes nothing
+	if !ok {
+		return nil, false
+	}
+	defer func() { _ = f.Close() }() //nolint:errcheck // read-only; a failed close changes nothing
+
+	data, err := io.ReadAll(io.LimitReader(f, MaxOverrideBytes+1))
+	if err != nil || len(data) > MaxOverrideBytes {
+		return nil, false
 	}
 
-	return ok
+	return data, true
 }
