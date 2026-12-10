@@ -935,19 +935,20 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 #### WCAG 2.2 Compliance Verification
 
-**Comfortable Mode (AAA)**
+**Both Modes** (density changes spacing and control size, not colors or content)
 
 - ✅ 1.4.6 Contrast (Enhanced): 7:1 contrast ratio for text
-- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets
-- ✅ 1.4.12 Text Spacing: Generous padding and line-height
-- ✅ 1.3.1 Info and Relationships: All labels visible
-
-**Compact Mode (AA)**
-
-- ✅ 1.4.3 Contrast (Minimum): 4.5:1 contrast ratio for text
-- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum touch targets
 - ✅ 1.3.1 Info and Relationships: All labels visible
 - ✅ 4.1.2 Name, Role, Value: Proper ARIA labels
+
+**Comfortable Mode**
+
+- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets
+- ✅ 1.4.12 Text Spacing: Generous padding and line-height
+
+**Compact Mode**
+
+- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets
 
 **System Preference Support**
 
