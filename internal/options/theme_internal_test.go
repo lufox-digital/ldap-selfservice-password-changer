@@ -84,3 +84,20 @@ func TestLufox_OperatorLogoWins(t *testing.T) {
 		assert.Equal(t, !wantLufoxLogo, b.HasLogo)
 	}
 }
+
+func TestBranding_ThemeColor(t *testing.T) {
+	tests := []struct {
+		theme Theme
+		want  string
+	}{
+		{ThemeGopherPass, "#b8e9f4"},
+		{ThemeLufox, "#F5F3EE"},
+		// A theme without a color of its own keeps the stock browser chrome.
+		{Theme(99), "#b8e9f4"},
+	}
+	for _, tt := range tests {
+		if got := (Branding{Theme: tt.theme}).ThemeColor(); got != tt.want {
+			t.Errorf("ThemeColor() for theme %d = %q, want %q", tt.theme, got, tt.want)
+		}
+	}
+}
