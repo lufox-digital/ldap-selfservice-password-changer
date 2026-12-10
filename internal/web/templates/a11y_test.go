@@ -53,46 +53,53 @@ func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
 	}
 }
 
-// An empty input is recognizable only by its border, and an icon-only button
-// only by its border, so each border needs 3:1 against the card (WCAG 1.4.11);
-// gray-300 measured 1.47:1. The icons sit centered in the fixed-size buttons.
-func TestA11y_InputAndButtonBordersAreVisible(t *testing.T) {
-	wantReveal := map[string]int{"index": 3, "reset-password": 2, "forgot-password": 0}
-
+// An empty input is recognizable only by its border (WCAG 1.4.11): the
+// border needs 3:1 against the card; gray-300 measured 1.47:1.
+func TestA11y_InputBorderIsVisible(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		containers := elementsWhere(t, page, func(n *html.Node) bool {
 			return n.Data == "div" && attrValue(n, "data-purpose") == "inputContainer"
 		})
-		reveals := elementsWhere(t, page, func(n *html.Node) bool {
-			return n.Data == "button" && attrValue(n, "data-purpose") == "reveal"
-		})
-		toolbar := elementsWhere(t, page, func(n *html.Node) bool {
-			id := attrValue(n, "id")
-			return n.Data == "button" && (id == "densityToggle" || id == "themeToggle")
-		})
-
 		if len(containers) == 0 {
 			t.Errorf("%s: no input container found", name)
 		}
-		if len(reveals) != wantReveal[name] {
-			t.Errorf("%s: want %d reveal buttons, found %d", name, wantReveal[name], len(reveals))
-		}
-		if len(toolbar) != 2 {
-			t.Errorf("%s: want 2 toolbar buttons, found %d", name, len(toolbar))
-		}
-
 		for _, n := range containers {
 			assertVisibleBorder(t, name+" input container", classTokens(n))
 		}
-		for _, n := range append(reveals, toolbar...) {
+	}
+}
+
+// An icon-only button is recognizable only by its border too, and its icon
+// sits centered in the fixed-size box.
+func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
+	wantButtons := map[string]int{"index": 3 + 2, "reset-password": 2 + 2, "forgot-password": 0 + 2}
+
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		buttons := elementsWhere(t, page, isIconButton)
+		if len(buttons) != wantButtons[name] {
+			t.Errorf("%s: want %d reveal and toolbar buttons, found %d", name, wantButtons[name], len(buttons))
+		}
+		for _, n := range buttons {
 			what := name + " button " + attrValue(n, "id") + attrValue(n, "data-purpose")
-			classes := classTokens(n)
-			assertVisibleBorder(t, what, classes)
-			for _, token := range []string{"flex", "items-center", "justify-center"} {
-				if !classes[token] {
-					t.Errorf("%s: icon must be centered (missing %s)", what, token)
-				}
-			}
+			assertVisibleBorder(t, what, classTokens(n))
+			assertCentered(t, what, classTokens(n))
+		}
+	}
+}
+
+func isIconButton(n *html.Node) bool {
+	if n.Data != "button" {
+		return false
+	}
+	id := attrValue(n, "id")
+	return attrValue(n, "data-purpose") == "reveal" || id == "densityToggle" || id == "themeToggle"
+}
+
+func assertCentered(t *testing.T, what string, classes map[string]bool) {
+	t.Helper()
+	for _, token := range []string{"flex", "items-center", "justify-center"} {
+		if !classes[token] {
+			t.Errorf("%s: icon must be centered (missing %s)", what, token)
 		}
 	}
 }
