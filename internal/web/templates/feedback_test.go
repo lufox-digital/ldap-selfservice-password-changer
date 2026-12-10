@@ -75,25 +75,19 @@ func TestFeedback_ResetSuccessLinksToChangePassword(t *testing.T) {
 	}
 }
 
-// The reset page reads the server's texts from data attributes (a link
-// without a token, a reset that left the account locked) and renders the
-// success text from the server's constant, so the texts cannot drift apart.
+// The reset page reads the server's text for a link without a token from a
+// data attribute and renders the success text from the server's constant, so
+// the texts cannot drift apart.
 func TestFeedback_ResetPageCarriesServerTexts(t *testing.T) {
 	reset := renderAllPages(t, options.DefaultBranding())["reset-password"]
-	for attr, want := range map[string]string{
-		"data-invalid-link-message":     rpchandler.MsgInvalidResetLink,
-		"data-reset-but-locked-message": rpchandler.MsgResetButLocked,
-	} {
-		m := regexp.MustCompile(attr + `="([^"]*)"`).FindStringSubmatch(reset)
-		if len(m) < 2 {
-			t.Errorf("reset-password: no %s attribute", attr)
-			continue
-		}
-		if got := html.UnescapeString(m[1]); got != want {
-			t.Errorf("%s = %q, want %q", attr, got, want)
-		}
+	m := regexp.MustCompile(`data-invalid-link-message="([^"]*)"`).FindStringSubmatch(reset)
+	if len(m) < 2 {
+		t.Fatal("reset-password: no data-invalid-link-message attribute")
 	}
-	m := regexp.MustCompile(`<p id="success-message-text"[^>]*>([^<]+)</p>`).FindStringSubmatch(reset)
+	if got := html.UnescapeString(m[1]); got != rpchandler.MsgInvalidResetLink {
+		t.Errorf("data-invalid-link-message = %q, want %q", got, rpchandler.MsgInvalidResetLink)
+	}
+	m = regexp.MustCompile(`<p id="success-message-text"[^>]*>([^<]+)</p>`).FindStringSubmatch(reset)
 	if len(m) < 2 || html.UnescapeString(m[1]) != rpchandler.MsgPasswordReset {
 		t.Errorf("reset-password: success text = %q, want %q", m, rpchandler.MsgPasswordReset)
 	}

@@ -12,7 +12,6 @@ import { runInit } from "./form-submit.js";
 const currentScript = document.querySelector<HTMLScriptElement>('script[src*="reset-password-init.js"]');
 
 const invalidLinkMessage = currentScript?.dataset["invalidLinkMessage"];
-const resetButLockedMessage = currentScript?.dataset["resetButLockedMessage"];
 
 const config = {
   minLength: Number(currentScript?.dataset["minLength"] ?? "8"),
@@ -24,6 +23,5 @@ const config = {
 
 runInit(() => {
   if (!invalidLinkMessage) throw new Error("Missing data-invalid-link-message on the reset-password script");
-  if (!resetButLockedMessage) throw new Error("Missing data-reset-but-locked-message on the reset-password script");
-  init({ ...config, invalidLinkMessage, resetButLockedMessage });
+  init({ ...config, invalidLinkMessage });
 });
