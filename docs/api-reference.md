@@ -117,7 +117,9 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 ```json
 {
   "success": false,
-  "data": ["We could not change your password. Check your username and current password and try again."]
+  "data": [
+    "We could not change your password. Check your username and current password. If both are correct, the new password does not meet your organization's password rules, for example because you have used it before."
+  ]
 }
 ```
 

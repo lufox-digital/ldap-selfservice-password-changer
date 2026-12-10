@@ -8,8 +8,13 @@ import (
 // msgPasswordChanged is the success message returned after a password change.
 const msgPasswordChanged = "password changed successfully"
 
-// msgChangeFailed is shown when the directory refuses the change.
-const msgChangeFailed = "We could not change your password. Check your username and current password and try again."
+// msgChangeFailed is shown when the directory refuses the change: a wrong
+// username or current password, or a new password the directory's own policy
+// rejects (history, minimum age, complexity). The LDAP result does not tell
+// them apart reliably, so the text names both causes.
+const msgChangeFailed = "We could not change your password. Check your username and current password. " +
+	"If both are correct, the new password does not meet your organization's password rules, " +
+	"for example because you have used it before."
 
 // changePassword handles password change requests. The per-IP limiter and the
 // Turnstile verification run ahead of it as guards; see methodPolicies.

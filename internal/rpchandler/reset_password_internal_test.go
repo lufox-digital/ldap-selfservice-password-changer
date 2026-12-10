@@ -12,8 +12,6 @@ import (
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/resettoken"
 )
 
-const errInvalidOrExpiredToken = "This reset link is invalid or has expired. Request a new link."
-
 // Mock LDAP client for testing.
 type mockResetLDAPClient struct {
 	changePasswordError error
@@ -118,7 +116,7 @@ func TestResetPasswordInvalidToken(t *testing.T) {
 		t.Error("Expected error for invalid token")
 	}
 
-	expectedErr := errInvalidOrExpiredToken
+	expectedErr := msgInvalidResetLink
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -155,8 +153,8 @@ func TestResetPasswordExpiredToken(t *testing.T) {
 		t.Error("Expected error for expired token")
 	}
 
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != msgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
 	}
 }
 
@@ -191,8 +189,8 @@ func TestResetPasswordUsedToken(t *testing.T) {
 		t.Error("Expected error for used token")
 	}
 
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != msgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
 	}
 }
 
@@ -527,8 +525,8 @@ func TestResetPasswordShortToken(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for invalid token")
 	}
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != msgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
 	}
 }
 
@@ -568,8 +566,8 @@ func TestResetPasswordEmptyUsername(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for empty username in token")
 	}
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != msgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), msgInvalidResetLink)
 	}
 }
 

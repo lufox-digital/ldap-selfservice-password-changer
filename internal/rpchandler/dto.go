@@ -1,7 +1,11 @@
 package rpchandler
 
+import "fmt"
+
 // ErrInvalidArgumentCount indicates that the RPC method received an incorrect number of parameters.
-var ErrInvalidArgumentCount error = userError(msgBadRequest)
+// It wraps the userError in a distinct value, so errors.Is matches this
+// sentinel and not every error that happens to carry the same text.
+var ErrInvalidArgumentCount = fmt.Errorf("%w", userError(msgBadRequest))
 
 // Request represents a JSON-RPC 2.0 request with method name and string parameters.
 type Request struct {

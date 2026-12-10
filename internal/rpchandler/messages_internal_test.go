@@ -95,4 +95,9 @@ func TestErrInvalidArgumentCountKeepsItsIdentity(t *testing.T) {
 	if err.Error() != msgBadRequest {
 		t.Errorf("got %q, want %q", err.Error(), msgBadRequest)
 	}
+
+	// Another error with the same text is not the sentinel.
+	if errors.Is(userError(msgBadRequest), ErrInvalidArgumentCount) {
+		t.Error("errors.Is matches ErrInvalidArgumentCount by its text, not by identity")
+	}
 }

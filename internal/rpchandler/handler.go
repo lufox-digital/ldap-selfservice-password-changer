@@ -104,6 +104,7 @@ func NewWithServices(
 func (h *Handler) Handle(c fiber.Ctx) error {
 	var body Request
 	if err := c.Bind().Body(&body); err != nil {
+		slog.Warn("rpc_bad_request_body", "error", err)
 		return sendErrorResponse(c, http.StatusBadRequest, msgBadRequest)
 	}
 
