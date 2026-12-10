@@ -55,18 +55,19 @@ export const init = (opts: Opts) => {
 
   type Field = [string, string, ((v: string) => string)[]];
 
+  // New Password checks that compare with other fields.
+  const newPasswordCrossChecks = [
+    mustNotMatchCurrentPassword("New Password"),
+    toggleValidator(mustNotIncludeUsername("New Password"), !opts.passwordCanIncludeUsername)
+  ];
+
   const fieldsWithValidators = [
     ["username", "Username", [mustNotBeEmpty("Username")]],
     ["current_password", "Current Password", [mustNotBeEmpty("Current Password")]],
     [
       "new_password",
       "New Password",
-      [
-        mustNotBeEmpty("New Password"),
-        ...buildChecklistValidators(opts, "New Password"),
-        mustNotMatchCurrentPassword("New Password"),
-        toggleValidator(mustNotIncludeUsername("New Password"), !opts.passwordCanIncludeUsername)
-      ]
+      [mustNotBeEmpty("New Password"), ...buildChecklistValidators(opts, "New Password"), ...newPasswordCrossChecks]
     ],
     [
       "confirm_password",
@@ -113,6 +114,8 @@ export const init = (opts: Opts) => {
   const policyUpdater = policyList && newPasswordField ? bindPolicyChecklist(policyList, newPasswordField, opts) : null;
 
   const touched = new Set<string>();
+  const newPasswordErrors = document.getElementById("errors-new_password");
+  const dependsOnOtherFields = (name: string) => name === "username" || name === "current_password";
 
   const buildSummary = (): FieldError[] => {
     const out: FieldError[] = [];
@@ -141,6 +144,11 @@ export const init = (opts: Opts) => {
       if (!f) return;
       touched.add(f.name);
       f.paint(f.getErrors());
+      // Leaving the username or current password settles New Password's
+      // cross-field errors, including ones that newly apply.
+      if (dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
+        newPasswordField.paint(newPasswordField.getErrors());
+      }
       if (!errorSummary.classList.contains("hidden")) {
         updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
       }
@@ -163,11 +171,15 @@ export const init = (opts: Opts) => {
       if (confirm && touched.has("confirm_password")) confirm.paint(confirm.getErrors());
     }
 
-    // New Password's inline errors depend on the username and the current
-    // password, so a correction there must clear them.
-    const dependsOnTarget = f?.name === "username" || f?.name === "current_password";
-    if (dependsOnTarget && newPasswordField && touched.has("new_password")) {
-      newPasswordField.paint(newPasswordField.getErrors());
+    // While the username or current password is being typed, only remove
+    // New Password errors that no longer apply: adding them per keystroke
+    // would flash the alert in and out ("j" matches, "jo" does not).
+    // Blur adds the ones that newly apply.
+    if (f && dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
+      const value = newPasswordField.getValue();
+      const crossErrors = new Set(newPasswordCrossChecks.map((v) => v(value)));
+      const shown = new Set(Array.from(newPasswordErrors?.children ?? [], (el) => el.textContent));
+      newPasswordField.paint(newPasswordField.getErrors().filter((err) => !crossErrors.has(err) || shown.has(err)));
     }
 
     if (!errorSummary.classList.contains("hidden")) {
