@@ -2,7 +2,7 @@ module github.com/netresearch/ldap-selfservice-password-changer
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/gofiber/fiber/v3 v3.7.0
@@ -10,7 +10,7 @@ require (
 	github.com/netresearch/simple-ldap-go v1.18.1
 	github.com/stretchr/testify v1.12.1
 	github.com/valyala/fasthttp v1.81.0
-	golang.org/x/net v0.63.0
+	golang.org/x/net v0.64.0
 )
 
 require (
@@ -28,7 +28,7 @@ require (
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
