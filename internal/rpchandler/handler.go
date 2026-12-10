@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 
 	"github.com/gofiber/fiber/v3"
 	ldap "github.com/netresearch/simple-ldap-go"
@@ -30,6 +31,7 @@ type LDAPClient interface {
 type Handler struct {
 	ldap         LDAPClient
 	resetLDAP    LDAPClient // Optional dedicated client for password reset operations (lazy-initialized)
+	resetLDAPMu  sync.Mutex // Guards resetLDAP; see resetClient
 	opts         *options.Opts
 	tokenStore   TokenStore
 	emailService EmailService

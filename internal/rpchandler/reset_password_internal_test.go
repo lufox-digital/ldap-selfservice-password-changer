@@ -2,6 +2,7 @@ package rpchandler
 
 import (
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -459,6 +460,42 @@ func TestResetPasswordLazyInitSuccess(t *testing.T) {
 	if err.Error() != msgResetUnavailable &&
 		err.Error() != msgResetFailed {
 		t.Errorf("Unexpected error: %q", err.Error())
+	}
+}
+
+// Concurrent first resets must not race on the lazily created client, and
+// they must all end up with the one stored client. SkipConnectionCheck lets
+// ldap.New succeed without a server; run with -race.
+func TestResetClientConcurrentFirstUse(t *testing.T) {
+	handler := &Handler{
+		opts: &options.Opts{
+			ResetUser:     "cn=reset,dc=example,dc=com",
+			ResetPassword: "resetpass",
+			LDAP: ldap.Config{
+				Server:              "ldap://127.0.0.1:1",
+				BaseDN:              "dc=example,dc=com",
+				SkipConnectionCheck: true,
+			},
+		},
+	}
+
+	const workers = 16
+	clients := make([]LDAPClient, workers)
+	errs := make([]error, workers)
+	var wg sync.WaitGroup
+	for i := range workers {
+		wg.Go(func() {
+			clients[i], errs[i] = handler.resetClient("testuser")
+		})
+	}
+	wg.Wait()
+
+	for i := range workers {
+		require.NoError(t, errs[i])
+		require.NotNil(t, clients[i])
+		if clients[i] != clients[0] {
+			t.Fatalf("worker %d got a different client than worker 0", i)
+		}
 	}
 }
 

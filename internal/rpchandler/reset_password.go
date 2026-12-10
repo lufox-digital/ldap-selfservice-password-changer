@@ -66,7 +66,8 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 		return nil, errInvalidResetLink
 	}
 
-	if err := h.ensureResetLDAP(token.Username); err != nil {
+	resetLDAP, err := h.resetClient(token.Username)
+	if err != nil {
 		return nil, err
 	}
 
@@ -82,7 +83,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	//   - Connection must use LDAPS (ldaps://) for security
 	//   - Best practice: Use dedicated LDAP_RESET_USER with minimal permissions
 	//   - Fallback: Uses LDAP_READONLY_USER if LDAP_RESET_USER not configured
-	err = h.resetLDAP.ResetPasswordForSAMAccountName(token.Username, newPassword)
+	err = resetLDAP.ResetPasswordForSAMAccountName(token.Username, newPassword)
 	if err != nil {
 		// Generic error to user, detailed error in logs
 		slog.Error("password_reset_failed", "username", token.Username, "error", err)
@@ -96,7 +97,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 		slog.Warn("password_reset_token_mark_used_failed", "username", token.Username, "error", err)
 	}
 
-	if err := h.unlockAccountAfterPasswordReset(token.Username); err != nil {
+	if err := h.unlockAccountAfterPasswordReset(resetLDAP, token.Username); err != nil {
 		return nil, err
 	}
 
@@ -106,35 +107,40 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	return []string{msgPasswordReset}, nil
 }
 
-// ensureResetLDAP lazy-initializes the reset LDAP client if needed. This
-// prevents startup failures if reset account credentials are invalid.
-func (h *Handler) ensureResetLDAP(username string) error {
+// resetClient returns the reset LDAP client, creating it on first use. Lazy
+// creation prevents startup failures if reset account credentials are
+// invalid. The mutex makes concurrent first resets create and store one
+// client; a failed creation stores nothing, so the next request tries again.
+func (h *Handler) resetClient(username string) (LDAPClient, error) {
+	h.resetLDAPMu.Lock()
+	defer h.resetLDAPMu.Unlock()
+
 	if h.resetLDAP != nil {
-		return nil
+		return h.resetLDAP, nil
 	}
 
 	if h.opts.ResetUser == "" || h.opts.ResetPassword == "" {
 		// Should never happen due to handler initialization logic
 		slog.Error("password_reset_not_configured", "username", username)
-		return userError(msgResetUnavailable)
+		return nil, userError(msgResetUnavailable)
 	}
 
 	resetLDAP, err := ldap.New(h.opts.LDAP, h.opts.ResetUser, h.opts.ResetPassword)
 	if err != nil {
 		slog.Error("password_reset_ldap_init_failed", "username", username, "error", err)
-		return userError(msgResetUnavailable)
+		return nil, userError(msgResetUnavailable)
 	}
 	h.resetLDAP = resetLDAP
 
-	return nil
+	return resetLDAP, nil
 }
 
-func (h *Handler) unlockAccountAfterPasswordReset(username string) error {
+func (h *Handler) unlockAccountAfterPasswordReset(resetLDAP LDAPClient, username string) error {
 	if !h.opts.UnlockAccountOnPasswordReset {
 		return nil
 	}
 
-	if err := h.resetLDAP.UnlockUserForSAMAccountName(username); err != nil {
+	if err := resetLDAP.UnlockUserForSAMAccountName(username); err != nil {
 		slog.Error("password_reset_account_unlock_failed", "username", username, "error", err)
 		return userError(msgResetButLocked)
 	}
