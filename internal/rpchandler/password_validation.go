@@ -22,10 +22,11 @@ func pluralize(word string, amount uint) string {
 
 // ValidateNewPassword validates a new password against configured requirements.
 func ValidateNewPassword(password, username string, opts *options.Opts) error {
-	// Lengths count UTF-16 code units, as the browser's checks do (String
-	// length in validators.ts), so a password the checklist accepts is not
-	// refused here. That equals the character count except for characters
-	// outside the Basic Multilingual Plane, such as emoji, which count twice.
+	// Lengths count UTF-16 code units, as the browser's minimum-length check
+	// does (String length in validators.ts), so a password that meets the
+	// checklist's minimum is not refused here for being too short. That equals
+	// the character count except for characters outside the Basic Multilingual
+	// Plane, such as emoji, which count twice. The browser has no maximum.
 	length := len(utf16.Encode([]rune(password)))
 
 	// Check minimum length.
