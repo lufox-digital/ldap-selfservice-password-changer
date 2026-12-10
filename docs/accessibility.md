@@ -61,28 +61,25 @@ Three-state theme system that adapts to user preferences:
 Three-state density system that adapts to device capabilities:
 
 - **Auto Mode**: Automatically detects touch devices and high contrast preferences
-- **Comfortable Mode**: Spacious layout (WCAG AAA)
-- **Compact Mode**: Condensed layout (WCAG AA)
+- **Comfortable Mode**: Spacious layout with 44×44px controls
+- **Compact Mode**: Condensed layout with 36×36px controls
 
-#### Comfortable Mode (AAA)
+#### Comfortable Mode
 
-- ✅ All labels visible above inputs
 - ✅ 44×44px minimum touch targets (2.5.5 AAA)
 - ✅ Enhanced spacing and padding
-- ✅ Visible help buttons with tooltips
-- ✅ Generous line-height and letter-spacing
 
 **Automatic Activation**:
 
 - Touch devices (`pointer: coarse`)
 - High contrast preference (`prefers-contrast: more`)
 
-#### Compact Mode (AA)
+#### Compact Mode
 
-- ✅ Labels hidden visually but accessible to screen readers (`sr-only`)
-- ✅ 36×36px minimum touch targets (2.5.8 AA)
+- ✅ 36×36px minimum targets (2.5.8 AA; 2.5.5 AAA is met in comfortable mode)
 - ✅ Optimized spacing for mouse/trackpad users
-- ✅ Help buttons hidden (requirements in tooltips)
+
+Both modes show the same content: every field label is visible above its input at 14px, and error text is 14px.
 
 **Automatic Activation**:
 
@@ -116,9 +113,8 @@ Comprehensive ARIA implementation:
 ```html
 <!-- Density toggle -->
 <button
-  aria-label="Density: Auto density (follows system preferences).
-                     Click to switch to Comfortable mode (WCAG AAA,
-                     spacious layout with all labels)"
+  aria-label="Density: automatic (follows your device).
+                     Click to switch to comfortable"
 >
   <!-- Password reveal -->
   <button aria-label="Show password" aria-pressed="false">
@@ -144,14 +140,13 @@ Respects user motion preferences (WCAG 2.3.3 AAA):
 
 All animations disabled instantly for users with motion sensitivity.
 
-### 6. Context-Sensitive Help
+### 6. Field Hints
 
-Password requirement tooltips with proper accessibility:
+A field that needs a hint shows it permanently below its label, for example the username format:
 
-- **Visible in Comfortable Mode**: Help buttons (?) next to password fields
-- **Hidden in Compact Mode**: Requirements shown in ARIA descriptions
-- **Keyboard Accessible**: Focusable with Enter/Space to toggle
-- **Screen Reader Friendly**: `aria-describedby` links to detailed requirements
+- **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
+- **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint
 
 ### 7. Password Manager Support
 
@@ -283,7 +278,6 @@ Optimized for credential managers:
 - Density automatically switches to Comfortable mode
 - All labels visible
 - Touch targets ≥44×44px
-- Help buttons visible
 
 #### Compact Mode Auto-Activation
 
@@ -296,9 +290,8 @@ Optimized for credential managers:
 **Expected Results**:
 
 - Density automatically switches to Compact mode
-- Labels hidden visually (but screen reader accessible)
-- Touch targets ≥36×36px
-- Help buttons hidden
+- Labels stay visible
+- Targets ≥36×36px
 
 ### Manual Accessibility Audit
 

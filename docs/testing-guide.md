@@ -811,18 +811,18 @@ Steps:
 1. Set density to comfortable mode
 2. Observe all form field labels visible
 3. Set density to compact mode
-4. Verify labels are visually hidden but present in DOM (sr-only)
+4. Verify the labels are still visible at the same size
 
-Expected: Comfortable shows labels, compact hides visually but keeps accessible
+Expected: Both modes show every label; only spacing and control size change
 
-**Test 3: Help Button Visibility**
+**Test 3: Field Hint Visibility**
 
 Steps:
 
-1. Set density to comfortable mode → help buttons visible
-2. Set density to compact mode → help buttons hidden
+1. Open the change-password page in either density mode
+2. Verify the username hint ("for example firstname.lastname") is visible below the label without any click
 
-Expected: Help buttons toggle with density mode
+Expected: Hints are always visible and referenced by the input's `aria-describedby`
 
 #### Auto Mode Detection Tests
 
@@ -895,9 +895,9 @@ Steps:
 
 Expected ARIA Labels:
 
-- Auto: "Density: Auto density (follows system preferences). Click to switch to Comfortable mode"
-- Comfortable: "Density: Comfortable mode (WCAG AAA, spacious layout). Click to switch to Compact mode"
-- Compact: "Density: Compact mode (WCAG AA, simplified layout). Click to switch to Auto density"
+- Auto: "Density: automatic (follows your device). Click to switch to comfortable"
+- Comfortable: "Density: comfortable. Click to switch to compact"
+- Compact: "Density: compact. Click to switch to automatic (follows your device)"
 
 **Test 10: Screen Reader Announcements**
 

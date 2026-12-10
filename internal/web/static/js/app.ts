@@ -125,18 +125,6 @@ export const init = (opts: Opts) => {
       });
     }
 
-    const helpButton = f.querySelector<HTMLButtonElement>('button[data-purpose="help"]');
-    const helpText = f.querySelector<HTMLDivElement>('div[data-purpose="helpText"]');
-    if (helpButton && helpText) {
-      helpButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        const isExpanded = helpButton.getAttribute("aria-expanded") === "true";
-        const newExpanded = !isExpanded;
-        helpButton.setAttribute("aria-expanded", newExpanded.toString());
-        helpText.classList.toggle("hidden", !newExpanded);
-      });
-    }
-
     return { name, label, input, getValue, getErrors, paint, paintBorderOnly };
   });
 

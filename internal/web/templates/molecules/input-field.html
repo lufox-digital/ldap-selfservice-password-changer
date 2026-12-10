@@ -4,46 +4,22 @@
   class="reveal-button:text-gray-700 dark:reveal-button:text-gray-300 reveal-eye:block reveal-eye-slash:hidden nonreveal-eye:hidden nonreveal-eye-slash:block relative space-y-[2px]"
   data-revealed="false"
 >
-  <div class="flex items-center gap-1">
-    <label
-      for="input-{{ .Name }}"
-      class="comfortable:text-xs compact:text-[11px] block font-semibold text-gray-900 uppercase dark:text-gray-100"
-    >
-      {{ .Placeholder }}
-    </label>
-    {{ if .Help }}
-    <button
-      type="button"
-      class="comfortable:p-2.5 compact:p-1.5 rounded-sm text-gray-500 outline-none hover:text-gray-700 focus:ring-2 focus:ring-gray-900 dark:text-gray-400 dark:hover:text-gray-300 dark:focus:ring-gray-300"
-      data-purpose="help"
-      aria-label="Help for {{ .Placeholder }}"
-      aria-expanded="false"
-      aria-controls="help-{{ .Name }}"
-    >
-      <!-- prettier-ignore -->
-      {{ template "HelpIcon" }}
-    </button>
-    {{ end }}
-  </div>
+  <label for="input-{{ .Name }}" class="block text-sm font-semibold text-gray-900 dark:text-gray-100">
+    {{ .Placeholder }}
+  </label>
 
+  {{/* A hint is shown permanently rather than behind a toggle: a format hint
+  that every user needs must not cost a click and an extra tab stop to find. */}}
   {{ if .Help }}
-  <div
-    id="help-{{ .Name }}"
-    class="hidden rounded-md bg-gray-100 p-2 text-xs text-gray-800 dark:bg-gray-800 dark:text-gray-200"
-    data-purpose="helpText"
-    role="region"
-    aria-live="polite"
-  >
-    {{ .Help }}
-  </div>
+  <p id="help-{{ .Name }}" class="text-sm text-gray-700 dark:text-gray-300">{{ .Help }}</p>
   {{ end }}
 
   <div class="flex items-center gap-2">
     <div
       class="
-        comfortable:h-10 compact:h-9 flex-1 bg-opacity-0
+        comfortable:h-11 compact:h-9 flex-1 bg-opacity-0
         comfortable:py-2 compact:py-1.5 flex gap-2 rounded-md
-        border-2 border-gray-300 bg-white pr-3 pl-3
+        border-2 border-gray-500 bg-white pr-3 pl-3
         transition-colors outline-none
         input-focus:!border-gray-900 input-focus:ring-2 input-focus:ring-gray-900
         dark:input-focus:!border-gray-100 dark:input-focus:ring-gray-100
@@ -59,9 +35,8 @@
         type="{{ .Type }}"
         {{ if eq .Type "email" }}inputmode="email"{{ end }}
         name="{{ .Name }}"
-        placeholder="{{ .Placeholder }}"
         autocomplete="{{ .Autocomplete }}"
-        class="flex-1 bg-transparent text-gray-900 outline-none placeholder:text-gray-500 placeholder:select-none dark:text-gray-100 dark:placeholder:text-gray-400"
+        class="flex-1 bg-transparent text-gray-900 outline-none dark:text-gray-100"
         aria-describedby="{{ if .Help }}help-{{ .Name }} {{ end }}errors-{{ .Name }}"
         aria-invalid="false"
       />
@@ -70,7 +45,7 @@
     {{ if eq .Type "password" }}
     <button
       type="button"
-      class="comfortable:h-10 comfortable:p-2 compact:h-9 compact:p-1.5 rounded-md border-2 border-gray-300 text-gray-600 outline-none hover:bg-gray-100 focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 dark:border-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-300 dark:focus:ring-offset-gray-900"
+      class="comfortable:h-11 comfortable:w-11 comfortable:p-2 compact:h-9 compact:w-9 compact:p-1.5 rounded-md border-2 border-gray-500 text-gray-600 outline-none hover:bg-gray-100 focus:ring-2 focus:ring-gray-900 focus:ring-offset-2 dark:border-gray-400 dark:text-gray-400 dark:hover:bg-gray-800 dark:focus:ring-gray-300 dark:focus:ring-offset-gray-900"
       data-purpose="reveal"
       aria-label="Show password"
       aria-pressed="false"
@@ -84,7 +59,7 @@
   </div>
   <div
     id="errors-{{ .Name }}"
-    class="text-xs text-error-dark dark:text-error-light"
+    class="text-sm text-error-dark dark:text-error-light"
     data-purpose="errors"
     role="alert"
     aria-live="polite"
