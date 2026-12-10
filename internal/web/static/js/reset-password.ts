@@ -43,10 +43,6 @@ export const init = (opts: Opts) => {
   const successContainer = document.querySelector<HTMLDivElement>("div[data-purpose='successContainer']");
   if (!successContainer) throw new Error("Could not find success container element");
 
-  const lockedContainer = document.querySelector<HTMLDivElement>("div[data-purpose='lockedContainer']");
-  if (!lockedContainer) throw new Error("Could not find locked container element");
-  const lockedText = lockedContainer.textContent.trim();
-
   const form = document.querySelector<HTMLFormElement>("#form");
   if (!form) throw new Error("Could not find form element");
 
@@ -262,12 +258,6 @@ export const init = (opts: Opts) => {
 
       showSuccess(form, successContainer);
     } catch (err) {
-      // The password was reset but the account stays locked. The link is used
-      // up, so the form and the new-link button have nothing left to offer.
-      if ((err as Error).message === lockedText) {
-        showSuccess(form, lockedContainer);
-        return;
-      }
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();
       toggleFields(true);

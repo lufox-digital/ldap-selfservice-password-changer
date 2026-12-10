@@ -26,9 +26,7 @@ const (
 	msgResetFailed = "We could not reset your password. " +
 		"The new password may not meet your organization's password rules; " +
 		"choose a different one, or contact your administrator if this keeps happening."
-	// MsgResetButLocked is exported because the reset page renders it to
-	// recognize this outcome, which uses up the link.
-	MsgResetButLocked = "Your password has been reset, but your account is still locked. " +
+	msgResetButLocked = "Your password has been reset, but your account is still locked. " +
 		"Contact your administrator to unlock it."
 	msgChangeRateLimited = "Too many password change attempts from your network. Try again later."
 	msgResetRateLimited  = "Too many password reset attempts from your network. Try again later."

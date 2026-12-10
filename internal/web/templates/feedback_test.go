@@ -93,30 +93,6 @@ func TestFeedback_ResetPageCarriesServerTexts(t *testing.T) {
 	}
 }
 
-// A reset that left the account locked uses up the link, so the page carries
-// the server's text outside the form (which the script hides), as a focusable
-// group named by that text, hidden until the script shows it.
-func TestFeedback_ResetLockedOutcomeReplacesForm(t *testing.T) {
-	reset := renderAllPages(t, options.DefaultBranding())["reset-password"]
-	end := strings.Index(reset, "</form>")
-	if end < 0 {
-		t.Fatal("reset-password: no form")
-	}
-	re := regexp.MustCompile(`(?s)<div\s+role="group"\s+aria-labelledby="reset-locked-text"\s+class="([^"]*)"\s+` +
-		`data-purpose="lockedContainer"\s+tabindex="-1"\s*>\s*<p id="reset-locked-text"[^>]*>([^<]+)</p>`)
-	m := re.FindStringSubmatch(reset[end:])
-	if m == nil {
-		t.Fatal("reset-password: no locked-account container after the form")
-	}
-	classes := strings.Fields(m[1])
-	if !slices.Contains(classes, "hidden") || !slices.Contains(classes, "focus:ring-2") {
-		t.Errorf("locked container must start hidden and show a focus ring, class=%q", m[1])
-	}
-	if got := html.UnescapeString(m[2]); got != rpchandler.MsgResetButLocked {
-		t.Errorf("locked container text = %q, want %q", got, rpchandler.MsgResetButLocked)
-	}
-}
-
 // Instructions and navigation that no longer apply after success are marked
 // for the page script to hide.
 func TestFeedback_StaleControlsAreHiddenOnSuccess(t *testing.T) {

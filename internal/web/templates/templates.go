@@ -92,10 +92,6 @@ const brandingKey = "branding"
 // a token: the server's own text for an invalid link, so both read the same.
 const invalidResetLinkKey = "invalidResetLink"
 
-// resetButLockedKey names the server's text for a reset that left the account
-// locked; the reset page shows it in place of the form.
-const resetButLockedKey = "resetButLocked"
-
 // passwordResetKey names the server's success text for a reset, which the
 // reset page shows in its success state.
 const passwordResetKey = "passwordReset"
@@ -247,7 +243,6 @@ func RenderResetPassword(opts *options.Opts) ([]byte, error) {
 		optsKey:             opts,
 		brandingKey:         brandingFor(opts),
 		invalidResetLinkKey: rpchandler.MsgInvalidResetLink,
-		resetButLockedKey:   rpchandler.MsgResetButLocked,
 		passwordResetKey:    rpchandler.MsgPasswordReset,
 	}
 	return renderTemplate("reset-password", rawResetPassword, data)

@@ -711,7 +711,7 @@ func TestResetPasswordUnlockAccountFails(t *testing.T) {
 	_, err := handler.resetPassword([]string{"unlock-fail-token", "NewPass123!"})
 
 	require.Error(t, err)
-	require.Equal(t, MsgResetButLocked, err.Error())
+	require.Equal(t, msgResetButLocked, err.Error())
 	require.True(t, mockLDAP.unlockCalled, "Expected account unlock to be called")
 
 	storedToken, err := tokenStore.Get("unlock-fail-token")
