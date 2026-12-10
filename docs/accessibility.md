@@ -110,17 +110,22 @@ Comprehensive ARIA implementation:
 **Example ARIA Labels**:
 
 ```html
-<!-- Density toggle -->
+<!-- Density toggle (toolbar) -->
 <button
-  aria-label="Density: automatic (follows your device).
-                     Click to switch to comfortable"
->
-  <!-- Password reveal -->
-  <button aria-label="Show password" aria-pressed="false">
-    <!-- Form validation -->
-    <input aria-invalid="false" aria-describedby="errors-new_password password-policy-length password-policy-numbers" />
-  </button>
-</button>
+  type="button"
+  id="densityToggle"
+  aria-label="Density: automatic (follows your device). Click to switch to comfortable"
+></button>
+
+<!-- New password: the input and its reveal button are siblings -->
+<input
+  id="input-new_password"
+  type="password"
+  aria-invalid="false"
+  aria-describedby="errors-new_password password-policy-length password-policy-numbers"
+/>
+<button type="button" data-purpose="reveal" aria-label="Show password" aria-pressed="false"></button>
+<div id="errors-new_password" role="alert" aria-live="polite"></div>
 ```
 
 ### 5. Motion & Animation

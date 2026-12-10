@@ -937,7 +937,8 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 **Both Modes** (density changes spacing and control size, not colors or content)
 
-- ✅ 1.4.6 Contrast (Enhanced): 7:1 contrast ratio for text
+- ✅ 1.4.6 Contrast (Enhanced): 7:1 or more for the form text (labels, hints, input text, error text, password checklist) and the button labels, in light and dark mode
+- ⚠️ Exception: the footer attribution in light mode meets 1.4.3 (4.5:1) only: `text-gray-500` is about 4.8:1 and the `text-blue-600` link about 5.3:1 on white. In dark mode both reach 7:1
 - ✅ 1.3.1 Info and Relationships: All labels visible
 - ✅ 4.1.2 Name, Role, Value: Proper ARIA labels
 
