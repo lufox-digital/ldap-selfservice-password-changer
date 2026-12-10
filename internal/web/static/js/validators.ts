@@ -151,6 +151,8 @@ export const mustNotMatchCurrentPassword = (fieldName: string) => (v: string) =>
   const passwordInput = form.querySelector<HTMLInputElement>(`#current_password input`);
   if (!passwordInput) throw new Error("Could not find password input element");
 
+  // Two empty fields are not a reused password; the empty checks report them.
+  if (v === "" || passwordInput.value === "") return "";
   return passwordInput.value === v ? `${fieldName} must not match the current password` : "";
 };
 
@@ -169,6 +171,8 @@ export const mustNotIncludeUsername = (fieldName: string) => (v: string) => {
   const passwordInput = form.querySelector<HTMLInputElement>(`#username input`);
   if (!passwordInput) throw new Error("Could not find username input element");
 
+  // Every string includes "", so an empty username would always match.
+  if (v === "" || passwordInput.value === "") return "";
   return v.toLowerCase().includes(passwordInput.value.toLowerCase())
     ? `${fieldName} must not include the username`
     : "";
