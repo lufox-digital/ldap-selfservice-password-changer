@@ -25,7 +25,7 @@
       <main role="main">
         {{ template "page-title" (slice "Change Your Password" "" "Password Change Form") }}
 
-        <form class="space-y-4" id="form" method="post" aria-label="Password change form" autocomplete="on">
+        <form class="space-y-4" id="form" method="post" novalidate aria-label="Password change form" autocomplete="on">
           {{ template "noscript-notice" }}
           <!-- Error summary for screen readers and focus management (WCAG 3.3.6) -->
           <div
@@ -64,7 +64,7 @@
         </form>
 
         {{ template "success-message" "Your password has been updated." }} {{ if .opts.PasswordResetEnabled }}
-        <div class="comfortable:mt-6 compact:mt-4">
+        <div class="comfortable:mt-6 compact:mt-4" data-hide-on-success>
           {{ template "button-secondary" (slice "/forgot-password" "Forgot Password?") }}
         </div>
         {{ end }}

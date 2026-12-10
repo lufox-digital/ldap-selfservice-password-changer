@@ -281,6 +281,7 @@ func TestBuildEmailConfig(t *testing.T) {
 		EmailTemplateSubject:    "Sentinel subject {{.Recipient}}",
 		EmailTemplateHTML:       "/sentinel-html.html",
 		EmailTemplateText:       "/sentinel-text.txt",
+		Branding:                options.Branding{ProductName: "Sentinel Product"},
 		SMTPHeaderOverrides: map[string]string{
 			"X-Helpdesk-Topic":  "sentinel-topic",
 			"X-Sentinel-Tenant": "sentinel-tenant",
@@ -299,6 +300,7 @@ func TestBuildEmailConfig(t *testing.T) {
 	assert.Equal(t, "Sentinel subject {{.Recipient}}", got.SubjectTemplate)
 	assert.Equal(t, "/sentinel-html.html", got.TemplateHTMLPath)
 	assert.Equal(t, "/sentinel-text.txt", got.TemplateTextPath)
+	assert.Equal(t, "Sentinel Product", got.ProductName)
 	assert.Equal(t, map[string]string{
 		"X-Helpdesk-Topic":  "sentinel-topic",
 		"X-Sentinel-Tenant": "sentinel-tenant",

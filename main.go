@@ -72,6 +72,7 @@ func buildEmailConfig(opts *options.Opts) email.Config {
 		ReplyTo:          opts.EmailReplyTo,
 		BaseURL:          opts.AppBaseURL,
 		ExpiryMinutes:    opts.ResetTokenExpiryMinutes,
+		ProductName:      opts.Branding.Name(),
 		SubjectTemplate:  opts.EmailTemplateSubject,
 		TemplateHTMLPath: opts.EmailTemplateHTML,
 		TemplateTextPath: opts.EmailTemplateText,

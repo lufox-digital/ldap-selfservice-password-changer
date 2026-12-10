@@ -9,7 +9,7 @@ import {
   mustNotBeEmpty
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit } from "./form-submit.js";
+import { bindSubmit, showSuccess } from "./form-submit.js";
 import {
   type FieldError,
   setFieldErrors,
@@ -64,10 +64,7 @@ export const init = (opts: Opts) => {
   const token = urlParams.get("token");
 
   if (!token) {
-    setSubmitError(
-      submitErrorContainer,
-      "Unable to process your request. Please try again or request a new password reset link."
-    );
+    setSubmitError(submitErrorContainer, "This reset link is invalid or has expired. Request a new link.");
     submitButton.disabled = true;
     return;
   }
@@ -257,8 +254,7 @@ export const init = (opts: Opts) => {
         throw new Error(err);
       }
 
-      form.classList.add("hidden");
-      successContainer.classList.remove("hidden");
+      showSuccess(form, successContainer);
     } catch (err) {
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();

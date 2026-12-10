@@ -13,7 +13,7 @@ import (
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/resettoken"
 )
 
-const errInvalidOrExpiredToken = "invalid or expired token"
+const errInvalidOrExpiredToken = "This reset link is invalid or has expired. Request a new link."
 
 // Mock LDAP client for testing.
 type mockResetLDAPClient struct {
@@ -87,7 +87,7 @@ func TestResetPasswordValidToken(t *testing.T) {
 		t.Errorf("Expected 1 result, got %d", len(result))
 	}
 
-	expectedMsg := "Password reset successfully. You can now login."
+	expectedMsg := "Your password has been reset. You can now sign in with your new password."
 	if result[0] != expectedMsg {
 		t.Errorf("Result = %q, want %q", result[0], expectedMsg)
 	}

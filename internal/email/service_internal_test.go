@@ -91,7 +91,7 @@ func firstPartBody(t *testing.T, mr *multipart.Reader) string {
 func TestBuildResetMessage_WiresConfigIntoTemplateData(t *testing.T) {
 	textPath := filepath.Join(t.TempDir(), "body.txt")
 	body := "link={{.ResetLink}}\ntoken={{.Token}}\nbase={{.BaseURL}}\n" +
-		"recipient={{.Recipient}}\nexpiry={{.ExpiryMinutes}} minutes\n"
+		"recipient={{.Recipient}}\nexpiry={{.ExpiryMinutes}} minutes\nproduct={{.ProductName}}\n"
 	if err := os.WriteFile(textPath, []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -100,6 +100,7 @@ func TestBuildResetMessage_WiresConfigIntoTemplateData(t *testing.T) {
 		FromAddress:      "noreply@example.com",
 		BaseURL:          "https://reset.example.test/",
 		ExpiryMinutes:    73,
+		ProductName:      "Acme Passwords",
 		TemplateTextPath: textPath,
 	})
 
@@ -120,6 +121,7 @@ func TestBuildResetMessage_WiresConfigIntoTemplateData(t *testing.T) {
 		"base=https://reset.example.test",
 		"recipient=user@example.com",
 		"expiry=73 minutes",
+		"product=Acme Passwords",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("rendered text body missing %q; got:\n%s", want, text)

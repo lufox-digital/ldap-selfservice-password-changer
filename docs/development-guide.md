@@ -739,7 +739,8 @@ environment:
 ```
 
 Template fields are `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`,
-`{{.Recipient}}` and `{{.ExpiryMinutes}}`. Leaving one of the two body templates
+`{{.Recipient}}`, `{{.ExpiryMinutes}}` and `{{.ProductName}}` (the name the web
+pages show). Leaving one of the two body templates
 unset is fine — the unset side falls back to the template embedded in the binary,
 which is a useful way to compare a custom body against the default in one message.
 

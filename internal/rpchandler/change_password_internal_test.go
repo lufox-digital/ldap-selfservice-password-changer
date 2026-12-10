@@ -421,8 +421,8 @@ func TestChangePasswordLDAPError(t *testing.T) {
 	if result != nil {
 		t.Errorf("Expected nil result, got %v", result)
 	}
-	if !strings.Contains(err.Error(), "failed to change password") {
-		t.Errorf("Expected error about failed change, got %q", err.Error())
+	if err.Error() != msgChangeFailed {
+		t.Errorf("Expected %q, got %q", msgChangeFailed, err.Error())
 	}
 }
 

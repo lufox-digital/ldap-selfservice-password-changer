@@ -26,6 +26,7 @@ type resetEmailData struct {
 	BaseURL       string
 	Recipient     string
 	ExpiryMinutes uint
+	ProductName   string
 }
 
 // Placeholder values for the startup dry-run. They never reach a real message.
@@ -42,6 +43,7 @@ var sampleResetData = resetEmailData{
 	BaseURL:       sampleBaseURL,
 	Recipient:     sampleRecipient,
 	ExpiryMinutes: 15,
+	ProductName:   "GopherPass",
 }
 
 // renderer holds the parsed subject/text/html templates.

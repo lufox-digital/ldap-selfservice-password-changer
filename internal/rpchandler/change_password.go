@@ -9,6 +9,9 @@ import (
 // msgPasswordChanged is the success message returned after a password change.
 const msgPasswordChanged = "password changed successfully"
 
+// msgChangeFailed is shown when the directory refuses the change.
+const msgChangeFailed = "We could not change your password. Check your username and current password and try again."
+
 // changePassword handles password change requests. The per-IP limiter and the
 // Turnstile verification run ahead of it as guards; see methodPolicies.
 func (c *Handler) changePassword(params []string) ([]string, error) {
@@ -43,7 +46,9 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 
 	if err := c.ldap.ChangePasswordForSAMAccountName(sAMAccountName, currentPassword, newPassword); err != nil {
 		slog.Error("password_change_failed", "username", sAMAccountName, "error", err)
-		return nil, errors.New("failed to change password, please verify your current password is correct and try again")
+		// One text for an unknown user and a wrong password, so the
+		// response does not reveal which accounts exist.
+		return nil, errors.New(msgChangeFailed) //nolint:staticcheck // ST1005: shown verbatim to the user
 	}
 
 	slog.Info("password_changed", "username", sAMAccountName)

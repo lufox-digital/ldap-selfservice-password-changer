@@ -8,6 +8,17 @@ import (
 	ldap "github.com/netresearch/simple-ldap-go"
 )
 
+// msgInvalidResetLink is shown for every token failure: unknown, expired,
+// already used. One text for all of them keeps the response from telling an
+// attacker which tokens exist, and it names the way out for the user.
+const msgInvalidResetLink = "This reset link is invalid or has expired. Request a new link."
+
+// errInvalidResetLink is returned for every token failure; see msgInvalidResetLink.
+var errInvalidResetLink = errors.New(msgInvalidResetLink) //nolint:staticcheck // ST1005: shown verbatim to the user
+
+// msgPasswordReset is the success message returned after a password reset.
+const msgPasswordReset = "Your password has been reset. You can now sign in with your new password."
+
 // resetPassword handles completing a password reset with a valid token.
 func (h *Handler) resetPassword(params []string) ([]string, error) {
 	// Validate parameter count
@@ -31,19 +42,19 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 		// so strip any resulting invalid UTF-8 before logging)
 		prefix := strings.ToValidUTF8(tokenString[:min(8, len(tokenString))], "")
 		slog.Warn("password_reset_invalid_token", "token_prefix", prefix)
-		return nil, errors.New("invalid or expired token")
+		return nil, errInvalidResetLink
 	}
 
 	// Check if token is expired
 	if token.IsExpired() {
 		slog.Warn("password_reset_expired_token", "username", token.Username)
-		return nil, errors.New("invalid or expired token")
+		return nil, errInvalidResetLink
 	}
 
 	// Check if token is already used
 	if token.Used {
 		slog.Warn("password_reset_reused_token", "username", token.Username)
-		return nil, errors.New("invalid or expired token")
+		return nil, errInvalidResetLink
 	}
 
 	// Validate password against policy requirements.
@@ -53,7 +64,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 
 	// Validate username is present in token
 	if token.Username == "" {
-		return nil, errors.New("invalid or expired token")
+		return nil, errInvalidResetLink
 	}
 
 	// Lazy-initialize reset LDAP client if needed
@@ -105,7 +116,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	slog.Info("password_reset_completed", "username", token.Username, "email", token.Email)
 
 	// Return success message
-	return []string{"Password reset successfully. You can now login."}, nil
+	return []string{msgPasswordReset}, nil
 }
 
 func (h *Handler) unlockAccountAfterPasswordReset(username string) error {

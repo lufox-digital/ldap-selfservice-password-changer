@@ -1,6 +1,6 @@
 import { mustNotBeEmpty, isValidEmail } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit } from "./form-submit.js";
+import { bindSubmit, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import {
   ensureTurnstileWidget,
@@ -23,9 +23,9 @@ const identifierField = (mode: IdentifierMode): { label: string; validators: ((v
     case "username":
       return { label: "Username", validators: [mustNotBeEmpty("Username")] };
     case "both":
-      return { label: "Email or Username", validators: [mustNotBeEmpty("Email or username"), isValidEmailOrUsername] };
+      return { label: "Email or Username", validators: [mustNotBeEmpty("Email or Username"), isValidEmailOrUsername] };
     default:
-      return { label: "Email Address", validators: [mustNotBeEmpty("Email"), isValidEmail] };
+      return { label: "Email Address", validators: [mustNotBeEmpty("Email Address"), isValidEmail] };
   }
 };
 
@@ -184,8 +184,7 @@ export const init = (rawMode: string) => {
         throw new Error(err);
       }
 
-      form.classList.add("hidden");
-      successContainer.classList.remove("hidden");
+      showSuccess(form, successContainer);
     } catch (err) {
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();

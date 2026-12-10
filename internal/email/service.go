@@ -25,6 +25,10 @@ type Config struct {
 
 	ExpiryMinutes uint // Token validity in minutes, surfaced to templates
 
+	// ProductName is the name the web pages show (the branding wordmark or
+	// logo text), so the email names the service the user just used.
+	ProductName string
+
 	SubjectTemplate  string            // Inline subject template; empty => default
 	TemplateHTMLPath string            // Path to custom HTML body template; empty => embedded default
 	TemplateTextPath string            // Path to custom text body template; empty => embedded default
@@ -76,6 +80,7 @@ func (s *Service) buildResetMessage(to, token string) ([]byte, error) {
 		BaseURL:       strings.TrimSuffix(s.config.BaseURL, "/"),
 		Recipient:     to,
 		ExpiryMinutes: s.config.ExpiryMinutes,
+		ProductName:   s.config.ProductName,
 	}
 
 	subject, textBody, htmlBody, err := s.renderer.render(data)

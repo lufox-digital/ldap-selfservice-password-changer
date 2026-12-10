@@ -217,7 +217,7 @@ func TestRenderForgotPassword(t *testing.T) {
 		"GopherPass",
 		"Email Address",
 		"Send Reset Link",
-		"Back to Login",
+		"Back to Change Password",
 		"/forgot-password-init.js",
 	}
 
@@ -257,7 +257,7 @@ func TestRenderResetPassword(t *testing.T) {
 				"data-min-symbols=\"1\"",
 				"data-min-uppercase=\"1\"",
 				"data-min-lowercase=\"1\"",
-				"Back to Login",
+				"Request a New Reset Link",
 			},
 		},
 		{

@@ -258,7 +258,7 @@ EMAIL_TEMPLATE_TEXT=/config/email/reset.txt
 SMTP_HEADER_OVERRIDE_X_HELPDESK_TOPIC=password-reset
 ```
 
-Template fields: `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`, `{{.Recipient}}`, `{{.ExpiryMinutes}}`.
+Template fields: `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`, `{{.Recipient}}`, `{{.ExpiryMinutes}}`, `{{.ProductName}}` (the name the web pages show).
 
 Delivery semantics:
 

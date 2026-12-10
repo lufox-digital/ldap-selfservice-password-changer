@@ -72,7 +72,9 @@ export function updateErrorSummary(
     const a = document.createElement("a");
     a.href = `#${fe.fieldId}`;
     a.className = "underline hover:no-underline focus:ring-2 focus:ring-error-dark dark:focus:ring-error-light rounded";
-    a.textContent = `${fe.label}: ${fe.error}`;
+    // Most messages already start with the field name ("Username must not be
+    // empty"); prefixing the label again would read "Username: Username …".
+    a.textContent = fe.error.startsWith(fe.label) ? fe.error : `${fe.label}: ${fe.error}`;
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const target = document.getElementById(fe.fieldId);
@@ -116,7 +118,10 @@ export function setFieldInvalidStyle(inputContainer: HTMLElement, input: HTMLInp
 }
 
 /**
- * Sets errors on a field's error container with proper styling
+ * Sets a field's error state. Only the first failing rule is shown: an empty
+ * email field would otherwise read "must not be empty" and "must be a valid
+ * email address" at once, and the second message adds nothing until the
+ * first is fixed.
  */
 export function setFieldErrors(
   errorContainer: HTMLElement,
@@ -129,7 +134,6 @@ export function setFieldErrors(
 
   setFieldInvalidStyle(inputContainer, input, errors.length > 0);
 
-  for (const error of errors) {
-    errorContainer.appendChild(createErrorElement(error));
-  }
+  const first = errors[0];
+  if (first) errorContainer.appendChild(createErrorElement(first));
 }
