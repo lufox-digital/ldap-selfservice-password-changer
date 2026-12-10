@@ -2,9 +2,9 @@
 
 Loaded only when `BRANDING_THEME=lufox`; the default theme uses the system font stack and requests none of these files.
 
-| File | Font | Source |
-| --- | --- | --- |
-| `manrope-latin-wght-normal.woff2` | Manrope, variable weight 200–800, Latin subset | npm `@fontsource-variable/manrope@5.3.2`, `files/` |
+| File                                    | Font                                                 | Source                                                   |
+| --------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- |
+| `manrope-latin-wght-normal.woff2`       | Manrope, variable weight 200–800, Latin subset       | npm `@fontsource-variable/manrope@5.3.2`, `files/`       |
 | `ibm-plex-sans-latin-wght-normal.woff2` | IBM Plex Sans, variable weight 100–700, Latin subset | npm `@fontsource-variable/ibm-plex-sans@5.3.1`, `files/` |
 
 Both packages were checked against their registry `sha512` integrity before the files were copied unchanged. Both fonts are under the SIL Open Font License 1.1; the licence texts from the packages are `OFL-Manrope.txt` and `OFL-IBM-Plex-Sans.txt`.
