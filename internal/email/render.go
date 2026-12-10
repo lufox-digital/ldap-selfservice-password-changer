@@ -29,10 +29,11 @@ type resetEmailData struct {
 	ProductName   string
 }
 
-// defaultProductName is used when Config.ProductName is empty. It matches
+// DefaultProductName is used when Config.ProductName is empty. It matches
 // options.DefaultProductName; options imports this package, so it cannot be
-// imported here.
-const defaultProductName = "GopherPass"
+// imported here. TestEmailDefaultProductNameMatchesOptions in package main
+// keeps the two equal.
+const DefaultProductName = "GopherPass"
 
 // Placeholder values for the startup dry-run. They never reach a real message.
 const (
@@ -48,7 +49,7 @@ var sampleResetData = resetEmailData{
 	BaseURL:       sampleBaseURL,
 	Recipient:     sampleRecipient,
 	ExpiryMinutes: 15,
-	ProductName:   defaultProductName,
+	ProductName:   DefaultProductName,
 }
 
 // renderer holds the parsed subject/text/html templates.

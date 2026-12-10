@@ -22,6 +22,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/csp"
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/email"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/rpchandler"
 	webstatic "github.com/netresearch/ldap-selfservice-password-changer/internal/web/static"
@@ -305,6 +306,12 @@ func TestBuildEmailConfig(t *testing.T) {
 		"X-Helpdesk-Topic":  "sentinel-topic",
 		"X-Sentinel-Tenant": "sentinel-tenant",
 	}, got.HeaderOverrides)
+}
+
+// The email package keeps its own copy of the default product name, because
+// options imports email. The copy must name the same product as the pages.
+func TestEmailDefaultProductNameMatchesOptions(t *testing.T) {
+	assert.Equal(t, options.DefaultProductName, email.DefaultProductName)
 }
 
 // TestResetRateLimitSettings verifies the rate limit setting extraction.

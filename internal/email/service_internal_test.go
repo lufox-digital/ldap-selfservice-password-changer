@@ -150,8 +150,8 @@ func TestBuildResetMessage_EmptyProductNameFallsBackToDefault(t *testing.T) {
 	}
 
 	_, mr := parseMessage(t, raw)
-	if text := firstPartBody(t, mr); strings.TrimSpace(text) != "product="+defaultProductName {
-		t.Errorf("rendered text body = %q, want product=%s", text, defaultProductName)
+	if text := firstPartBody(t, mr); strings.TrimSpace(text) != "product="+DefaultProductName {
+		t.Errorf("rendered text body = %q, want product=%s", text, DefaultProductName)
 	}
 }
 

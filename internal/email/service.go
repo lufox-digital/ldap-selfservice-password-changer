@@ -76,7 +76,7 @@ func (s *Service) SendResetEmail(to, token string) error {
 func (s *Service) buildResetMessage(to, token string) ([]byte, error) {
 	productName := s.config.ProductName
 	if productName == "" {
-		productName = defaultProductName
+		productName = DefaultProductName
 	}
 
 	data := resetEmailData{
