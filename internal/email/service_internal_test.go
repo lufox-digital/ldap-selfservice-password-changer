@@ -130,7 +130,7 @@ func TestBuildResetMessage_WiresConfigIntoTemplateData(t *testing.T) {
 }
 
 // An empty ProductName falls back to the default name, so the body never
-// reads "your  account" or ends with an empty signature.
+// ends with an empty signature.
 func TestBuildResetMessage_EmptyProductNameFallsBackToDefault(t *testing.T) {
 	textPath := filepath.Join(t.TempDir(), "body.txt")
 	if err := os.WriteFile(textPath, []byte("product={{.ProductName}}\n"), 0o600); err != nil {

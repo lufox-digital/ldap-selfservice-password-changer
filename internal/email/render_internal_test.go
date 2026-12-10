@@ -46,6 +46,14 @@ func TestNewRenderer_Defaults(t *testing.T) {
 			t.Errorf("html body missing %q", want)
 		}
 	}
+	// The account is the user's directory account, not one of the product:
+	// the product name signs the email but does not qualify the account.
+	for name, body := range map[string]string{"text": text, "html": html} {
+		if !strings.Contains(body, "the password for your account.") ||
+			strings.Contains(body, "Acme Passwords account") {
+			t.Errorf("%s body must speak of \"your account\" without the product name", name)
+		}
+	}
 }
 
 // TestDefaultTemplatesContainSecurityWarning guards the security wording in the
