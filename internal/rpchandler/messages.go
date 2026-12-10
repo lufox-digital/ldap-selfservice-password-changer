@@ -24,8 +24,9 @@ const (
 	msgResetUnavailable    = "Password reset is not set up correctly on this server. " +
 		"Contact your administrator."
 	msgResetFailed = "We could not reset your password. " +
-		"The new password may not meet your organization's password rules; " +
-		"choose a different one, or contact your administrator if this keeps happening."
+		"The new password may not meet your organization's password rules, " +
+		"or the service may be unavailable. " +
+		"Try again, and contact your administrator if this keeps happening."
 	msgResetUnlockFailed = "Your password has been reset, but your account could not be unlocked. " +
 		"Contact your administrator if you cannot sign in."
 	msgChangeRateLimited = "Too many password change attempts from your network. Try again later."

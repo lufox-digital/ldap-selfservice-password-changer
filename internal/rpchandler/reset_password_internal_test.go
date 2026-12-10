@@ -410,9 +410,12 @@ func TestResetPasswordLDAPFailure(t *testing.T) {
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
-	// The link is valid and the account known here, so the text can name the
-	// directory's password policy, the likely cause, without revealing anything.
+	// The directory refused the reset: its password policy, an outage, or an
+	// account renamed or deleted since the email can be the cause. The text
+	// names the likely ones and asserts none, so it is true for every cause.
 	require.Contains(t, err.Error(), "password rules")
+	require.Contains(t, err.Error(), "may be unavailable")
+	require.NotContains(t, err.Error(), "choose a different one")
 }
 
 func TestResetPasswordLazyInitSuccess(t *testing.T) {
