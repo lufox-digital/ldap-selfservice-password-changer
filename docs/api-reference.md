@@ -229,14 +229,14 @@ form.onsubmit = async (e) => {
 
 All validation rules are configurable via environment variables or command-line flags:
 
-| Requirement        | Config Variable                                                     | Default | Backend Validator                                  | Frontend Validator                     |
-| ------------------ | ------------------------------------------------------------------- | ------- | -------------------------------------------------- | -------------------------------------- |
-| Minimum Length     | `MIN_LENGTH` / `--min-length`                                       | 8       | `len(utf16.Encode([]rune(password))) >= minLength` | `mustBeLongerThan(n)`                  |
-| Minimum Numbers    | `MIN_NUMBERS` / `--min-numbers`                                     | 1       | `MinNumbersInString`                               | `mustIncludeNumbers(n)`                |
-| Minimum Symbols    | `MIN_SYMBOLS` / `--min-symbols`                                     | 1       | `MinSymbolsInString`                               | `mustIncludeSymbols(n)`                |
-| Minimum Uppercase  | `MIN_UPPERCASE` / `--min-uppercase`                                 | 1       | `MinUppercaseLettersInString`                      | `mustIncludeUppercase(n)`              |
-| Minimum Lowercase  | `MIN_LOWERCASE` / `--min-lowercase`                                 | 1       | `MinLowercaseLettersInString`                      | `mustIncludeLowercase(n)`              |
-| Username Exclusion | `PASSWORD_CAN_INCLUDE_USERNAME` / `--password-can-include-username` | false   | `!strings.Contains(username, password)`            | `mustNotIncludeUsername` (conditional) |
+| Requirement        | Config Variable                                                     | Default | Backend Validator                                                         | Frontend Validator                     |
+| ------------------ | ------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Minimum Length     | `MIN_LENGTH` / `--min-length`                                       | 8       | `len(utf16.Encode([]rune(password))) >= minLength`                        | `mustBeLongerThan(n)`                  |
+| Minimum Numbers    | `MIN_NUMBERS` / `--min-numbers`                                     | 1       | `MinNumbersInString`                                                      | `mustIncludeNumbers(n)`                |
+| Minimum Symbols    | `MIN_SYMBOLS` / `--min-symbols`                                     | 1       | `MinSymbolsInString`                                                      | `mustIncludeSymbols(n)`                |
+| Minimum Uppercase  | `MIN_UPPERCASE` / `--min-uppercase`                                 | 1       | `MinUppercaseLettersInString`                                             | `mustIncludeUppercase(n)`              |
+| Minimum Lowercase  | `MIN_LOWERCASE` / `--min-lowercase`                                 | 1       | `MinLowercaseLettersInString`                                             | `mustIncludeLowercase(n)`              |
+| Username Exclusion | `PASSWORD_CAN_INCLUDE_USERNAME` / `--password-can-include-username` | false   | `!strings.Contains(strings.ToLower(password), strings.ToLower(username))` | `mustNotIncludeUsername` (conditional) |
 
 ### Symbol Character Set
 
