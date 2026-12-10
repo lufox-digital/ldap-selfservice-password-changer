@@ -118,7 +118,7 @@ Comprehensive ARIA implementation:
   <!-- Password reveal -->
   <button aria-label="Show password" aria-pressed="false">
     <!-- Form validation -->
-    <input aria-invalid="false" aria-describedby="password-policy errors-new_password" />
+    <input aria-invalid="false" aria-describedby="password-policy-length password-policy-numbers errors-new_password" />
   </button>
 </button>
 ```
@@ -145,7 +145,7 @@ A field that needs a hint shows it permanently below its label, for example the 
 
 - **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
 - **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
-- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to it
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state
 
 ### 7. Password Manager Support
 
@@ -215,7 +215,7 @@ Optimized for credential managers:
 
 3. **Dynamic Content**
    - [ ] Validation errors announced when they appear
-   - [ ] Focusing the new-password field announces the password requirements list as its description
+   - [ ] Focusing the new-password field announces each password rule with its met/unmet state as its description
    - [ ] Loading states announced ("Form is busy")
 
 ### System Preference Testing

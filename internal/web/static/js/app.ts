@@ -138,9 +138,12 @@ export const init = (opts: Opts) => {
   if (policyList && policyUpdater && newPasswordField) {
     policyUpdater(newPasswordField.getValue());
     // The field has no hint and its inline error text is suppressed, so the
-    // checklist is its description: without this, focus announces no rules.
+    // checklist rules are its description: without this, focus announces no
+    // rules. The rules are referenced one by one because the list's own
+    // aria-label would otherwise replace their text in the description.
+    const ruleIds = Array.from(policyList.querySelectorAll("li"), (li) => li.id).filter((id) => id.length > 0);
     const describedBy = newPasswordField.input.getAttribute("aria-describedby") ?? "";
-    newPasswordField.input.setAttribute("aria-describedby", `${policyList.id} ${describedBy}`.trim());
+    newPasswordField.input.setAttribute("aria-describedby", [...ruleIds, describedBy].join(" ").trim());
     // Replace paint() with a version that flips border/aria-invalid only.
     newPasswordField.paint = (errors) => {
       newPasswordField.paintBorderOnly(errors.length > 0);

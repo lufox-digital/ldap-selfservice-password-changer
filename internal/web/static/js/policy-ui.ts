@@ -78,6 +78,9 @@ export function renderPolicyList(list: HTMLElement, rules: PolicyRule[]): (value
   const items = rules.map((rule) => {
     const li = document.createElement("li");
     li.className = "flex items-center gap-2 transition-colors";
+    // A stable id lets the password input reference each rule in its
+    // aria-describedby, so the description carries the rules themselves.
+    li.id = `${list.id}-${rule.id}`;
     li.dataset["rule"] = rule.id;
     li.dataset["met"] = "false";
     li.setAttribute("aria-label", `${rule.label} — unmet`);
