@@ -1,11 +1,15 @@
 package rpchandler
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
 
+	goldap "github.com/go-ldap/ldap/v3"
 	"github.com/gofiber/fiber/v3"
 	ldap "github.com/netresearch/simple-ldap-go"
 
@@ -423,6 +427,62 @@ func TestChangePasswordLDAPError(t *testing.T) {
 	}
 	if err.Error() != msgChangeFailed {
 		t.Errorf("Expected %q, got %q", msgChangeFailed, err.Error())
+	}
+}
+
+// An unreachable or misconfigured directory gets its own text, so users are
+// not told to check their password during an outage. Refusals of the request
+// itself, including an unknown user, keep the one shared text.
+func TestChangePasswordSeparatesOutagesFromRefusals(t *testing.T) {
+	ldapErr := func(code uint16) error {
+		return fmt.Errorf("failed to change password: %w",
+			ldap.NewLDAPError("ChangePasswordForSAMAccountName", "ldaps://dc", &goldap.Error{
+				ResultCode: code,
+				Err:        errors.New("server said no"),
+			}))
+	}
+
+	tests := []struct {
+		name string
+		err  error
+		want string
+	}{
+		{"AD without LDAPS", ldap.ErrActiveDirectoryMustBeLDAPS, msgDirectoryUnavailable},
+		{"network error", ldapErr(goldap.ErrorNetwork), msgDirectoryUnavailable},
+		{"server busy", ldapErr(goldap.LDAPResultBusy), msgDirectoryUnavailable},
+		{"server unavailable", ldapErr(goldap.LDAPResultUnavailable), msgDirectoryUnavailable},
+		{
+			"classified unavailable",
+			ldap.WrapLDAPError("op", "ldaps://dc", &goldap.Error{ResultCode: goldap.LDAPResultUnavailable}),
+			msgDirectoryUnavailable,
+		},
+		{"pool exhausted", fmt.Errorf("get connection: %w", ldap.ErrPoolExhausted), msgDirectoryUnavailable},
+		{
+			"dial refused",
+			&net.OpError{Op: "dial", Net: "tcp", Err: errors.New("connection refused")},
+			msgDirectoryUnavailable,
+		},
+		{"deadline", fmt.Errorf("search: %w", context.DeadlineExceeded), msgDirectoryUnavailable},
+
+		{"unknown user", fmt.Errorf("find user: %w", ldap.ErrUserNotFound), msgChangeFailed},
+		{"wrong password", ldapErr(goldap.LDAPResultInvalidCredentials), msgChangeFailed},
+		{"policy refusal", ldapErr(goldap.LDAPResultConstraintViolation), msgChangeFailed},
+		{"unwilling to perform", ldapErr(goldap.LDAPResultUnwillingToPerform), msgChangeFailed},
+		{"unclassified", errors.New("something else"), msgChangeFailed},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h := &Handler{
+				ldap: &mockChangePasswordLDAP{changePasswordError: tt.err},
+				opts: &options.Opts{MinLength: 8},
+			}
+
+			_, err := h.changePassword([]string{"testuser", "OldPass123!", "NewPass456!"})
+			if err == nil || err.Error() != tt.want {
+				t.Errorf("error = %v, want %q", err, tt.want)
+			}
+		})
 	}
 }
 

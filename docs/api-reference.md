@@ -125,7 +125,22 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 
 **HTTP Status**: 500 Internal Server Error
 
-Every refusal from the directory returns this one text: a wrong current password, an unknown user, a policy violation on the server and a connection error. The response therefore does not reveal which accounts exist. The cause is logged as `password_change_failed`.
+Every refusal from the directory returns this one text: a wrong current password, an unknown user and a policy violation on the server. The response therefore does not reveal which accounts exist.
+
+When the directory cannot be reached or is set up so that no change can succeed (a network error, a busy or unavailable server, Active Directory reached without LDAPS), the response is instead:
+
+```json
+{
+  "success": false,
+  "data": [
+    "The password service is not available right now. Try again later, and contact your administrator if this keeps happening."
+  ]
+}
+```
+
+**HTTP Status**: 500 Internal Server Error
+
+These causes do not depend on the account, so the second text reveals nothing about which accounts exist. In both cases the cause is logged as `password_change_failed`.
 
 ##### Invalid Method
 
