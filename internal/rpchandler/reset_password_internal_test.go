@@ -482,6 +482,14 @@ func TestResetClientConcurrentFirstUse(t *testing.T) {
 		},
 	}
 
+	t.Cleanup(func() {
+		if stored, ok := handler.resetLDAP.(*ldap.LDAP); ok {
+			if err := stored.Close(); err != nil {
+				t.Logf("close reset client: %v", err)
+			}
+		}
+	})
+
 	const workers = 16
 	clients := make([]LDAPClient, workers)
 	errs := make([]error, workers)
