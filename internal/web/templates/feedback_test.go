@@ -3,6 +3,7 @@ package templates
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -28,6 +29,40 @@ func TestFeedback_SuccessMessageIsFocusable(t *testing.T) {
 		if !re.MatchString(html) {
 			t.Errorf("%s: success container must have tabindex=-1", name)
 		}
+	}
+}
+
+// The success container takes focus, so it is not also a live region (that
+// would announce the text twice), and the focus must be visible.
+func TestFeedback_SuccessMessageFocusIsVisibleAndAnnouncedOnce(t *testing.T) {
+	tag := regexp.MustCompile(`<div[^>]*data-purpose="successContainer"[^>]*>`)
+	class := regexp.MustCompile(`class="([^"]*)"`)
+	for name, html := range renderAllPages(t, options.DefaultBranding()) {
+		open := tag.FindString(html)
+		if open == "" {
+			t.Fatalf("%s: no success container", name)
+		}
+		if strings.Contains(open, "aria-live") || strings.Contains(open, `role="status"`) {
+			t.Errorf("%s: focused success container must not be a live region: %s", name, open)
+		}
+		m := class.FindStringSubmatch(open)
+		if len(m) < 2 || !slices.Contains(strings.Fields(m[1]), "focus:ring-2") {
+			t.Errorf("%s: success container needs a visible focus ring: %s", name, open)
+		}
+	}
+}
+
+// After a reset the page offers the next step: a link to the change-password
+// page, hidden until the success state shows it.
+func TestFeedback_ResetSuccessLinksToChangePassword(t *testing.T) {
+	reset := renderAllPages(t, options.DefaultBranding())["reset-password"]
+	re := regexp.MustCompile(`(?s)<div class="([^"]*)" data-show-on-success>\s*<a\s+href="/"`)
+	m := re.FindStringSubmatch(reset)
+	if m == nil {
+		t.Fatal("reset-password: no link to / marked data-show-on-success")
+	}
+	if !slices.Contains(strings.Fields(m[1]), "hidden") {
+		t.Errorf("reset-password: the link must start hidden, class=%q", m[1])
 	}
 }
 
