@@ -570,12 +570,15 @@ export const mustIncludeDigits = (amount: number) => (v: string) =>
 
 #### 4. Apply Validator
 
-**Backend** - `internal/rpchandler/change_password.go`:
+**Backend** - `ValidateNewPassword` in `internal/rpchandler/password_validation.go`. Copy the existing numbers check and swap in the new validator and option:
 
 ```go
-if !validators.MinDigitsInString(newPassword, c.opts.MinDigits) {
-    return nil, userError(fmt.Sprintf("The new password must contain at least %d %s.",
-        c.opts.MinDigits, pluralize("digit", c.opts.MinDigits)))
+if !validators.MinNumbersInString(password, opts.MinNumbers) {
+	return userError(fmt.Sprintf(
+		"The new password must contain at least %d %s.",
+		opts.MinNumbers,
+		pluralize("number", opts.MinNumbers),
+	))
 }
 ```
 
