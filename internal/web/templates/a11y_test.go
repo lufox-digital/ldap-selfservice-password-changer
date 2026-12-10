@@ -167,6 +167,27 @@ func TestA11y_PolicyChecklistIs14px(t *testing.T) {
 	}
 }
 
+// Error text, inline and below the submit button, is 14px in both densities.
+func TestA11y_ErrorTextIs14px(t *testing.T) {
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		containers := elementsWhere(t, page, func(n *html.Node) bool { return attrValue(n, "data-purpose") == "errors" })
+		if len(containers) < 2 {
+			t.Fatalf("%s: want field and submit error containers, found %d", name, len(containers))
+		}
+		for _, n := range containers {
+			classes := classTokens(n)
+			if !classes["text-sm"] {
+				t.Errorf("%s: error container %q must use text-sm", name, attrValue(n, "id"))
+			}
+			for token := range classes {
+				if strings.Contains(token, "text-xs") {
+					t.Errorf("%s: error container %q must not shrink below 14px (%s)", name, attrValue(n, "id"), token)
+				}
+			}
+		}
+	}
+}
+
 // elementsWhere parses page and returns every element for which match is true.
 // Class attributes contain ">" (arbitrary variants), so a regex over the tag
 // text would cut them short.
