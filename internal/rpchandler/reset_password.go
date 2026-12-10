@@ -163,7 +163,7 @@ func (h *Handler) unlockAccountAfterPasswordReset(resetLDAP LDAPClient, username
 
 	if err := resetLDAP.UnlockUserForSAMAccountName(username); err != nil {
 		slog.Error("password_reset_account_unlock_failed", "username", username, "error", err)
-		return userError(msgResetButLocked)
+		return userError(msgResetUnlockFailed)
 	}
 
 	slog.Info("password_reset_account_unlocked", "username", username)

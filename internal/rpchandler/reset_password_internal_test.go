@@ -711,7 +711,10 @@ func TestResetPasswordUnlockAccountFails(t *testing.T) {
 	_, err := handler.resetPassword([]string{"unlock-fail-token", "NewPass123!"})
 
 	require.Error(t, err)
-	require.Equal(t, msgResetButLocked, err.Error())
+	require.Equal(t, msgResetUnlockFailed, err.Error())
+	// The unlock can fail for an account that was never locked (or for missing
+	// rights), so the text must not claim the account is locked.
+	require.NotContains(t, err.Error(), "still locked")
 	require.True(t, mockLDAP.unlockCalled, "Expected account unlock to be called")
 
 	storedToken, err := tokenStore.Get("unlock-fail-token")

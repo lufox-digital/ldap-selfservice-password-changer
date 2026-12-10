@@ -21,7 +21,7 @@ var userFacingMessages = []string{
 	msgResetDisabled,
 	msgResetUnavailable,
 	msgResetFailed,
-	msgResetButLocked,
+	msgResetUnlockFailed,
 	msgChangeRateLimited,
 	msgResetRateLimited,
 	msgChangeFailed,

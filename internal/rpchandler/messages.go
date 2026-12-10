@@ -26,8 +26,8 @@ const (
 	msgResetFailed = "We could not reset your password. " +
 		"The new password may not meet your organization's password rules; " +
 		"choose a different one, or contact your administrator if this keeps happening."
-	msgResetButLocked = "Your password has been reset, but your account is still locked. " +
-		"Contact your administrator to unlock it."
+	msgResetUnlockFailed = "Your password has been reset, but your account could not be unlocked. " +
+		"Contact your administrator if you cannot sign in."
 	msgChangeRateLimited = "Too many password change attempts from your network. Try again later."
 	msgResetRateLimited  = "Too many password reset attempts from your network. Try again later."
 )
