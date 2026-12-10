@@ -133,9 +133,20 @@ func TestHandleInvalidJSON(t *testing.T) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	// Invalid JSON should result in an error (fiber returns 422 for binding errors by default)
-	if resp.StatusCode == http.StatusOK {
-		t.Error("expected non-OK status for invalid JSON")
+	// A body that is not JSON gets the same JSON error shape and user text as
+	// any other bad request, not Fiber's plain-text error page, which the
+	// forms would show verbatim.
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+
+	var got Response
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("response is not JSON: %v", err)
+	}
+
+	if got.Success || len(got.Data) != 1 || got.Data[0] != msgBadRequest {
+		t.Errorf("response = %+v, want one error %q", got, msgBadRequest)
 	}
 }
 

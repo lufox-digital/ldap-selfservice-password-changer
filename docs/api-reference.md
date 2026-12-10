@@ -136,6 +136,19 @@ Every refusal from the directory returns this one text: a wrong current password
 
 **HTTP Status**: 400 Bad Request
 
+##### Malformed Request
+
+A body that is not valid JSON, or a call with the wrong number of parameters, returns:
+
+```json
+{
+  "success": false,
+  "data": ["The request was incomplete. Reload the page and try again."]
+}
+```
+
+**HTTP Status**: 400 Bad Request for a body that is not JSON, 500 Internal Server Error for a wrong parameter count
+
 ## Implementation Details
 
 ### Backend Validation Flow

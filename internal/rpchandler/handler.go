@@ -104,7 +104,7 @@ func NewWithServices(
 func (h *Handler) Handle(c fiber.Ctx) error {
 	var body Request
 	if err := c.Bind().Body(&body); err != nil {
-		return fmt.Errorf("failed to parse request body: %w", err)
+		return sendErrorResponse(c, http.StatusBadRequest, msgBadRequest)
 	}
 
 	dispatch, known := methodHandlers[body.Method]
