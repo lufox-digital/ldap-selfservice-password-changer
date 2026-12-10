@@ -2,6 +2,7 @@
 package rpchandler
 
 import (
+	"runtime"
 	"strings"
 	"testing"
 
@@ -354,4 +355,30 @@ func TestValidateNewPasswordAllRequirementsCombined(t *testing.T) {
 			}
 		})
 	}
+}
+
+// An oversized password is refused before the UTF-16 conversion, which would
+// allocate in proportion to it ([]rune alone takes 4 bytes per input byte).
+func TestValidateNewPasswordOversizedInputRefusedEarly(t *testing.T) {
+	opts := &options.Opts{MinLength: 8}
+	huge := strings.Repeat("a", 8<<20)
+
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	err := ValidateNewPassword(huge, "", opts)
+	runtime.ReadMemStats(&after)
+
+	assert.EqualError(t, err, "The new password must not be longer than 128 characters.")
+	if allocated := after.TotalAlloc - before.TotalAlloc; allocated > 1<<20 {
+		t.Errorf("validating %d bytes allocated %d bytes; want it refused before the conversion", len(huge), allocated)
+	}
+}
+
+// The early refusal must not catch a password at the limit: a 3-byte UTF-8
+// character is one UTF-16 unit, so 128 of them (384 bytes) are allowed and
+// 129 are not.
+func TestValidateNewPasswordEarlyBoundIsExact(t *testing.T) {
+	opts := &options.Opts{MinLength: 8}
+	assert.NoError(t, ValidateNewPassword(strings.Repeat("€", MaxPasswordLength), "", opts))
+	assert.Error(t, ValidateNewPassword(strings.Repeat("€", MaxPasswordLength+1), "", opts))
 }

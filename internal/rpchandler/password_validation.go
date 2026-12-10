@@ -20,6 +20,13 @@ func pluralize(word string, amount uint) string {
 	return word + "s"
 }
 
+func errPasswordTooLong() error {
+	return userError(fmt.Sprintf(
+		"The new password must not be longer than %d characters.",
+		MaxPasswordLength,
+	))
+}
+
 // ValidateNewPassword validates a new password against configured requirements.
 func ValidateNewPassword(password, username string, opts *options.Opts) error {
 	// Lengths count UTF-16 code units, as the browser's minimum-length check
@@ -27,6 +34,15 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 	// checklist's minimum is not refused here for being too short. That equals
 	// the character count except for characters outside the Basic Multilingual
 	// Plane, such as emoji, which count twice. The browser has no maximum.
+	//
+	// A UTF-16 code unit takes at most 3 bytes of UTF-8 (a surrogate pair, two
+	// units, takes 4; an invalid byte becomes U+FFFD, one unit per byte), so
+	// more than 3*MaxPasswordLength bytes means more than MaxPasswordLength
+	// units. Such input is refused before the conversion, which allocates in
+	// proportion to it.
+	if len(password) > 3*MaxPasswordLength {
+		return errPasswordTooLong()
+	}
 	length := len(utf16.Encode([]rune(password)))
 
 	// Check minimum length.
@@ -39,10 +55,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check maximum length.
 	if length > MaxPasswordLength {
-		return userError(fmt.Sprintf(
-			"The new password must not be longer than %d characters.",
-			MaxPasswordLength,
-		))
+		return errPasswordTooLong()
 	}
 
 	// Check minimum numbers.
