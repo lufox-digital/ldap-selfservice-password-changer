@@ -122,3 +122,15 @@ export function renderPolicyList(list: HTMLElement, rules: PolicyRule[]): (value
     }
   };
 }
+
+/**
+ * Make the checklist the input's description: reference each rule item by
+ * id, ahead of whatever the input already references (its error container).
+ * The items are referenced one by one because the list's own aria-label
+ * would otherwise replace their text in the description.
+ */
+export function describeInputByPolicyList(input: HTMLInputElement, list: HTMLElement): void {
+  const ruleIds = Array.from(list.querySelectorAll("li"), (li) => li.id).filter((id) => id.length > 0);
+  const describedBy = input.getAttribute("aria-describedby") ?? "";
+  input.setAttribute("aria-describedby", [...ruleIds, describedBy].join(" ").trim());
+}
