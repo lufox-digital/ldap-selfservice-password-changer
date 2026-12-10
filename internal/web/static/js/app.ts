@@ -7,7 +7,7 @@ import {
   toggleValidator
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, runUnlessSubmitPressed, showSuccess } from "./form-submit.js";
+import { bindSubmit, createBlurRunner, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import { bindPolicyChecklist } from "./policy-ui.js";
 import {
@@ -148,6 +148,7 @@ export const init = (opts: Opts) => {
     submitButton.setAttribute("aria-busy", (!enabled).toString());
   };
 
+  const runBlurWork = createBlurRunner(form);
   // On blur: mark the field touched and paint its inline errors.
   form.addEventListener(
     "blur",
@@ -155,7 +156,7 @@ export const init = (opts: Opts) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      runUnlessSubmitPressed(submitButton, () => {
+      runBlurWork(() => {
         touched.add(f.name);
         if (dependsOnOtherFields(f.name)) crossChecksDeferred = false;
         f.paint(f.getErrors());

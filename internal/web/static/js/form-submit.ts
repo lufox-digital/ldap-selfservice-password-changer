@@ -37,24 +37,56 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
 };
 
 /**
- * Runs a field's blur work, unless the blur comes from a press on the submit
- * button: an inline error painted then pushes the button down under the
- * pointer, and the click lands beside it. The work then runs once after the
- * mouse is released, when the click (and the submit, which paints every
- * field) has happened. Tabbing onto the button is not a press.
+ * Returns a runner for a field's blur work. A blur that a pointer press inside
+ * the page card causes waits for that press to end: an inline error painted on
+ * blur pushes everything below it down, and the release (and so the click)
+ * would land beside the pressed control (Submit, the secondary link, the next
+ * field's reveal button). The work runs after the click, or once the press is
+ * cancelled or the pointer released elsewhere, and at the latest on the next
+ * press, key press or input. A blur from the keyboard runs at once.
  */
-export const runUnlessSubmitPressed = (submitButton: HTMLButtonElement, work: () => void): void => {
-  if (!submitButton.matches(":active")) {
-    work();
-    return;
-  }
-  document.addEventListener(
-    "mouseup",
+export const createBlurRunner = (form: HTMLFormElement): ((work: () => void) => void) => {
+  const area = form.closest<HTMLElement>(".page-card") ?? form;
+  let pressed = false;
+  let pending: (() => void)[] = [];
+  const flush = () => {
+    pressed = false;
+    const run = pending;
+    pending = [];
+    for (const work of run) work();
+  };
+  const flushAfterClick = () => {
+    if (pressed || pending.length > 0) setTimeout(flush, 0);
+  };
+
+  document.addEventListener("pointerdown", flush, true);
+  area.addEventListener(
+    "pointerdown",
     () => {
-      setTimeout(work, 0);
+      pressed = true;
     },
-    { capture: true, once: true }
+    true
   );
+  // A touch release comes before the compatibility mousedown that moves the
+  // focus, so a touch press ends with its click instead.
+  document.addEventListener(
+    "pointerup",
+    (e) => {
+      if (e.pointerType !== "touch") flushAfterClick();
+    },
+    true
+  );
+  document.addEventListener("click", flushAfterClick, true);
+  for (const type of ["pointercancel", "keydown", "input"]) document.addEventListener(type, flush, true);
+
+  return (work) => {
+    if (pressed) {
+      pending.push(work);
+      return;
+    }
+    flush();
+    work();
+  };
 };
 
 /**
