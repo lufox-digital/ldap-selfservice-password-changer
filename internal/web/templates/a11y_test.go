@@ -251,8 +251,20 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 		if strings.Contains(page, "placeholder=") {
 			t.Errorf("%s: inputs should not carry a placeholder that repeats the label", name)
 		}
-		if strings.Contains(page, "compact:text-[11px]") || strings.Contains(page, "font-semibold text-gray-900 uppercase") {
-			t.Errorf("%s: field labels should be 14px and not uppercase", name)
+		labels := elementsWhere(t, page, func(n *html.Node) bool { return n.Data == "label" })
+		if len(labels) == 0 {
+			t.Fatalf("%s: no field labels found", name)
+		}
+		for _, label := range labels {
+			classes := classTokens(label)
+			if !classes["text-sm"] || classes["uppercase"] {
+				t.Errorf("%s: field label %q should be 14px and not uppercase", name, attrValue(label, "for"))
+			}
+			for token := range classes {
+				if strings.HasPrefix(token, "compact:text-") {
+					t.Errorf("%s: field label %q must not shrink in compact mode (%s)", name, attrValue(label, "for"), token)
+				}
+			}
 		}
 	}
 }
@@ -280,11 +292,41 @@ func TestA11y_ForgotPasswordUsernameHint(t *testing.T) {
 // push the card past a 320px viewport in comfortable mode (WCAG 1.4.10).
 func TestA11y_InputRowCanShrink(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
-		if !strings.Contains(page, `class="w-full min-w-0 flex-1 bg-transparent`) {
-			t.Errorf("%s: the input must be allowed to shrink (min-w-0)", name)
+		containers := elementsWhere(t, page, isInputContainer)
+		if len(containers) == 0 {
+			t.Fatalf("%s: no input containers found", name)
 		}
-		if !strings.Contains(page, "compact:h-9 min-w-0 flex-1") {
-			t.Errorf("%s: the input container must be allowed to shrink (min-w-0)", name)
+		for _, container := range containers {
+			if classes := classTokens(container); !classes["min-w-0"] || !classes["flex-1"] {
+				t.Errorf("%s: the input container must be allowed to shrink (min-w-0 flex-1)", name)
+			}
+		}
+		for _, input := range elementsWhere(t, page, isTextInput) {
+			if classes := classTokens(input); !classes["w-full"] || !classes["min-w-0"] || !classes["flex-1"] {
+				t.Errorf("%s: input %q must be allowed to shrink (w-full min-w-0 flex-1)", name, attrValue(input, "id"))
+			}
 		}
 	}
+}
+
+// The input itself is the click and tap target, so it must fill the bordered
+// container: vertical padding on the container would shrink it to one line
+// of text inside a 44px (comfortable) or 36px (compact) box.
+func TestA11y_InputFillsItsContainer(t *testing.T) {
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		for _, container := range elementsWhere(t, page, isInputContainer) {
+			for token := range classTokens(container) {
+				variant := token[strings.LastIndex(token, ":")+1:]
+				if strings.HasPrefix(variant, "py-") || strings.HasPrefix(variant, "pt-") || strings.HasPrefix(variant, "pb-") {
+					t.Errorf("%s: the input container must not pad the input vertically (%s)", name, token)
+				}
+			}
+		}
+	}
+}
+
+func isInputContainer(n *html.Node) bool { return attrValue(n, "data-purpose") == "inputContainer" }
+
+func isTextInput(n *html.Node) bool {
+	return n.Data == "input" && attrValue(n, "type") != "hidden" && attrValue(n, "type") != "checkbox"
 }
