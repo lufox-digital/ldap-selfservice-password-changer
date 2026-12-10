@@ -158,6 +158,9 @@ Every value is optional and the defaults reproduce the stock appearance, so an e
 - `BRANDING_LOGO_ALT` - Alternative text for the logo (default: empty, see below)
 - `BRANDING_SHOW_ATTRIBUTION` - Show the "Built by Lufox" footer line (default: `true`)
 - `BRANDING_DIR` - Directory whose files replace the built-in assets
+- `BRANDING_THEME` - Visual preset: `gopherpass` (default) or `lufox`; any other value aborts startup
+
+**Theme presets.** `BRANDING_THEME=lufox` applies the Lufox Digital look: the Lufox colours in light and dark mode, the self-hosted fonts Manrope (headings) and IBM Plex Sans (text), the Lufox logo, and a dark footer with the company name and links to the Lufox Impressum and Datenschutz pages. The other settings still apply on top of the preset: the wordmark, the page title, `BRANDING_DIR` files (a `logo.webp` there replaces the Lufox logo), and `BRANDING_SHOW_ATTRIBUTION`, which under the preset hides only the source-code link and never the legal links. The default preset downloads no web fonts. White text on the Lufox brand blue has a contrast of 5.2:1, which meets WCAG AA but not the 7:1 the default look reaches.
 
 **Replacing assets.** Mount a directory and drop in only the files you want to change:
 

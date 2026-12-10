@@ -1,0 +1,86 @@
+package options
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+)
+
+func TestWithTheme_AcceptsThePresets(t *testing.T) {
+	cases := []struct {
+		in   string
+		want Theme
+	}{
+		{"", ThemeGopherPass},
+		{"gopherpass", ThemeGopherPass},
+		{"lufox", ThemeLufox},
+		{" LuFox ", ThemeLufox},
+		{"\tGOPHERPASS", ThemeGopherPass},
+	}
+	for _, c := range cases {
+		b, err := DefaultBranding().WithTheme(c.in)
+		require.NoError(t, err, "theme %q", c.in)
+		assert.Equal(t, c.want, b.Theme, "theme %q", c.in)
+	}
+}
+
+func TestTheme_StringIsTheSettingValue(t *testing.T) {
+	assert.Equal(t, "gopherpass", ThemeGopherPass.String())
+	assert.Equal(t, "lufox", ThemeLufox.String())
+	assert.Equal(t, "Theme(9)", Theme(9).String())
+}
+
+func TestWithTheme_RejectsUnknownValues(t *testing.T) {
+	for _, in := range []string{"lufox-dark", "netresearch", "default", "1"} {
+		_, err := DefaultBranding().WithTheme(in)
+		require.Error(t, err, "theme %q", in)
+		assert.True(t, errors.Is(err, ErrUnknownTheme), "theme %q: %v", in, err)
+		assert.Contains(t, err.Error(), in)
+	}
+}
+
+func TestBuildBranding_ReportsAnUnknownThemeAsConfigError(t *testing.T) {
+	errs := &ConfigError{}
+	buildBranding("", DefaultProductName, "", "", true, "purple", errs)
+	require.True(t, errs.HasErrors())
+	assert.Contains(t, errs.Error(), "BRANDING_THEME")
+}
+
+func TestDefaultBranding_IsTheGopherPassPreset(t *testing.T) {
+	b := DefaultBranding()
+	assert.Equal(t, ThemeGopherPass, b.Theme)
+	assert.False(t, b.IsLufox())
+	assert.True(t, b.ShowsCompanion())
+	assert.Equal(t, "#b8e9f4", b.ThemeColor())
+}
+
+func TestLufox_ShowsItsLogoWithAnAltText(t *testing.T) {
+	b, err := DefaultBranding().WithTheme("lufox")
+	require.NoError(t, err)
+
+	assert.True(t, b.ShowsLufoxLogo())
+	assert.False(t, b.ShowsCompanion(), "the keyholder belongs to the stock look")
+	assert.Equal(t, "Lufox", b.LogoAltText(), "the logo names the company, not the product beside it")
+	assert.Equal(t, "#F5F3EE", b.ThemeColor())
+}
+
+// An operator's own logo wins over the preset's; a branding directory with
+// only a favicon does not replace the logo.
+func TestLufox_OperatorLogoWins(t *testing.T) {
+	favicon := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(favicon, "favicon.ico"), []byte("ico"), 0o600))
+	logo := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(logo, "logo.webp"), []byte("webp"), 0o600))
+
+	for dir, wantLufoxLogo := range map[string]bool{favicon: true, logo: false} {
+		errs := &ConfigError{}
+		b := buildBranding(dir, DefaultProductName, "", "", true, "lufox", errs)
+		require.False(t, errs.HasErrors(), "%v", errs)
+		assert.Equal(t, wantLufoxLogo, b.ShowsLufoxLogo(), "Lufox logo shown for %s", dir)
+		assert.Equal(t, !wantLufoxLogo, b.HasLogo)
+	}
+}

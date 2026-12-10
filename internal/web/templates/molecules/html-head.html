@@ -7,8 +7,15 @@
 <link rel="manifest" href="/static/site.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
 <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#000000" />
-<meta name="theme-color" content="#b8e9f4" />
-<meta name="msapplication-TileColor" content="#b8e9f4" />
+{{ if .IsLufox }}
+<meta name="theme-color" content="{{ .ThemeColor }}" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15171C" media="(prefers-color-scheme: dark)" />
+<link rel="preload" href="{{ asset "fonts/ibm-plex-sans-latin-wght-normal.woff2" }}" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="{{ asset "fonts/manrope-latin-wght-normal.woff2" }}" as="font" type="font/woff2" crossorigin />
+{{ else }}
+<meta name="theme-color" content="{{ .ThemeColor }}" />
+{{ end }}
+<meta name="msapplication-TileColor" content="{{ .ThemeColor }}" />
 
 <link rel="preload" href="{{ asset "styles.css" }}" as="style" />
 <link rel="modulepreload" href="{{ asset "js/validators.js" }}" crossorigin="anonymous" />

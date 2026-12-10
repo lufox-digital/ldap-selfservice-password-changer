@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="page-html">
+<html lang="en" class="page-html"{{ if .branding.IsLufox }} data-brand="lufox"{{ end }}>
   <head>
     <title>{{ .branding.PageTitle }}</title>
-    {{ template "html-head" }} {{ template "theme-init-script" }} {{ template "density-init-script" }}
+    {{ template "html-head" .branding }} {{ template "theme-init-script" }} {{ template "density-init-script" }}
     <link rel="modulepreload" href="{{ asset "js/app.js" }}" crossorigin="anonymous" />
     <link rel="modulepreload" href="{{ asset "js/form-submit.js" }}" crossorigin="anonymous" />
-    {{ if not (or .branding.Dir .branding.HasDarkLogo) }}
+    {{ if .branding.ShowsCompanion }}
     <link rel="stylesheet" href="{{ asset "companion/avatar.css" }}" />
     <script type="module" src="{{ asset "companion/keyholder-login.js" }}"></script>
     {{ end }}

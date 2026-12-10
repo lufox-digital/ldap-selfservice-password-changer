@@ -5,5 +5,5 @@ import "embed"
 
 // Static embeds all static web assets including CSS, JavaScript, images, and manifest files.
 //
-//go:embed *.css js/*.js *.png *.ico *.svg *.webp browserconfig.xml companion
+//go:embed *.css js/*.js *.png *.ico *.svg *.webp browserconfig.xml companion fonts/*.woff2 lufox/*.svg
 var Static embed.FS

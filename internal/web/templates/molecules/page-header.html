@@ -3,6 +3,13 @@
 the top right corner of the card; above sm the card is wide enough. */}}
 <header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
+    {{ if .ShowsLufoxLogo }}
+    {{/* The Lufox logo names the company, not the product, so it keeps its
+    alt text next to a wordmark. Light and dark files as the brand rules
+    prescribe; 32px high on small pages. */}}
+    <img src="{{ asset "lufox/logo.svg" }}" class="h-8 w-auto dark:hidden" width="128" height="32" alt="{{ .LogoAltText }}" />
+    <img src="{{ asset "lufox/logo-dark.svg" }}" class="hidden h-8 w-auto dark:block" width="128" height="32" alt="{{ .LogoAltText }}" />
+    {{ else }}
     {{/* The logo is decorative whenever a wordmark follows it: LogoAltText
     returns "" in that case, so a screen reader does not announce the same name
     twice. Without a wordmark it carries the accessible name, and options
@@ -29,14 +36,14 @@ the top right corner of the card; above sm the card is wide enough. */}}
       class="comfortable:h-28 comfortable:w-28 comfortable:sm:h-48 comfortable:sm:w-48 compact:h-24 compact:w-24 compact:sm:h-32 compact:sm:w-32 hidden aspect-square object-contain dark:block"
       alt="{{ .LogoAltText }}"
     />
-    {{ end }} {{ if .ProductName }}
+    {{ end }} {{ end }} {{ if .ProductName }}
     <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ .ProductName }}</p>
     {{ end }}
   </div>
 </header>
 {{ end }}
 {{ define "keyholder-header" }}
-{{ if or .Dir .HasDarkLogo }}
+{{ if not .ShowsCompanion }}
 {{ template "page-header" . }}
 {{ else }}
 <header role="banner" class="max-sm:pt-10">

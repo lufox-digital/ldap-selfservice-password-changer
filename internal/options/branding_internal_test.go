@@ -12,7 +12,7 @@ import (
 func TestBuildBranding_DefaultsReproduceTheStockAppearance(t *testing.T) {
 	errs := &ConfigError{}
 
-	got := buildBranding("", DefaultProductName, "", "", true, errs)
+	got := buildBranding("", DefaultProductName, "", "", true, "", errs)
 
 	if errs.HasErrors() {
 		t.Fatalf("unexpected errors: %v", errs.Errors)
@@ -34,7 +34,7 @@ func TestBuildBranding_DefaultsReproduceTheStockAppearance(t *testing.T) {
 func TestBuildBranding_ExplicitPageTitleIsKept(t *testing.T) {
 	errs := &ConfigError{}
 
-	got := buildBranding("", "Acme Passwords", "Reset your Acme password", "", true, errs)
+	got := buildBranding("", "Acme Passwords", "Reset your Acme password", "", true, "", errs)
 
 	if errs.HasErrors() {
 		t.Fatalf("unexpected errors: %v", errs.Errors)
@@ -50,7 +50,7 @@ func TestBuildBranding_ExplicitPageTitleIsKept(t *testing.T) {
 func TestBuildBranding_EmptyProductNameWithoutLogoAltIsRejected(t *testing.T) {
 	errs := &ConfigError{}
 
-	buildBranding("", "", "", "", true, errs)
+	buildBranding("", "", "", "", true, "", errs)
 
 	if !errs.HasErrors() {
 		t.Fatal("expected an error when both the wordmark and the logo alt text are empty")
@@ -63,7 +63,7 @@ func TestBuildBranding_EmptyProductNameWithoutLogoAltIsRejected(t *testing.T) {
 func TestBuildBranding_LogoOnlyBrandingDerivesTitleFromAltText(t *testing.T) {
 	errs := &ConfigError{}
 
-	got := buildBranding("", "", "", "Acme Corporation", true, errs)
+	got := buildBranding("", "", "", "Acme Corporation", true, "", errs)
 
 	if errs.HasErrors() {
 		t.Fatalf("unexpected errors: %v", errs.Errors)
@@ -79,7 +79,7 @@ func TestBuildBranding_LogoOnlyBrandingDerivesTitleFromAltText(t *testing.T) {
 func TestBuildBranding_InvalidDirectoryIsReported(t *testing.T) {
 	errs := &ConfigError{}
 
-	buildBranding(filepath.Join(t.TempDir(), "absent"), DefaultProductName, "", "", true, errs)
+	buildBranding(filepath.Join(t.TempDir(), "absent"), DefaultProductName, "", "", true, "", errs)
 
 	if !errs.HasErrors() {
 		t.Fatal("expected a missing branding directory to be reported")
@@ -96,7 +96,7 @@ func TestBuildBranding_DetectsDarkLogo(t *testing.T) {
 	}
 	errs := &ConfigError{}
 
-	got := buildBranding(dir, DefaultProductName, "", "", true, errs)
+	got := buildBranding(dir, DefaultProductName, "", "", true, "", errs)
 
 	if errs.HasErrors() {
 		t.Fatalf("unexpected errors: %v", errs.Errors)

@@ -76,11 +76,15 @@ PASSWORD_CAN_INCLUDE_USERNAME=false
 # Clearing BRANDING_PRODUCT_NAME requires BRANDING_LOGO_ALT, otherwise the
 # header is a decorative image alone and the brand reaches sighted users only.
 # Setting both is accepted, but the alt text yields to the wordmark.
+# BRANDING_THEME selects a preset (gopherpass or lufox); the lufox preset is
+# html[data-brand="lufox"] in web/tailwind.css plus fonts/ and lufox/ in
+# web/static. Unknown values abort startup.
 BRANDING_PRODUCT_NAME=GopherPass
 BRANDING_PAGE_TITLE=
 BRANDING_LOGO_ALT=
 BRANDING_SHOW_ATTRIBUTION=true
 BRANDING_DIR=
+BRANDING_THEME=
 
 # HTTP (optional)
 PORT=3000

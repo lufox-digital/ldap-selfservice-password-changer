@@ -3,6 +3,7 @@ package options
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/web/static"
 )
@@ -13,6 +14,51 @@ const DefaultProductName = "GopherPass"
 // defaultPageTitleSuffix is appended to the product name when no explicit page
 // title is configured.
 const defaultPageTitleSuffix = " — Self-service password change & reset"
+
+// Theme is a visual preset selectable with BRANDING_THEME.
+type Theme uint8
+
+// Theme presets. The zero value is the stock look.
+const (
+	// ThemeGopherPass is the stock look: Tailwind colors, system fonts and
+	// the gopher.
+	ThemeGopherPass Theme = iota
+	// ThemeLufox applies the Lufox Digital colors, fonts, logo and legal
+	// footer.
+	ThemeLufox
+)
+
+// themeNames maps the BRANDING_THEME values to the presets.
+var themeNames = map[string]Theme{
+	"gopherpass": ThemeGopherPass,
+	"lufox":      ThemeLufox,
+}
+
+// String returns the BRANDING_THEME value that selects t.
+func (t Theme) String() string {
+	for name, theme := range themeNames {
+		if theme == t {
+			return name
+		}
+	}
+
+	return fmt.Sprintf("Theme(%d)", uint8(t))
+}
+
+// lufoxLogoAlt names what the Lufox logo shows. It is a different name from
+// the product wordmark beside it, so unlike a product logo it is not
+// decorative.
+const lufoxLogoAlt = "Lufox"
+
+// themeColors maps each preset to the color of the browser chrome in light
+// mode.
+var themeColors = map[Theme]string{
+	ThemeGopherPass: "#b8e9f4",
+	ThemeLufox:      "#F5F3EE",
+}
+
+// ErrUnknownTheme is returned for a BRANDING_THEME value that names no preset.
+var ErrUnknownTheme = errors.New("unknown theme; valid values are gopherpass and lufox")
 
 // ErrNoBrandName is returned when neither a wordmark nor logo alt text is
 // configured, leaving the page header with nothing but a decorative image.
@@ -48,6 +94,14 @@ type Branding struct {
 	// HasDarkLogo reports whether the branding directory supplies a dark-mode
 	// logo variant.
 	HasDarkLogo bool
+
+	// HasLogo reports whether the branding directory supplies logo.webp. An
+	// operator's own logo wins over the logo of a theme preset.
+	HasLogo bool
+
+	// Theme is the visual preset. Set it with WithTheme; the zero value is
+	// ThemeGopherPass.
+	Theme Theme
 }
 
 // NewBranding derives and validates a branding configuration.
@@ -77,8 +131,46 @@ func NewBranding(dir, productName, pageTitle, logoAlt string, showAttribution bo
 		return b, fmt.Errorf("branding directory: %w", err)
 	}
 	b.HasDarkLogo = hasDarkLogo
+	b.HasLogo = static.Supplies(dir, static.LightLogo)
 
 	return b, nil
+}
+
+// WithTheme returns b with the named preset. An empty name selects the stock
+// look. The other BRANDING_* settings keep their meaning under every preset:
+// the wordmark, the page title and BRANDING_DIR assets are the operator's.
+func (b Branding) WithTheme(theme string) (Branding, error) {
+	name := strings.ToLower(strings.TrimSpace(theme))
+	if name == "" {
+		b.Theme = ThemeGopherPass
+
+		return b, nil
+	}
+	t, ok := themeNames[name]
+	if !ok {
+		return b, fmt.Errorf("%w: %q", ErrUnknownTheme, name)
+	}
+	b.Theme = t
+
+	return b, nil
+}
+
+// IsLufox reports whether the Lufox preset is active.
+func (b Branding) IsLufox() bool {
+	return b.Theme == ThemeLufox
+}
+
+// ShowsLufoxLogo reports whether the header shows the Lufox logo: the preset
+// is active and the operator supplies no logo of their own.
+func (b Branding) ShowsLufoxLogo() bool {
+	return b.IsLufox() && !b.HasLogo
+}
+
+// ShowsCompanion reports whether the start page shows the animated keyholder.
+// It belongs to the stock look only: any branding directory or a preset
+// replaces it with a static logo.
+func (b Branding) ShowsCompanion() bool {
+	return b.Dir == "" && !b.HasDarkLogo && !b.IsLufox()
 }
 
 // DefaultBranding is the configuration a deployment that sets nothing ends up
@@ -113,6 +205,9 @@ func (b Branding) Name() string {
 // wordmark is shown — configuring both is accepted, and the alt text is the
 // part that yields.
 func (b Branding) LogoAltText() string {
+	if b.ShowsLufoxLogo() {
+		return lufoxLogoAlt
+	}
 	if b.ProductName != "" {
 		return ""
 	}
@@ -123,13 +218,19 @@ func (b Branding) LogoAltText() string {
 // ThemeColor returns the color of the browser chrome and of the installed
 // app's splash screen.
 func (b Branding) ThemeColor() string {
-	return "#b8e9f4"
+	if color, ok := themeColors[b.Theme]; ok {
+		return color
+	}
+
+	return themeColors[ThemeGopherPass]
 }
 
 // buildBranding adapts NewBranding to the collecting error style used while
 // parsing options, so a bad value joins the other configuration errors
 // instead of aborting on the first one.
-func buildBranding(dir, productName, pageTitle, logoAlt string, showAttribution bool, errs *ConfigError) Branding {
+func buildBranding(
+	dir, productName, pageTitle, logoAlt string, showAttribution bool, theme string, errs *ConfigError,
+) Branding {
 	b, err := NewBranding(dir, productName, pageTitle, logoAlt, showAttribution)
 	if err != nil {
 		if errors.Is(err, ErrNoBrandName) {
@@ -137,6 +238,11 @@ func buildBranding(dir, productName, pageTitle, logoAlt string, showAttribution 
 		} else {
 			errs.Add(fmt.Sprintf("invalid value for BRANDING_DIR: %v", err))
 		}
+	}
+
+	b, err = b.WithTheme(theme)
+	if err != nil {
+		errs.Add(fmt.Sprintf("invalid value for BRANDING_THEME: %v", err))
 	}
 
 	return b

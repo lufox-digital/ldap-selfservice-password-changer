@@ -1,0 +1,169 @@
+//nolint:testpackage // consistent with templates_test.go
+package templates
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
+)
+
+func lufoxBranding(t *testing.T, showAttribution bool) options.Branding {
+	t.Helper()
+	b, err := options.NewBranding("", options.DefaultProductName, "", "", showAttribution)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err = b.WithTheme("lufox")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return b
+}
+
+// The default look requests no web fonts and carries no preset marker.
+func TestTheme_DefaultLoadsNoPresetAssets(t *testing.T) {
+	for name, html := range renderAllPages(t, options.DefaultBranding()) {
+		for _, unwanted := range []string{"data-brand", "fonts/", "lufox/logo", "lufox-footer", "Impressum"} {
+			if strings.Contains(html, unwanted) {
+				t.Errorf("%s: default theme renders %q", name, unwanted)
+			}
+		}
+	}
+}
+
+func TestTheme_LufoxMarksThePageAndPreloadsItsFonts(t *testing.T) {
+	for name, html := range renderAllPages(t, lufoxBranding(t, true)) {
+		if !strings.Contains(html, `<html lang="en" class="page-html" data-brand="lufox">`) {
+			t.Errorf("%s: html element lacks data-brand=\"lufox\"", name)
+		}
+		for _, font := range []string{"manrope-latin-wght-normal.woff2", "ibm-plex-sans-latin-wght-normal.woff2"} {
+			preload := regexp.MustCompile(`<link rel="preload" href="[^"]*fonts/` + regexp.QuoteMeta(font) +
+				`" as="font" type="font/woff2" crossorigin`)
+			if !preload.MatchString(html) {
+				t.Errorf("%s: no preload for %s", name, font)
+			}
+		}
+		if !strings.Contains(html, `content="#F5F3EE" media="(prefers-color-scheme: light)"`) {
+			t.Errorf("%s: theme-color does not follow the preset", name)
+		}
+	}
+}
+
+func TestTheme_LufoxShowsItsLogoInsteadOfTheKeyholder(t *testing.T) {
+	for name, html := range renderAllPages(t, lufoxBranding(t, true)) {
+		if strings.Contains(html, "<login-companion") {
+			t.Errorf("%s: the keyholder belongs to the default look", name)
+		}
+		for _, logo := range []string{"lufox/logo.svg", "lufox/logo-dark.svg"} {
+			img := regexp.MustCompile(`<img src="[^"]*` + regexp.QuoteMeta(logo) + `"[^>]*alt="Lufox"`)
+			if !img.MatchString(html) {
+				t.Errorf("%s: header lacks %s with alt=\"Lufox\"", name, logo)
+			}
+		}
+	}
+}
+
+// An operator's logo.webp replaces the Lufox logo in the header; the footer
+// keeps the Lufox logo, which belongs to the legal block.
+func TestTheme_LufoxYieldsTheHeaderToTheOperatorLogo(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "logo.webp"), []byte("webp"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	b, err := options.NewBranding(dir, options.DefaultProductName, "", "", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err = b.WithTheme("lufox"); err != nil {
+		t.Fatal(err)
+	}
+	header := regexp.MustCompile(`(?s)<header.*?</header>`)
+	for name, html := range renderAllPages(t, b) {
+		h := header.FindString(html)
+		if strings.Contains(h, "lufox/logo") {
+			t.Errorf("%s: header shows the Lufox logo although BRANDING_DIR supplies logo.webp", name)
+		}
+		if !strings.Contains(h, "/static/logo.webp") {
+			t.Errorf("%s: header does not show the operator logo: %s", name, h)
+		}
+	}
+}
+
+// The legal links stay when the source-code link is switched off.
+func TestTheme_LufoxFooterKeepsTheLegalLinks(t *testing.T) {
+	for _, attribution := range []bool{true, false} {
+		for name, html := range renderAllPages(t, lufoxBranding(t, attribution)) {
+			for _, link := range []string{
+				`<a href="https://www.lufox.de/impressum/" lang="de">Impressum</a>`,
+				`<a href="https://www.lufox.de/datenschutz/" lang="de">Datenschutz</a>`,
+				"Lufox Digital GmbH",
+			} {
+				if !strings.Contains(html, link) {
+					t.Errorf("%s (attribution %v): footer lacks %s", name, attribution, link)
+				}
+			}
+			if got := strings.Contains(html, "GopherPass on GitHub"); got != attribution {
+				t.Errorf("%s (attribution %v): source link shown = %v", name, attribution, got)
+			}
+		}
+	}
+}
+
+// Every gray-N and blue-N step the pages use must have a Lufox value, or the
+// preset leaves a stock Tailwind color on screen. The ramps are mapped whole
+// in tailwind.css; this catches a template or script that starts using a
+// step the preset does not map.
+func TestTheme_LufoxMapsEveryColorStepInUse(t *testing.T) {
+	used := map[string]bool{}
+	step := regexp.MustCompile(`\b(?:text|bg|border|ring|ring-offset|outline|divide|fill|stroke` +
+		`|placeholder|decoration|accent|caret)-((?:gray|blue)-\d+)\b`)
+	var files []string
+	for _, pattern := range []string{"*.html", "*/*.html", "../static/js/*.ts"} {
+		matches, err := filepath.Glob(pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+		files = append(files, matches...)
+	}
+	if len(files) < 10 {
+		t.Fatalf("found only %d template and script files: %v", len(files), files)
+	}
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, m := range step.FindAllStringSubmatch(string(data), -1) {
+			used[m[1]] = true
+		}
+	}
+	if !used["gray-900"] || !used["blue-800"] {
+		t.Fatalf("color step scan found no gray-900 or blue-800, so it is broken: %v", used)
+	}
+
+	css, err := os.ReadFile("../tailwind.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	block := regexp.MustCompile(`(?s)\nhtml\[data-brand="lufox"\] \{(.*?)\n\}`).FindSubmatch(css)
+	if block == nil {
+		t.Fatal("tailwind.css has no html[data-brand=\"lufox\"] block")
+	}
+
+	var missing []string
+	for s := range used {
+		if !strings.Contains(string(block[1]), "--color-"+s+":") {
+			missing = append(missing, s)
+		}
+	}
+	sort.Strings(missing)
+	if len(missing) > 0 {
+		t.Errorf("the Lufox preset maps no value for %v", missing)
+	}
+}
