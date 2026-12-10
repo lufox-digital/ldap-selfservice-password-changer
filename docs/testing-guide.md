@@ -946,7 +946,7 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 - ✅ 1.4.3 Contrast (Minimum): 4.5:1 contrast ratio for text
 - ✅ 2.5.8 Target Size (Minimum): 36×36px minimum touch targets
-- ✅ 1.3.1 Info and Relationships: Labels accessible via sr-only
+- ✅ 1.3.1 Info and Relationships: All labels visible
 - ✅ 4.1.2 Name, Role, Value: Proper ARIA labels
 
 **System Preference Support**
