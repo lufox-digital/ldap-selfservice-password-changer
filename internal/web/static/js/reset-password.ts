@@ -34,6 +34,8 @@ interface Opts {
   minLowercase: number;
   /** The server's text for an invalid reset link, rendered into the page. */
   invalidLinkMessage: string;
+  /** The server's text for a reset that left the account locked. */
+  resetButLockedMessage: string;
 }
 
 export const init = (opts: Opts) => {
@@ -45,7 +47,6 @@ export const init = (opts: Opts) => {
 
   const lockedContainer = document.querySelector<HTMLDivElement>("div[data-purpose='lockedContainer']");
   if (!lockedContainer) throw new Error("Could not find locked container element");
-  const lockedText = lockedContainer.textContent.trim();
 
   const form = document.querySelector<HTMLFormElement>("#form");
   if (!form) throw new Error("Could not find form element");
@@ -265,7 +266,7 @@ export const init = (opts: Opts) => {
       // The password was reset but the account stays locked. The link is used
       // up and a locked account cannot change its password, so neither the
       // form, the new-link button nor the change-password link is offered.
-      if ((err as Error).message === lockedText) {
+      if ((err as Error).message === opts.resetButLockedMessage) {
         showSuccess(form, lockedContainer, false);
         return;
       }
