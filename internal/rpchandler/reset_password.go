@@ -111,14 +111,17 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 
 // resetClient returns the reset LDAP client, creating it on first use. Lazy
 // creation prevents startup failures if reset account credentials are
-// invalid. The mutex makes concurrent first resets create and store one
-// client; a failed creation stores nothing, so the next request tries again.
+// invalid. The field is read and stored under the mutex, but ldap.New (a dial
+// and bind) runs outside it, so one slow or failing dial does not queue every
+// other reset. If two first resets both create a client, the first one stored
+// wins and the other is closed. A failed creation stores nothing, so the next
+// request tries again.
 func (h *Handler) resetClient(username string) (LDAPClient, error) {
 	h.resetLDAPMu.Lock()
-	defer h.resetLDAPMu.Unlock()
-
-	if h.resetLDAP != nil {
-		return h.resetLDAP, nil
+	stored := h.resetLDAP
+	h.resetLDAPMu.Unlock()
+	if stored != nil {
+		return stored, nil
 	}
 
 	if h.opts.ResetUser == "" || h.opts.ResetPassword == "" {
@@ -127,14 +130,23 @@ func (h *Handler) resetClient(username string) (LDAPClient, error) {
 		return nil, userError(msgResetUnavailable)
 	}
 
-	resetLDAP, err := ldap.New(h.opts.LDAP, h.opts.ResetUser, h.opts.ResetPassword)
+	created, err := ldap.New(h.opts.LDAP, h.opts.ResetUser, h.opts.ResetPassword)
 	if err != nil {
 		slog.Error("password_reset_ldap_init_failed", "username", username, "error", err)
 		return nil, userError(msgResetUnavailable)
 	}
-	h.resetLDAP = resetLDAP
 
-	return resetLDAP, nil
+	h.resetLDAPMu.Lock()
+	defer h.resetLDAPMu.Unlock()
+	if h.resetLDAP != nil {
+		if closeErr := created.Close(); closeErr != nil {
+			slog.Warn("password_reset_ldap_close_failed", "error", closeErr)
+		}
+		return h.resetLDAP, nil
+	}
+	h.resetLDAP = created
+
+	return created, nil
 }
 
 func (h *Handler) unlockAccountAfterPasswordReset(resetLDAP LDAPClient, username string) error {
