@@ -32,7 +32,9 @@ func TestA11y_PrimaryButtonKeepsItsNameWhileLoading(t *testing.T) {
 
 // White on the dark-mode blue-500 measured 3.76:1 (WCAG 1.4.3 needs 4.5:1).
 // The button keeps one background in both modes; blue-800 also meets the
-// repository's 7:1 target.
+// repository's 7:1 target. On the dark card blue-800 is only 2.23:1, so the
+// button's shape needs a lighter dark-mode border: blue-400 is 7.47:1
+// against the dark card (WCAG 1.4.11 needs 3:1).
 func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		buttons := elementsWhere(t, page, func(n *html.Node) bool {
@@ -44,6 +46,9 @@ func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
 		classes := classTokens(buttons[0])
 		if !classes["bg-blue-800"] {
 			t.Errorf("%s: primary button should use bg-blue-800", name)
+		}
+		if !classes["dark:border-blue-400"] {
+			t.Errorf("%s: primary button needs the dark-mode border dark:border-blue-400", name)
 		}
 		for token := range classes {
 			if strings.HasPrefix(token, "dark:bg-") || strings.HasPrefix(token, "dark:hover:bg-") {
