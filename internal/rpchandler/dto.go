@@ -1,9 +1,7 @@
 package rpchandler
 
-import "errors"
-
 // ErrInvalidArgumentCount indicates that the RPC method received an incorrect number of parameters.
-var ErrInvalidArgumentCount = errors.New("invalid argument count")
+var ErrInvalidArgumentCount error = userError(msgBadRequest)
 
 // Request represents a JSON-RPC 2.0 request with method name and string parameters.
 type Request struct {

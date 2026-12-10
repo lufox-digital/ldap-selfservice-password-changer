@@ -2,7 +2,6 @@ package rpchandler
 
 import (
 	"errors"
-	"strings"
 	"testing"
 	"time"
 
@@ -232,11 +231,11 @@ func TestResetPasswordPolicyViolation(t *testing.T) {
 		password string
 		wantErr  string
 	}{
-		{"too short", "Short1!", "the new password must be at least 8 characters long"},
-		{"no numbers", "Password!", "the new password must contain at least 1 number"},
-		{"no symbols", "Password1", "the new password must contain at least 1 symbol"},
-		{"no uppercase", "password1!", "the new password must contain at least 1 uppercase letter"},
-		{"no lowercase", "PASSWORD1!", "the new password must contain at least 1 lowercase letter"},
+		{"too short", "Short1!", "The new password must be at least 8 characters long."},
+		{"no numbers", "Password!", "The new password must contain at least 1 number."},
+		{"no symbols", "Password1", "The new password must contain at least 1 symbol."},
+		{"no uppercase", "password1!", "The new password must contain at least 1 uppercase letter."},
+		{"no lowercase", "PASSWORD1!", "The new password must contain at least 1 lowercase letter."},
 	}
 
 	for _, tt := range tests {
@@ -317,7 +316,7 @@ func TestResetPasswordEmptyPassword(t *testing.T) {
 		t.Error("Expected error for empty password")
 	}
 
-	expectedErr := "the new password can't be empty"
+	expectedErr := msgNewPasswordEmpty
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -362,7 +361,7 @@ func TestResetPasswordUsernameInPassword(t *testing.T) {
 		t.Error("Expected error for password containing username")
 	}
 
-	expectedErr := "the new password must not include the username"
+	expectedErr := msgPasswordHasUsername
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -408,7 +407,7 @@ func TestResetPasswordLDAPFailure(t *testing.T) {
 	}
 
 	// Error message should be generic (not exposing LDAP details)
-	expectedErr := "failed to reset password; please contact your administrator if this problem persists"
+	expectedErr := msgResetFailed
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -459,8 +458,8 @@ func TestResetPasswordLazyInitSuccess(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for LDAP init failure")
 	}
-	if !strings.Contains(err.Error(), "initialize password reset connection") &&
-		!strings.Contains(err.Error(), "failed to reset password") {
+	if err.Error() != msgResetUnavailable &&
+		err.Error() != msgResetFailed {
 		t.Errorf("Unexpected error: %q", err.Error())
 	}
 }
@@ -503,7 +502,7 @@ func TestResetPasswordLazyInitNotConfigured(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error when reset not configured")
 	}
-	expectedErr := "password reset not properly configured; please contact your administrator"
+	expectedErr := msgResetUnavailable
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -674,7 +673,7 @@ func TestResetPasswordUnlockAccountFails(t *testing.T) {
 	_, err := handler.resetPassword([]string{"unlock-fail-token", "NewPass123!"})
 
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "password was reset successfully")
+	require.Equal(t, msgResetButLocked, err.Error())
 	require.True(t, mockLDAP.unlockCalled, "Expected account unlock to be called")
 
 	storedToken, err := tokenStore.Get("unlock-fail-token")

@@ -2,7 +2,6 @@
 package rpchandler
 
 import (
-	"errors"
 	"log/slog"
 )
 
@@ -24,19 +23,19 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 	newPassword := params[2]
 
 	if sAMAccountName == "" {
-		return nil, errors.New("the username can't be empty")
+		return nil, userError(msgUsernameRequired)
 	}
 
 	if currentPassword == "" {
-		return nil, errors.New("the old password can't be empty")
+		return nil, userError(msgCurrentPasswordEmpty)
 	}
 
 	if newPassword == "" {
-		return nil, errors.New("the new password can't be empty")
+		return nil, userError(msgNewPasswordEmpty)
 	}
 
 	if currentPassword == newPassword {
-		return nil, errors.New("the old password can't be same as the new one")
+		return nil, userError(msgPasswordUnchanged)
 	}
 
 	// Validate new password requirements.
@@ -48,7 +47,7 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 		slog.Error("password_change_failed", "username", sAMAccountName, "error", err)
 		// One text for an unknown user and a wrong password, so the
 		// response does not reveal which accounts exist.
-		return nil, errors.New(msgChangeFailed) //nolint:staticcheck // ST1005: shown verbatim to the user
+		return nil, userError(msgChangeFailed)
 	}
 
 	slog.Info("password_changed", "username", sAMAccountName)

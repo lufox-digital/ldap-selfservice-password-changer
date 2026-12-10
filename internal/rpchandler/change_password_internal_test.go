@@ -30,7 +30,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Admin123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject exact match different case (disallowed)",
@@ -38,7 +38,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Admin123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject uppercase username in password (disallowed)",
@@ -46,7 +46,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "ADMIN123pass!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject mixed case username in password (disallowed)",
@@ -54,7 +54,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "JohnSmith123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject username in middle of password (disallowed)",
@@ -62,7 +62,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Super_Admin_123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "accept password without username (disallowed)",
@@ -263,7 +263,7 @@ func TestChangePasswordIPRateLimiting(t *testing.T) {
 	if got.status != http.StatusTooManyRequests {
 		t.Errorf("status = %d, want %d (body: %s)", got.status, http.StatusTooManyRequests, got.body)
 	}
-	if !strings.Contains(got.body, "too many password change attempts") {
+	if !strings.Contains(got.body, msgChangeRateLimited) {
 		t.Errorf("body = %s, want the rate-limit message", got.body)
 	}
 }
@@ -329,17 +329,17 @@ func TestChangePasswordEmptyInputs(t *testing.T) {
 		{
 			name:      "empty username",
 			params:    []string{"", "OldPass123!", "NewPass456!"},
-			wantError: "username can't be empty",
+			wantError: msgUsernameRequired,
 		},
 		{
 			name:      "empty current password",
 			params:    []string{"testuser", "", "NewPass456!"},
-			wantError: "old password can't be empty",
+			wantError: msgCurrentPasswordEmpty,
 		},
 		{
 			name:      "empty new password",
 			params:    []string{"testuser", "OldPass123!", ""},
-			wantError: "new password can't be empty",
+			wantError: msgNewPasswordEmpty,
 		},
 	}
 
@@ -387,7 +387,7 @@ func TestChangePasswordSamePassword(t *testing.T) {
 	if result != nil {
 		t.Errorf("Expected nil result, got %v", result)
 	}
-	if !strings.Contains(err.Error(), "can't be same") {
+	if err.Error() != msgPasswordUnchanged {
 		t.Errorf("Expected error about same password, got %q", err.Error())
 	}
 }

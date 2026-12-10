@@ -74,16 +74,17 @@ Changes a user's password in the LDAP/ActiveDirectory server.
 
 **Common Validation Errors**:
 
-- `"the username can't be empty"`
-- `"the old password can't be empty"`
-- `"the new password can't be empty"`
-- `"the old password can't be same as the new one"`
-- `"the new password must be at least {N} characters long"`
-- `"the new password must contain at least {N} number(s)"`
-- `"the new password must contain at least {N} symbol(s)"`
-- `"the new password must contain at least {N} uppercase letter(s)"`
-- `"the new password must contain at least {N} lowercase letter(s)"`
-- `"the new password must not include the username"`
+- `"Enter your username."`
+- `"Enter your current password."`
+- `"Enter a new password."`
+- `"Choose a new password that is different from your current one."`
+- `"The new password must be at least {N} characters long."`
+- `"The new password must not be longer than 128 characters."`
+- `"The new password must contain at least {N} number(s)."`
+- `"The new password must contain at least {N} symbol(s)."`
+- `"The new password must contain at least {N} uppercase letter(s)."`
+- `"The new password must contain at least {N} lowercase letter(s)."`
+- `"The new password must not contain your username."`
 
 ##### Rate Limit Error
 
@@ -92,7 +93,7 @@ The per-IP limiter answers before the request is processed.
 ```json
 {
   "success": false,
-  "data": ["too many password change attempts from your IP address, please try again later"]
+  "data": ["Too many password change attempts from your network. Try again later."]
 }
 ```
 
@@ -105,36 +106,31 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 ```json
 {
   "success": false,
-  "data": ["Turnstile verification failed"]
+  "data": ["The security check failed. Reload the page and try again."]
 }
 ```
 
 **HTTP Status**: 403 Forbidden
 
-##### LDAP Errors
+##### Directory Errors
 
 ```json
 {
   "success": false,
-  "data": ["LDAP error message from simple-ldap-go"]
+  "data": ["We could not change your password. Check your username and current password and try again."]
 }
 ```
 
 **HTTP Status**: 500 Internal Server Error
 
-**Common LDAP Errors**:
-
-- Authentication failures (incorrect current password)
-- User not found in LDAP directory
-- Password policy violations from AD/LDAP server
-- Connection errors to LDAP server
+Every refusal from the directory returns this one text: a wrong current password, an unknown user, a policy violation on the server and a connection error. The response therefore does not reveal which accounts exist. The cause is logged as `password_change_failed`.
 
 ##### Invalid Method
 
 ```json
 {
   "success": false,
-  "data": ["method not found"]
+  "data": ["The request was not understood. Reload the page and try again."]
 }
 ```
 
@@ -371,7 +367,7 @@ curl -X POST http://localhost:3000/api/rpc \
   }'
 
 # Expected response:
-# {"success":false,"data":["method not found"]}
+# {"success":false,"data":["The request was not understood. Reload the page and try again."]}
 ```
 
 ### Integration Testing

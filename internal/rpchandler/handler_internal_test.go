@@ -42,7 +42,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"invalid-method","params":[]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "method not found",
+			wantErrContain: msgUnknownMethod,
 		},
 		{
 			name:           "request-password-reset without token store returns error",
@@ -50,7 +50,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"request-password-reset","params":["user@example.com"]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "password reset feature not enabled",
+			wantErrContain: msgResetDisabled,
 		},
 		{
 			name:           "reset-password without token store returns error",
@@ -58,7 +58,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"reset-password","params":["token123","newpass"]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "password reset feature not enabled",
+			wantErrContain: msgResetDisabled,
 		},
 	}
 
@@ -314,8 +314,8 @@ func TestHandleIPRateLimited(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to read response body: %v", err)
 	}
-	if !bytes.Contains(bodyBytes, []byte("too many")) {
-		t.Errorf("expected 'too many' in response, got: %s", string(bodyBytes))
+	if !bytes.Contains(bodyBytes, []byte(msgChangeRateLimited)) {
+		t.Errorf("expected %q in response, got: %s", msgChangeRateLimited, string(bodyBytes))
 	}
 }
 

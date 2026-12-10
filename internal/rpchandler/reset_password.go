@@ -1,7 +1,6 @@
 package rpchandler
 
 import (
-	"errors"
 	"log/slog"
 	"strings"
 
@@ -14,7 +13,7 @@ import (
 const msgInvalidResetLink = "This reset link is invalid or has expired. Request a new link."
 
 // errInvalidResetLink is returned for every token failure; see msgInvalidResetLink.
-var errInvalidResetLink = errors.New(msgInvalidResetLink) //nolint:staticcheck // ST1005: shown verbatim to the user
+var errInvalidResetLink error = userError(msgInvalidResetLink)
 
 // msgPasswordReset is the success message returned after a password reset.
 const msgPasswordReset = "Your password has been reset. You can now sign in with your new password."
@@ -31,7 +30,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 
 	// Validate new password is not empty
 	if newPassword == "" {
-		return nil, errors.New("the new password can't be empty")
+		return nil, userError(msgNewPasswordEmpty)
 	}
 
 	// Get token from store
@@ -74,12 +73,12 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 			h.resetLDAP, err = ldap.New(h.opts.LDAP, h.opts.ResetUser, h.opts.ResetPassword)
 			if err != nil {
 				slog.Error("password_reset_ldap_init_failed", "username", token.Username, "error", err)
-				return nil, errors.New("failed to initialize password reset connection; please contact your administrator")
+				return nil, userError(msgResetUnavailable)
 			}
 		} else {
 			// Should never happen due to handler initialization logic
 			slog.Error("password_reset_not_configured", "username", token.Username)
-			return nil, errors.New("password reset not properly configured; please contact your administrator")
+			return nil, userError(msgResetUnavailable)
 		}
 	}
 
@@ -99,7 +98,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	if err != nil {
 		// Generic error to user, detailed error in logs
 		slog.Error("password_reset_failed", "username", token.Username, "error", err)
-		return nil, errors.New("failed to reset password; please contact your administrator if this problem persists")
+		return nil, userError(msgResetFailed)
 	}
 
 	// Mark token as used
@@ -126,10 +125,7 @@ func (h *Handler) unlockAccountAfterPasswordReset(username string) error {
 
 	if err := h.resetLDAP.UnlockUserForSAMAccountName(username); err != nil {
 		slog.Error("password_reset_account_unlock_failed", "username", username, "error", err)
-		return errors.New(
-			"password was reset successfully, but the account could not be unlocked; " +
-				"please contact your administrator",
-		)
+		return userError(msgResetButLocked)
 	}
 
 	slog.Info("password_reset_account_unlocked", "username", username)

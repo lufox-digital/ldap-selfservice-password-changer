@@ -42,7 +42,7 @@ type IPLimiter interface {
 	AllowRequest(ipAddress string) bool
 }
 
-const msgTurnstileVerificationFailed = "Turnstile verification failed"
+const msgTurnstileVerificationFailed = "The security check failed. Reload the page and try again."
 
 var errTurnstileVerification = errors.New("turnstile verification failed")
 
@@ -109,7 +109,7 @@ func (h *Handler) Handle(c fiber.Ctx) error {
 
 	dispatch, known := methodHandlers[body.Method]
 	if !known {
-		return sendErrorResponse(c, http.StatusBadRequest, "method not found")
+		return sendErrorResponse(c, http.StatusBadRequest, msgUnknownMethod)
 	}
 
 	// The cross-cutting checks run here, in the order methodPolicies gives for

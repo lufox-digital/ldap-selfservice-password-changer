@@ -158,7 +158,7 @@ func TestValidateNewPasswordMaxLength(t *testing.T) {
 
 	err := ValidateNewPassword(longPassword, "", opts)
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "must not exceed 128 characters")
+	assert.Contains(t, err.Error(), "must not be longer than 128 characters")
 
 	// Exactly at max length should succeed
 	exactMax := string(make([]byte, MaxPasswordLength))

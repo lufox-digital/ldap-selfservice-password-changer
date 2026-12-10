@@ -68,7 +68,7 @@ func TestUnknownMethodIsRejectedBeforeGuards(t *testing.T) {
 	if got.status != http.StatusBadRequest {
 		t.Errorf("status = %d, want %d (body: %s)", got.status, http.StatusBadRequest, got.body)
 	}
-	if !strings.Contains(got.body, "method not found") {
+	if !strings.Contains(got.body, msgUnknownMethod) {
 		t.Errorf("body = %s, want the method-not-found message", got.body)
 	}
 }
@@ -88,7 +88,7 @@ func TestLocalGuardsRunBeforeTurnstile(t *testing.T) {
 			name:       "change-password",
 			body:       `{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
 			wantStatus: http.StatusTooManyRequests,
-			wantBody:   "too many password change attempts",
+			wantBody:   msgChangeRateLimited,
 		},
 		{
 			name:       "request-password-reset",
@@ -100,7 +100,7 @@ func TestLocalGuardsRunBeforeTurnstile(t *testing.T) {
 			name:       "reset-password",
 			body:       `{"method":"reset-password","params":["validtoken","NewPass123!"]}`,
 			wantStatus: http.StatusTooManyRequests,
-			wantBody:   "too many password reset attempts",
+			wantBody:   msgResetRateLimited,
 		},
 	}
 
