@@ -150,7 +150,7 @@ A field that needs a hint shows it permanently below its label, for example the 
 
 - **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
 - **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
-- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the password contains the username or matches the current password) appears as inline error text. The description reads that error container first, then one item per rule; which rules exist depends on the configured minimums, so the ids in the example above vary
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the field is empty, the password contains the username, or it matches the current password) appears as inline error text. While the username or current password is being typed, such an error is only removed once it no longer applies; one that newly applies appears when that field loses focus, so the alert does not flash on and off per keystroke. The description reads that error container first, then one item per rule; which rules exist depends on the configured minimums, so the ids in the example above vary
 
 ### 7. Password Manager Support
 
