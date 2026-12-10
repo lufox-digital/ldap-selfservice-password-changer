@@ -17,14 +17,14 @@ import (
 func TestA11y_PrimaryButtonKeepsItsNameWhileLoading(t *testing.T) {
 	spinner := regexp.MustCompile(`<svg[^>]*animate-spin[^>]*aria-hidden="true"`)
 
-	for name, html := range renderAllPages(t, options.DefaultBranding()) {
-		if !strings.Contains(html, "[&[data-loading='true']>span]:sr-only") {
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		if !strings.Contains(page, "[&[data-loading='true']>span]:sr-only") {
 			t.Errorf("%s: the loading state must hide the label visually only (sr-only)", name)
 		}
-		if strings.Contains(html, "[&[data-loading='true']>span]:hidden") {
+		if strings.Contains(page, "[&[data-loading='true']>span]:hidden") {
 			t.Errorf("%s: the loading state removes the label from the accessibility tree", name)
 		}
-		if !spinner.MatchString(html) {
+		if !spinner.MatchString(page) {
 			t.Errorf("%s: the loading spinner must be aria-hidden", name)
 		}
 	}
@@ -109,6 +109,47 @@ func assertVisibleBorder(t *testing.T, what string, classes map[string]bool) {
 	}
 }
 
+// Comfortable mode promises 44x44px targets (WCAG 2.5.5) for every control,
+// the secondary link button included.
+func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		links := elementsWhere(t, page, func(n *html.Node) bool {
+			return n.Data == "a" && classTokens(n)["bg-transparent"] && classTokens(n)["font-semibold"]
+		})
+		if len(links) != 1 {
+			t.Fatalf("%s: want 1 secondary button, found %d", name, len(links))
+		}
+		classes := classTokens(links[0])
+		if !classes["comfortable:h-11"] {
+			t.Errorf("%s: secondary button must be 44px high in comfortable mode (comfortable:h-11)", name)
+		}
+		if classes["comfortable:h-10"] {
+			t.Errorf("%s: secondary button still 40px high in comfortable mode", name)
+		}
+	}
+}
+
+// The password checklist is text the user must read; it stays 14px in both
+// densities, like labels and error text.
+func TestA11y_PolicyChecklistIs14px(t *testing.T) {
+	for _, name := range []string{"index", "reset-password"} {
+		page := renderAllPages(t, options.DefaultBranding())[name]
+		lists := elementsWhere(t, page, func(n *html.Node) bool { return attrValue(n, "id") == "password-policy" })
+		if len(lists) != 1 {
+			t.Fatalf("%s: want 1 password policy list, found %d", name, len(lists))
+		}
+		classes := classTokens(lists[0])
+		if !classes["text-sm"] {
+			t.Errorf("%s: policy checklist must use text-sm", name)
+		}
+		for token := range classes {
+			if strings.Contains(token, "text-xs") {
+				t.Errorf("%s: policy checklist must not shrink below 14px (%s)", name, token)
+			}
+		}
+	}
+}
+
 // elementsWhere parses page and returns every element for which match is true.
 // Class attributes contain ">" (arbitrary variants), so a regex over the tag
 // text would cut them short.
@@ -165,14 +206,14 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 		t.Error("index: the username input must reference its hint")
 	}
 
-	for name, html := range pages {
-		if strings.Contains(html, `data-purpose="help"`) {
+	for name, page := range pages {
+		if strings.Contains(page, `data-purpose="help"`) {
 			t.Errorf("%s: help toggle buttons should be gone", name)
 		}
-		if strings.Contains(html, "placeholder=") {
+		if strings.Contains(page, "placeholder=") {
 			t.Errorf("%s: inputs should not carry a placeholder that repeats the label", name)
 		}
-		if strings.Contains(html, "compact:text-[11px]") || strings.Contains(html, "font-semibold text-gray-900 uppercase") {
+		if strings.Contains(page, "compact:text-[11px]") || strings.Contains(page, "font-semibold text-gray-900 uppercase") {
 			t.Errorf("%s: field labels should be 14px and not uppercase", name)
 		}
 	}
@@ -200,11 +241,11 @@ func TestA11y_ForgotPasswordUsernameHint(t *testing.T) {
 // its width from its content. Without w-full and min-w-0 the password rows
 // push the card past a 320px viewport in comfortable mode (WCAG 1.4.10).
 func TestA11y_InputRowCanShrink(t *testing.T) {
-	for name, html := range renderAllPages(t, options.DefaultBranding()) {
-		if !strings.Contains(html, `class="w-full min-w-0 flex-1 bg-transparent`) {
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		if !strings.Contains(page, `class="w-full min-w-0 flex-1 bg-transparent`) {
 			t.Errorf("%s: the input must be allowed to shrink (min-w-0)", name)
 		}
-		if !strings.Contains(html, "compact:h-9 min-w-0 flex-1") {
+		if !strings.Contains(page, "compact:h-9 min-w-0 flex-1") {
 			t.Errorf("%s: the input container must be allowed to shrink (min-w-0)", name)
 		}
 	}
