@@ -531,7 +531,7 @@ test("error from backend displays correctly", async ({ page }) => {
       contentType: "application/json",
       body: JSON.stringify({
         success: false,
-        data: ["the old password can't be same as the new one"]
+        data: ["Choose a new password that is different from your current one."]
       })
     });
   });

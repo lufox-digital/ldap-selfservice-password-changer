@@ -574,8 +574,8 @@ export const mustIncludeDigits = (amount: number) => (v: string) =>
 
 ```go
 if !validators.MinDigitsInString(newPassword, c.opts.MinDigits) {
-    return nil, fmt.Errorf("the new password must contain at least %d %s",
-        c.opts.MinDigits, pluralize("digit", c.opts.MinDigits))
+    return nil, userError(fmt.Sprintf("The new password must contain at least %d %s.",
+        c.opts.MinDigits, pluralize("digit", c.opts.MinDigits)))
 }
 ```
 

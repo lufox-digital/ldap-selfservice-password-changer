@@ -356,7 +356,7 @@ curl -X POST http://localhost:3000/api/rpc \
   }'
 
 # Expected response:
-# {"success":false,"data":["the new password must be at least 8 characters long"]}
+# {"success":false,"data":["The new password must be at least 8 characters long."]}
 
 # Method not found
 curl -X POST http://localhost:3000/api/rpc \
