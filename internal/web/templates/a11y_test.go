@@ -99,25 +99,34 @@ func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
 // Compact mode shrinks controls to 36px for fine pointers; on a touch screen
 // every control keeps the 44px target (WCAG 2.5.5), whatever the density.
 func TestA11y_CompactKeeps44pxTargetsOnTouch(t *testing.T) {
-	sizes := map[string]string{"compact:h-9": "compact:pointer-coarse:h-11", "compact:w-9": "compact:pointer-coarse:w-11"}
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		found := 0
 		for _, n := range elementsWhere(t, page, func(n *html.Node) bool { return n.Type == html.ElementNode }) {
-			classes := classTokens(n)
-			for small, touch := range sizes {
-				if !classes[small] {
-					continue
-				}
-				found++
-				if !classes[touch] {
-					t.Errorf("%s: <%s id=%q> has %s but no %s", name, n.Data, attrValue(n, "id"), small, touch)
-				}
-			}
+			found += assertTouchSizes(t, name, n)
 		}
 		if found == 0 {
 			t.Fatalf("%s: no compact-sized controls found", name)
 		}
 	}
+}
+
+// assertTouchSizes checks that each compact size on n has its coarse-pointer
+// partner and returns how many compact sizes n carries.
+func assertTouchSizes(t *testing.T, page string, n *html.Node) int {
+	t.Helper()
+	sizes := map[string]string{"compact:h-9": "compact:pointer-coarse:h-11", "compact:w-9": "compact:pointer-coarse:w-11"}
+	classes := classTokens(n)
+	found := 0
+	for small, touch := range sizes {
+		if !classes[small] {
+			continue
+		}
+		found++
+		if !classes[touch] {
+			t.Errorf("%s: <%s id=%q> has %s but no %s", page, n.Data, attrValue(n, "id"), small, touch)
+		}
+	}
+	return found
 }
 
 func isIconButton(n *html.Node) bool {
@@ -280,15 +289,20 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 			t.Fatalf("%s: no field labels found", name)
 		}
 		for _, label := range labels {
-			classes := classTokens(label)
-			if !classes["text-sm"] || classes["uppercase"] {
-				t.Errorf("%s: field label %q should be 14px and not uppercase", name, attrValue(label, "for"))
-			}
-			for token := range classes {
-				if strings.HasPrefix(token, "compact:text-") {
-					t.Errorf("%s: field label %q must not shrink in compact mode (%s)", name, attrValue(label, "for"), token)
-				}
-			}
+			assertLabelIs14px(t, name, label)
+		}
+	}
+}
+
+func assertLabelIs14px(t *testing.T, page string, label *html.Node) {
+	t.Helper()
+	classes := classTokens(label)
+	if !classes["text-sm"] || classes["uppercase"] {
+		t.Errorf("%s: field label %q should be 14px and not uppercase", page, attrValue(label, "for"))
+	}
+	for token := range classes {
+		if strings.HasPrefix(token, "compact:text-") {
+			t.Errorf("%s: field label %q must not shrink in compact mode (%s)", page, attrValue(label, "for"), token)
 		}
 	}
 }
