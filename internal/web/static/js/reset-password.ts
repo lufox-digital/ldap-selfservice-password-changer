@@ -263,9 +263,10 @@ export const init = (opts: Opts) => {
       showSuccess(form, successContainer);
     } catch (err) {
       // The password was reset but the account stays locked. The link is used
-      // up, so the form and the new-link button have nothing left to offer.
+      // up and a locked account cannot change its password, so neither the
+      // form, the new-link button nor the change-password link is offered.
       if ((err as Error).message === lockedText) {
-        showSuccess(form, lockedContainer);
+        showSuccess(form, lockedContainer, false);
         return;
       }
       setSubmitError(submitErrorContainer, (err as Error).message);
