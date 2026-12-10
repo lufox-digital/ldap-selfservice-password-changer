@@ -5,7 +5,7 @@
  * `update(value)` function the caller invokes on every keystroke. On each
  * call, the list items flip between "unmet" (neutral dot) and "met" (green
  * check). Screen readers pick up the change via `aria-live="polite"` on the
- * <ul> and the per-item `aria-label` that includes met/unmet status.
+ * <ul>; each item carries its met/unmet state as visually hidden text.
  *
  * SECURITY: SVG nodes are built via createElementNS — no innerHTML, no
  * string concatenation. Rule labels reach the DOM via textContent.
@@ -83,7 +83,9 @@ export function renderPolicyList(list: HTMLElement, rules: PolicyRule[]): (value
     li.id = `${list.id}-${rule.id}`;
     li.dataset["rule"] = rule.id;
     li.dataset["met"] = "false";
-    li.setAttribute("aria-label", `${rule.label} — unmet`);
+    // The list is a live region: atomic items present a flip as the whole
+    // rule ("At least 12 characters — met"), not the bare state.
+    li.setAttribute("aria-atomic", "true");
 
     const iconWrap = document.createElement("span");
     iconWrap.dataset["purpose"] = "icon";
@@ -95,18 +97,26 @@ export function renderPolicyList(list: HTMLElement, rules: PolicyRule[]): (value
     text.textContent = rule.label;
     li.appendChild(text);
 
+    // The state is text content, not an aria-label, so every browser and
+    // screen reader reads it with the rule.
+    const status = document.createElement("span");
+    status.className = "sr-only";
+    status.dataset["purpose"] = "status";
+    status.textContent = " — unmet";
+    li.appendChild(status);
+
     list.appendChild(li);
-    return { li, iconWrap, rule };
+    return { li, iconWrap, status, rule };
   });
 
   return (value: string) => {
-    for (const { li, iconWrap, rule } of items) {
+    for (const { li, iconWrap, status, rule } of items) {
       const met = rule.check(value);
       const prevMet = li.dataset["met"] === "true";
       if (met === prevMet) continue;
 
       li.dataset["met"] = met.toString();
-      li.setAttribute("aria-label", `${rule.label} — ${met ? "met" : "unmet"}`);
+      status.textContent = ` — ${met ? "met" : "unmet"}`;
 
       // Color: green-800 on light / green-300 on dark meets WCAG AAA 7:1.
       // Neutral gray for unmet (never red — unmet is not an error yet).
