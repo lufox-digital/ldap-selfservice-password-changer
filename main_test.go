@@ -562,9 +562,10 @@ func TestManifestHandler_ServesTheOverrideItself(t *testing.T) {
 
 	app := fiber.New()
 	app.Get("/static/"+webstatic.ManifestFile, manifestHandler(assets, []byte(`{"name":"Generated"}`)))
+	url := "/static/" + webstatic.ManifestFile
 	get := func(t *testing.T) (int, string) {
 		t.Helper()
-		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/static/"+webstatic.ManifestFile, http.NoBody)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, url, http.NoBody)
 		resp, err := app.Test(req)
 		require.NoError(t, err)
 		defer func() { _ = resp.Body.Close() }()

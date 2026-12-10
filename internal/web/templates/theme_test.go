@@ -184,39 +184,16 @@ func TestTheme_LufoxPrimaryButtonHoverChangesColor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ramp := func(selector string) map[string]string {
-		block := regexp.MustCompile(`(?s)\n` + regexp.QuoteMeta(selector) + ` \{(.*?)\n\}`).FindSubmatch(css)
-		if block == nil {
-			t.Fatalf("tailwind.css has no %s block", selector)
-		}
-		values := map[string]string{}
-		for _, m := range regexp.MustCompile(`--color-(blue-\d+): (#[0-9a-f]+);`).FindAllSubmatch(block[1], -1) {
-			values[string(m[1])] = string(m[2])
-		}
-
-		return values
-	}
-	light := ramp(`html[data-brand="lufox"]`)
+	light := lufoxBlueRamp(t, css, `html[data-brand="lufox"]`)
 	dark := map[string]string{}
 	for k, v := range light {
 		dark[k] = v
 	}
-	for k, v := range ramp(`html.dark[data-brand="lufox"]`) {
+	for k, v := range lufoxBlueRamp(t, css, `html.dark[data-brand="lufox"]`) {
 		dark[k] = v
 	}
 
-	class := regexp.MustCompile(`class="([^"]*)"`).FindStringSubmatch(rawButtonPrimary)
-	if class == nil {
-		t.Fatal("button-primary.html has no class attribute")
-	}
-	steps := map[string]string{}
-	for _, token := range strings.Fields(class[1]) {
-		for _, prefix := range []string{"bg-", "hover:bg-", "dark:bg-", "dark:hover:bg-"} {
-			if strings.HasPrefix(token, prefix+"blue-") {
-				steps[prefix] = strings.TrimPrefix(token, prefix)
-			}
-		}
-	}
+	steps := primaryButtonBlueSteps(t)
 	for _, scheme := range []struct {
 		name, base, hover string
 		values            map[string]string
@@ -235,6 +212,42 @@ func TestTheme_LufoxPrimaryButtonHoverChangesColor(t *testing.T) {
 			t.Errorf("%s: %s and %s are both %s, so hover shows no change", scheme.name, base, hover, scheme.values[base])
 		}
 	}
+}
+
+// lufoxBlueRamp returns the blue-N values that the tailwind.css block for
+// selector sets.
+func lufoxBlueRamp(t *testing.T, css []byte, selector string) map[string]string {
+	t.Helper()
+	block := regexp.MustCompile(`(?s)\n` + regexp.QuoteMeta(selector) + ` \{(.*?)\n\}`).FindSubmatch(css)
+	if block == nil {
+		t.Fatalf("tailwind.css has no %s block", selector)
+	}
+	values := map[string]string{}
+	for _, m := range regexp.MustCompile(`--color-(blue-\d+): (#[0-9a-f]+);`).FindAllSubmatch(block[1], -1) {
+		values[string(m[1])] = string(m[2])
+	}
+
+	return values
+}
+
+// primaryButtonBlueSteps returns the blue step of each background class of
+// the primary button, keyed by its variant prefix ("bg-", "hover:bg-", ...).
+func primaryButtonBlueSteps(t *testing.T) map[string]string {
+	t.Helper()
+	class := regexp.MustCompile(`class="([^"]*)"`).FindStringSubmatch(rawButtonPrimary)
+	if class == nil {
+		t.Fatal("button-primary.html has no class attribute")
+	}
+	steps := map[string]string{}
+	for _, token := range strings.Fields(class[1]) {
+		for _, prefix := range []string{"bg-", "hover:bg-", "dark:bg-", "dark:hover:bg-"} {
+			if strings.HasPrefix(token, prefix+"blue-") {
+				steps[prefix] = strings.TrimPrefix(token, prefix)
+			}
+		}
+	}
+
+	return steps
 }
 
 // A logo-dark.webp alone replaces only the dark Lufox file, as it replaces

@@ -58,7 +58,7 @@ func TestChrome_CompanionIsNotATabStop(t *testing.T) {
 	// stop the arrow keys are out of keyboard reach, so the label must not
 	// offer them.
 	label := regexp.MustCompile(`\blabel="([^"]*)"`).FindStringSubmatch(tag)
-	if label == nil || label[1] == "" {
+	if len(label) < 2 || label[1] == "" {
 		t.Fatalf("companion should carry a label: %s", tag)
 	}
 	if strings.Contains(strings.ToLower(label[1]), "arrow") {
