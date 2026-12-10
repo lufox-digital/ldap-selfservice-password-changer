@@ -410,6 +410,9 @@ func TestResetPasswordLDAPFailure(t *testing.T) {
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
+	// The link is valid and the account known here, so the text can name the
+	// directory's password policy, the likely cause, without revealing anything.
+	require.Contains(t, err.Error(), "password rules")
 }
 
 func TestResetPasswordLazyInitSuccess(t *testing.T) {
