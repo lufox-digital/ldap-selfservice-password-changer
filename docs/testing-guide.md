@@ -949,7 +949,7 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 **Compact Mode**
 
-- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets
+- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets with a mouse or trackpad; 44px on a touch screen
 
 **System Preference Support**
 
