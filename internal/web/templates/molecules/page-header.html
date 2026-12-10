@@ -8,13 +8,13 @@ the top right corner of the card; above sm the card is wide enough. */}}
     alt text next to a wordmark. Light and dark files as the brand rules
     prescribe; 32px high on small pages. A logo-dark.webp from BRANDING_DIR
     replaces the dark file, as it replaces the stock dark logo in the default
-    look, and gets the same box as there. */}}
+    look, and gets the same box and alt text as there. */}}
     <img src="{{ asset "lufox/logo.svg" }}" class="h-8 w-auto dark:hidden" width="128" height="32" alt="{{ .LogoAltText }}" />
     {{ if .HasDarkLogo }}
     <img
       src="/static/logo-dark.webp"
       class="comfortable:h-28 comfortable:w-28 comfortable:sm:h-48 comfortable:sm:w-48 compact:h-24 compact:w-24 compact:sm:h-32 compact:sm:w-32 hidden aspect-square object-contain dark:block"
-      alt="{{ .LogoAltText }}"
+      alt="{{ .OperatorLogoAltText }}"
     />
     {{ else }}
     <img src="{{ asset "lufox/logo-dark.svg" }}" class="hidden h-8 w-auto dark:block" width="128" height="32" alt="{{ .LogoAltText }}" />
@@ -46,8 +46,8 @@ the top right corner of the card; above sm the card is wide enough. */}}
       class="comfortable:h-28 comfortable:w-28 comfortable:sm:h-48 comfortable:sm:w-48 compact:h-24 compact:w-24 compact:sm:h-32 compact:sm:w-32 hidden aspect-square object-contain dark:block"
       alt="{{ .LogoAltText }}"
     />
-    {{ end }} {{ end }} {{ if .ProductName }}
-    <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ .ProductName }}</p>
+    {{ end }} {{ end }} {{ if .Wordmark }}
+    <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ .Wordmark }}</p>
     {{ end }}
   </div>
 </header>

@@ -197,18 +197,38 @@ func (b Branding) Name() string {
 	return b.LogoAlt
 }
 
-// LogoAltText returns the alt attribute for the logo image.
+// Wordmark returns the text shown beside the logo: the product name. Under
+// the Lufox preset without a product name it is LogoAlt instead, because the
+// Lufox logo names the company behind the preset, so the operator's name would
+// otherwise appear nowhere in the header.
+func (b Branding) Wordmark() string {
+	if b.ProductName == "" && b.ShowsLufoxLogo() {
+		return b.LogoAlt
+	}
+
+	return b.ProductName
+}
+
+// LogoAltText returns the alt attribute for the header logo: "Lufox" for the
+// preset's logo, otherwise that of the operator's logo (OperatorLogoAltText).
+func (b Branding) LogoAltText() string {
+	if b.ShowsLufoxLogo() {
+		return lufoxLogoAlt
+	}
+
+	return b.OperatorLogoAltText()
+}
+
+// OperatorLogoAltText returns the alt attribute for a logo the operator
+// supplies, or the stock one.
 //
 // The logo is decorative whenever the wordmark is rendered: the wordmark
 // already carries the name, and repeating it in alt text makes a screen reader
 // announce the brand twice. LogoAlt therefore takes effect only when no
 // wordmark is shown — configuring both is accepted, and the alt text is the
 // part that yields.
-func (b Branding) LogoAltText() string {
-	if b.ShowsLufoxLogo() {
-		return lufoxLogoAlt
-	}
-	if b.ProductName != "" {
+func (b Branding) OperatorLogoAltText() string {
+	if b.Wordmark() != "" {
 		return ""
 	}
 

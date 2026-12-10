@@ -197,6 +197,58 @@ func TestTheme_LufoxHonoursTheOperatorDarkLogo(t *testing.T) {
 	}
 }
 
+// Without a product name the operator's name is BRANDING_LOGO_ALT. The Lufox
+// logo carries "Lufox", so the name becomes the wordmark instead of vanishing
+// from the header, while title and manifest already use it.
+func TestTheme_LufoxKeepsTheOperatorNameInTheHeader(t *testing.T) {
+	b, err := options.NewBranding("", "", "", "Acme Corporation", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err = b.WithTheme("lufox"); err != nil {
+		t.Fatal(err)
+	}
+	header := regexp.MustCompile(`(?s)<header.*?</header>`)
+	for name, html := range renderAllPages(t, b) {
+		h := header.FindString(html)
+		if !regexp.MustCompile(`<p [^>]*>Acme Corporation</p>`).MatchString(h) {
+			t.Errorf("%s: header does not name the operator: %s", name, h)
+		}
+	}
+}
+
+// The operator's dark logo gets the alt text it gets in the default look:
+// empty beside a wordmark, LogoAlt otherwise — never the Lufox logo's "Lufox".
+func TestTheme_LufoxOperatorDarkLogoKeepsItsAltText(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "logo-dark.webp"), []byte("webp"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	darkImg := regexp.MustCompile(`(?s)<img\s+src="/static/logo-dark\.webp"[^>]*>`)
+	for _, tc := range []struct{ product, logoAlt string }{
+		{options.DefaultProductName, ""},
+		{options.DefaultProductName, "Acme Corporation"},
+		{"", "Acme Corporation"},
+	} {
+		b, err := options.NewBranding(dir, tc.product, "", tc.logoAlt, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if b, err = b.WithTheme("lufox"); err != nil {
+			t.Fatal(err)
+		}
+		for name, html := range renderAllPages(t, b) {
+			img := darkImg.FindString(html)
+			if img == "" {
+				t.Fatalf("%s (%+v): no operator dark logo rendered", name, tc)
+			}
+			if !strings.Contains(img, `alt=""`) {
+				t.Errorf("%s (%+v): operator dark logo beside a wordmark should be decorative: %s", name, tc, img)
+			}
+		}
+	}
+}
+
 // Under the preset every icon is a Material Symbol (viewBox 0 -960 960 960,
 // filled); the default look keeps the heroicons. GitHubIcon is a brand mark
 // and is the same in both.

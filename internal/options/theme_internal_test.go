@@ -68,6 +68,26 @@ func TestLufox_ShowsItsLogoWithAnAltText(t *testing.T) {
 	assert.Equal(t, "#F5F3EE", b.ThemeColor())
 }
 
+// Without a product name the operator's name is the logo alt text, but the
+// Lufox logo names Lufox. The name then becomes the wordmark, so it stays in
+// the header, and the operator's logo next to it is decorative.
+func TestLufox_KeepsTheOperatorNameWithoutAWordmark(t *testing.T) {
+	errs := &ConfigError{}
+	b := buildBranding("", "", "", "Acme Corporation", true, "lufox", errs)
+	require.False(t, errs.HasErrors(), "%v", errs)
+
+	assert.True(t, b.ShowsLufoxLogo())
+	assert.Equal(t, "Acme Corporation", b.Wordmark())
+	assert.Equal(t, "Lufox", b.LogoAltText())
+	assert.Empty(t, b.OperatorLogoAltText(), "a logo beside the wordmark is decorative")
+
+	// The stock look shows no wordmark here; the logo carries the name.
+	stock := buildBranding("", "", "", "Acme Corporation", true, "", errs)
+	require.False(t, errs.HasErrors(), "%v", errs)
+	assert.Empty(t, stock.Wordmark())
+	assert.Equal(t, "Acme Corporation", stock.LogoAltText())
+}
+
 // An operator's own logo wins over the preset's; a branding directory with
 // only a favicon does not replace the logo.
 func TestLufox_OperatorLogoWins(t *testing.T) {
