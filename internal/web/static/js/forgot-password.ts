@@ -1,4 +1,4 @@
-import { mustNotBeEmpty, isValidEmail } from "./validators.js";
+import { mustNotBeEmpty, isValidEmail, invalidEmailMessage } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
 import { bindSubmit, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
@@ -72,7 +72,15 @@ export const init = (rawMode: string) => {
     if (!errorContainer) throw new Error(`Error for "${name}" does not exist`);
 
     const getValue = () => input.value;
-    const getErrors = (): string[] => validators.map((v) => v(getValue())).filter((msg) => msg.length > 0);
+    // Email mode renders the field as type="email". The form is novalidate, so
+    // the browser's stricter address check only reaches the user through here;
+    // the server answers every address with the same success message.
+    const getErrors = (): string[] => {
+      const errors = validators.map((v) => v(getValue())).filter((msg) => msg.length > 0);
+      if (errors.length === 0 && input.type === "email" && input.validity.typeMismatch)
+        errors.push(invalidEmailMessage);
+      return errors;
+    };
     const paint = (errors: string[]) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };

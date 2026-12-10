@@ -203,13 +203,16 @@ export const toggleValidator = (validate: (v: string) => string, enabled: boolea
  * isValidEmail("user@example.com"); // Returns: ""
  * isValidEmail("user+tag@sub.example.co.uk"); // Returns: ""
  */
+export const invalidEmailMessage = "The input must be a valid email address";
+
 export const isValidEmail = (v: string) => {
   // Simplified email regex — covers the common cases. Not full RFC 5322
   // (no IDN, no quoted local parts). Good enough for LDAP deployments.
-  // It is the only check: the forms set novalidate, so the browser's own
-  // type="email" validation does not run.
+  // It lets through domains such as foo..com or -b.com; a field rendered as
+  // type="email" adds the browser's own check through validity.typeMismatch,
+  // which novalidate leaves computed but no longer reports by itself.
   const emailRegex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,63}$/;
-  return !emailRegex.test(v) ? "The input must be a valid email address" : "";
+  return !emailRegex.test(v) ? invalidEmailMessage : "";
 };
 
 /**
