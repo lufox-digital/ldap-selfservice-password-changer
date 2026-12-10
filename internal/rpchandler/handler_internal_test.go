@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -827,5 +828,42 @@ func TestHandleTurnstileDisabledPassthrough(t *testing.T) {
 			http.StatusOK,
 			string(bodyBytes),
 		)
+	}
+}
+
+// A body the binder rejects must not reach the log: its error text can quote
+// the body, as encoding/xml does with an undefined entity name, and the body
+// carries passwords.
+func TestHandleBadBodyDoesNotLogBody(t *testing.T) {
+	var logs bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	app := fiber.New()
+	app.Post("/api/rpc", createTestHandler().Handle)
+
+	const secret = "SecretTail"
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/api/rpc",
+		strings.NewReader("<Request><method>change-password</method><params>Pw&"+secret+";</params></Request>"))
+	req.Header.Set("Content-Type", "application/xml")
+	resp, err := app.Test(req)
+	if err != nil {
+		t.Fatalf("app.Test failed: %v", err)
+	}
+	_ = resp.Body.Close()
+
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+	if !strings.Contains(logs.String(), "rpc_bad_request_body") {
+		t.Fatalf("no rpc_bad_request_body log line: %q", logs.String())
+	}
+	if strings.Contains(logs.String(), secret) {
+		t.Errorf("log contains the request body: %q", logs.String())
+	}
+	// The cause stays diagnosable by its type.
+	if !strings.Contains(logs.String(), "error_type=*xml.SyntaxError") {
+		t.Errorf("log does not name the syntax error type: %q", logs.String())
 	}
 }

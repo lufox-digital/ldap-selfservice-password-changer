@@ -106,7 +106,9 @@ func NewWithServices(
 func (h *Handler) Handle(c fiber.Ctx) error {
 	var body Request
 	if err := c.Bind().Body(&body); err != nil {
-		slog.Warn("rpc_bad_request_body", "error", err)
+		// The error text can quote the body (an XML entity name, say), and the
+		// body carries passwords, so only the error's type is logged.
+		slog.Warn("rpc_bad_request_body", "error_type", innermostErrorType(err))
 		return sendErrorResponse(c, http.StatusBadRequest, msgBadRequest)
 	}
 
@@ -159,6 +161,17 @@ func (h *Handler) handleResetPassword(c fiber.Ctx, params []string) error {
 	data, err := h.resetPassword(params)
 
 	return respond(c, data, err)
+}
+
+// innermostErrorType names the type of the innermost wrapped error, such as
+// *xml.SyntaxError or *json.UnmarshalTypeError: the outer one is always the
+// binder's own *fiber.BindError, which says nothing about the cause.
+func innermostErrorType(err error) string {
+	for next := errors.Unwrap(err); next != nil; next = errors.Unwrap(err) {
+		err = next
+	}
+
+	return fmt.Sprintf("%T", err)
 }
 
 // respond turns a method result into the JSON-RPC response.
