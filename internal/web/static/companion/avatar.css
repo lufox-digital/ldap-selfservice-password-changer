@@ -1,8 +1,10 @@
 /* Shared host sizing and CSP-safe shadow styles. */
+/* The host page may set --companion-width and --companion-height to match
+   its own header; without them the figure keeps its original size. */
 login-companion {
   display: block;
-  width: 220px;
-  height: 260px;
+  width: var(--companion-width, 220px);
+  height: var(--companion-height, 260px);
   max-width: 100%;
   margin-inline: auto;
 }
@@ -70,8 +72,8 @@ login-companion > img {
 }
 @media (max-width: 600px) {
   login-companion {
-    width: 180px;
-    height: 220px;
+    width: var(--companion-width, 180px);
+    height: var(--companion-height, 220px);
   }
 }
 

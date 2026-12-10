@@ -1,15 +1,21 @@
 {{ define "page-footer" }}
 {{/* The footer carries nothing but the attribution, so hiding it omits the
 whole element: an empty contentinfo landmark would be announced by screen
-readers as a region containing nothing. */}}
+readers as a region containing nothing.
+
+The link has no aria-label: its visible text is its accessible name, so
+speech-input users can say what they see (WCAG 2.5.3). On narrow screens the
+two parts stack instead of wrapping around the separator. */}}
 {{ if .ShowAttribution }}
 <footer role="contentinfo" class="pt-8 border-t border-gray-200 dark:border-gray-700">
-  <p class="flex items-center justify-center gap-1 comfortable:text-sm compact:text-xs text-gray-500 dark:text-gray-400">
-    <span>Built by {{ template "link" (slice "https://www.lufox.de/" "Lufox Digital GmbH") }} —</span>
+  <p
+    class="flex flex-col items-center justify-center gap-1 sm:flex-row comfortable:text-sm compact:text-xs text-gray-700 dark:text-gray-300"
+  >
+    <span>Built by {{ template "link" (slice "https://www.lufox.de/" "Lufox Digital GmbH") }}</span>
+    <span aria-hidden="true" class="hidden sm:inline">—</span>
     <a
-      href="https://github.com/netresearch/ldap-selfservice-password-changer"
-      class="inline-flex items-center gap-1 underline hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-      aria-label="View GopherPass source code on GitHub"
+      href="https://github.com/lufox-digital/ldap-selfservice-password-changer"
+      class="inline-flex items-center gap-1 underline hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
     >
       {{ template "GitHubIcon" }}
       <span>GopherPass on GitHub</span>

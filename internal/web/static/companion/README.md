@@ -19,7 +19,7 @@ Unused robot geometry and its Netresearch symbol are omitted. The host page
 provides the existing application logo as its fallback; no extra brand asset is bundled. Browser regression checks live in `tests/companion/` at the
 repository root; their README explains how to run them without real accounts.
 
-The default password-change page loads `keyholder-login.js`. Clicking the keys or activating the figure by keyboard jingles them. The existing form emits `password-change-start` after validation and bot verification, immediately before its unchanged RPC request. The adapter only starts the gesture; it does not delay the request. Custom operator branding and the reset pages retain their existing images.
+The default password-change page loads `keyholder-login.js`. Clicking the keys jingles them. The page sets `tabindex="-1"` on the figure, which keeps it and its shadow button out of the tab order: it is decorative and would otherwise be the first tab stop, ahead of the form. Screen-reader users can still reach and activate it. The page also sets `--companion-width` and `--companion-height` so the figure has the same size as the static logo on the other pages; `avatar.css` falls back to its own size without them. The existing form emits `password-change-start` after validation and bot verification, immediately before its unchanged RPC request. The adapter only starts the gesture; it does not delay the request. Custom operator branding and the reset pages retain their existing images.
 
 ## Updating the renderer
 

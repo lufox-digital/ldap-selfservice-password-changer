@@ -177,7 +177,7 @@ Anything else in the directory **aborts startup** rather than being ignored, so 
 
 The directory must be **owned by the operator and not writable by anything less privileged** — mount it read-only, as above. A file placed there is served publicly and unauthenticated under `/static/`.
 
-The page's `theme-color` and `msapplication-TileColor` are set by `<meta>` tags in the template and take precedence over the manifest for the document itself; `browserconfig.xml` is not referenced by any page at all. Overriding `site.webmanifest` therefore affects the installed-app entry, not the browser chrome, and overriding `browserconfig.xml` currently has no effect. The manifest's `name` is also not derived from `BRANDING_PRODUCT_NAME` — a rebrand has to repeat it in the file.
+The page's `theme-color` and `msapplication-TileColor` are set by `<meta>` tags in the template and take precedence over the manifest for the document itself; `browserconfig.xml` is not referenced by any page at all. Overriding `site.webmanifest` therefore affects the installed-app entry, not the browser chrome, and overriding `browserconfig.xml` currently has no effect. Without an override the manifest is generated: its `name` and `short_name` are the product name (or `BRANDING_LOGO_ALT` when no wordmark is shown), so the installed app carries the name the pages show.
 
 Kubernetes ConfigMap and Secret volumes work: entries whose name begins with a dot (`..data` and the timestamped directory kubelet creates) are skipped rather than rejected.
 

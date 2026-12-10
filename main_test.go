@@ -507,6 +507,46 @@ func TestBuildApp_BrandingOverlayIsServed(t *testing.T) {
 	assert.Equal(t, http.StatusOK, fallback.StatusCode, "unoverridden assets must fall back to the embedded FS")
 }
 
+// TestBuildApp_ManifestFollowsBranding checks that the installed-app name is
+// the product name, and that a manifest in the branding directory still wins.
+func TestBuildApp_ManifestFollowsBranding(t *testing.T) {
+	get := func(t *testing.T, opts *options.Opts) (int, string, string) {
+		t.Helper()
+		app, err := buildApp(opts)
+		require.NoError(t, err)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/static/site.webmanifest", http.NoBody)
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		defer func() { _ = resp.Body.Close() }()
+		data, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		return resp.StatusCode, resp.Header.Get("Content-Type"), string(data)
+	}
+
+	t.Run("stock", func(t *testing.T) {
+		status, contentType, body := get(t, &options.Opts{})
+		require.Equal(t, http.StatusOK, status)
+		assert.Equal(t, "application/manifest+json", contentType)
+		assert.Contains(t, body, `"name": "GopherPass"`)
+		assert.Contains(t, body, `"short_name": "GopherPass"`)
+	})
+
+	t.Run("custom name", func(t *testing.T) {
+		branding, err := options.NewBranding("", "Acme Passwords", "", "", true)
+		require.NoError(t, err)
+		_, _, body := get(t, &options.Opts{Branding: branding})
+		assert.Contains(t, body, `"name": "Acme Passwords"`)
+	})
+
+	t.Run("override wins", func(t *testing.T) {
+		dir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "site.webmanifest"), []byte(`{"name":"Operator"}`), 0o600))
+		_, _, body := get(t, &options.Opts{Branding: options.Branding{Dir: dir, ProductName: "Ignored"}})
+		assert.JSONEq(t, `{"name":"Operator"}`, body)
+	})
+}
+
 // TestBuildApp_VersionedAssets checks that scripts and the stylesheet are
 // served under their content version with a long immutable cache lifetime,
 // and that another version still resolves without being cached: the templates

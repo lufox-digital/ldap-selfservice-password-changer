@@ -120,6 +120,12 @@ func (b Branding) LogoAltText() string {
 	return b.LogoAlt
 }
 
+// ThemeColor returns the color of the browser chrome and of the installed
+// app's splash screen.
+func (b Branding) ThemeColor() string {
+	return "#b8e9f4"
+}
+
 // buildBranding adapts NewBranding to the collecting error style used while
 // parsing options, so a bad value joins the other configuration errors
 // instead of aborting on the first one.

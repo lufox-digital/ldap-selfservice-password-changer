@@ -1,5 +1,7 @@
 {{ define "page-header" }}
-<header role="banner">
+{{/* max-sm:pt-10 keeps the header clear of the display toolbar, which sits in
+the top right corner of the card; above sm the card is wide enough. */}}
+<header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
     {{/* The logo is decorative whenever a wordmark follows it: LogoAltText
     returns "" in that case, so a screen reader does not announce the same name
@@ -37,9 +39,12 @@
 {{ if or .Dir .HasDarkLogo }}
 {{ template "page-header" . }}
 {{ else }}
-<header role="banner">
+<header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
-    <login-companion character="keyholder" label="Jingle the keys. Arrow keys change the gaze.">
+    {{/* tabindex="-1" takes the figure and its shadow button out of the tab
+    order: it is decorative and was the page's first tab stop, ahead of the
+    form (WCAG 2.4.3). Pointer and screen-reader users can still activate it. */}}
+    <login-companion character="keyholder" tabindex="-1" label="Jingle the keys. Arrow keys change the gaze.">
       <img src="/static/logo.webp" fetchpriority="high" width="220" height="220" alt="{{ .LogoAltText }}" />
     </login-companion>
     {{ if .ProductName }}

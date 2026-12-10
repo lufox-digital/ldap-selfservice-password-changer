@@ -35,6 +35,31 @@
   }
 }
 
+/* One header size on every page: the animated keyholder on the start page
+ * takes the size of the static logo the other pages show (page-header.html),
+ * so the start page does not push the form below the fold. avatar.css reads
+ * these properties and keeps its own size when they are absent. */
+@layer components {
+  [data-density="comfortable"] login-companion {
+    --companion-width: 7rem;
+    --companion-height: 7rem;
+  }
+  [data-density="compact"] login-companion {
+    --companion-width: 6rem;
+    --companion-height: 6rem;
+  }
+  @media (width >= 40rem) {
+    [data-density="comfortable"] login-companion {
+      --companion-width: 12rem;
+      --companion-height: 12rem;
+    }
+    [data-density="compact"] login-companion {
+      --companion-width: 8rem;
+      --companion-height: 8rem;
+    }
+  }
+}
+
 /* Custom variants for password reveal functionality */
 @custom-variant reveal-button (&[data-revealed="true"] [data-purpose="reveal"]);
 @custom-variant reveal-eye (&[data-revealed="true"] .on-content-revealed);
