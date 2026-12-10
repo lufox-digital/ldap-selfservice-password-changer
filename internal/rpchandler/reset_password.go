@@ -137,14 +137,19 @@ func (h *Handler) resetClient(username string) (LDAPClient, error) {
 	}
 
 	h.resetLDAPMu.Lock()
-	defer h.resetLDAPMu.Unlock()
-	if h.resetLDAP != nil {
+	stored = h.resetLDAP
+	if stored == nil {
+		h.resetLDAP = created
+	}
+	h.resetLDAPMu.Unlock()
+
+	if stored != nil {
+		// Closing may wait on the network, so it runs outside the mutex.
 		if closeErr := created.Close(); closeErr != nil {
 			slog.Warn("password_reset_ldap_close_failed", "error", closeErr)
 		}
-		return h.resetLDAP, nil
+		return stored, nil
 	}
-	h.resetLDAP = created
 
 	return created, nil
 }
