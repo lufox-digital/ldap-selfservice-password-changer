@@ -67,9 +67,27 @@ export function updateErrorSummary(
   }
 
   const fieldWord = errorCount === 1 ? "field" : "fields";
-  errorSummaryText.textContent = `Please correct ${errorCount.toString()} ${fieldWord} below`;
-
+  const summaryText = `Please correct ${errorCount.toString()} ${fieldWord} below`;
   let list = errorSummary.querySelector<HTMLOListElement>("ol[data-purpose='errorList']");
+
+  // The summary is an assertive live region: rebuilding it with the same
+  // entries would announce it again on every keystroke.
+  const entry = (href: string, text: string) => `${href} ${text}`;
+  const wanted = fieldErrors.map((fe) => entry(`#${fe.fieldId}`, `${fe.label}: ${fe.error}`));
+  const shown = Array.from(list?.querySelectorAll("a") ?? [], (a) =>
+    entry(a.getAttribute("href") ?? "", a.textContent)
+  );
+  if (
+    !errorSummary.classList.contains("hidden") &&
+    errorSummaryText.textContent === summaryText &&
+    shown.length === wanted.length &&
+    shown.every((s, i) => s === wanted[i])
+  ) {
+    if (focusOnErrors) errorSummary.focus();
+    return;
+  }
+
+  errorSummaryText.textContent = summaryText;
   if (!list) {
     list = document.createElement("ol");
     list.dataset["purpose"] = "errorList";
