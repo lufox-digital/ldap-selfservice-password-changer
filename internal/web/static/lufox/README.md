@@ -9,7 +9,7 @@ Both are copied unchanged from the Lufox brand package (lufox-branding skill 0.5
 
 # Lufox icons
 
-Under the preset the icons are Material Symbols Rounded, filled (`FILL 1`), weight 400, as the brand rules prescribe. `internal/web/templates/atoms/icons-lufox.html` holds them as inline SVG; it replaces each block of `icons.html` with the same name. Three icons are built in TypeScript and switch on `data-brand="lufox"`: the error mark in `error-utils.ts` (`warning`) and the unmet and met markers of the password checklist in `policy-ui.ts` (`radio_button_unchecked`, `check_circle`). The GitHub mark in the footer is a brand logo and stays.
+Under the preset the icons are Material Symbols Rounded, filled (`FILL 1`), weight 400, as the brand rules prescribe. `internal/web/templates/atoms/icons-lufox.html` holds them as inline SVG; it replaces each block of `icons.html` with the same name. Three icons are built in TypeScript and switch on `data-brand="lufox"`: the error mark in `error-utils.ts` (`warning`) and the unmet and met markers of the password checklist in `policy-ui.ts` (`radio_button_unchecked`, `check_circle`). The preset's footer links to GitHub by text only, so no GitHub mark is left to replace.
 
 The path data is copied unchanged from `@material-symbols/svg-400` 0.50.0 (npm tarball sha256 `7158e53f795359023fd0830081c2341cbc653833514180474600272ba8c7e7fb`, integrity as published by the registry). License: Apache-2.0, copy in `internal/web/templates/atoms/LICENSE-Material-Symbols.txt`.
 
