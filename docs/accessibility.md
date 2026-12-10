@@ -79,7 +79,7 @@ Three-state density system that adapts to device capabilities:
 - ✅ 36×36px minimum targets (2.5.8 AA; 2.5.5 AAA is met in comfortable mode)
 - ✅ Optimized spacing for mouse/trackpad users
 
-Both modes show the same content: every field label is visible above its input at 14px, and error text is 14px.
+Both modes show the same content: every field label is visible above its input at 14px, and error text and the password checklist are 14px.
 
 **Automatic Activation**:
 
@@ -145,7 +145,7 @@ A field that needs a hint shows it permanently below its label, for example the 
 
 - **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
 - **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
-- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the password contains the username or matches the current password) appears as inline error text, which the description also includes
 
 ### 7. Password Manager Support
 
