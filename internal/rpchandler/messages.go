@@ -27,8 +27,6 @@ const (
 		"Try again, and contact your administrator if this keeps happening."
 	msgResetButLocked = "Your password has been reset, but your account is still locked. " +
 		"Contact your administrator to unlock it."
-	msgChangeRateLimited    = "Too many password change attempts from your network. Try again later."
-	msgDirectoryUnavailable = "The password service is not available right now. " +
-		"Try again later, and contact your administrator if this keeps happening."
-	msgResetRateLimited = "Too many password reset attempts from your network. Try again later."
+	msgChangeRateLimited = "Too many password change attempts from your network. Try again later."
+	msgResetRateLimited  = "Too many password reset attempts from your network. Try again later."
 )
