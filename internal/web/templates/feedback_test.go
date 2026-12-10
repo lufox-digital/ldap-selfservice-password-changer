@@ -51,6 +51,13 @@ func TestFeedback_SuccessMessageFocusIsVisibleAndAnnouncedOnce(t *testing.T) {
 		if len(m) < 2 || !slices.Contains(strings.Fields(m[1]), "focus:ring-2") {
 			t.Errorf("%s: success container needs a visible focus ring: %s", name, open)
 		}
+		// A focused div without a name announces nothing: the container is a
+		// group named by the message paragraph.
+		if !strings.Contains(open, `role="group"`) ||
+			!strings.Contains(open, `aria-labelledby="success-message-text"`) ||
+			!regexp.MustCompile(`<p id="success-message-text"[^>]*>[^<]+</p>`).MatchString(html) {
+			t.Errorf("%s: success container must be a group named by its message: %s", name, open)
+		}
 	}
 }
 
