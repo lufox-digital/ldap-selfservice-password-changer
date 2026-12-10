@@ -3,7 +3,7 @@ package rpchandler
 import (
 	"fmt"
 	"strings"
-	"unicode/utf8"
+	"unicode/utf16"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/validators"
@@ -22,8 +22,11 @@ func pluralize(word string, amount uint) string {
 
 // ValidateNewPassword validates a new password against configured requirements.
 func ValidateNewPassword(password, username string, opts *options.Opts) error {
-	// Lengths count characters, as the messages and the browser do, not bytes.
-	length := utf8.RuneCountInString(password)
+	// Lengths count UTF-16 code units, as the browser's checks do (String
+	// length in validators.ts), so a password the checklist accepts is not
+	// refused here. That equals the character count except for characters
+	// outside the Basic Multilingual Plane, such as emoji, which count twice.
+	length := len(utf16.Encode([]rune(password)))
 
 	// Check minimum length.
 	if uint(length) < opts.MinLength {

@@ -130,6 +130,12 @@ func TestValidateNewPasswordMinLength(t *testing.T) {
 			wantError: false,
 		},
 		{
+			name:      "emoji counted as the browser counts them",
+			password:  "😀😀😀😀Aa1!", // 8 code points, 12 UTF-16 code units
+			minLength: 10,
+			wantError: false,
+		},
+		{
 			name:      "very long password",
 			password:  "Aa1!" + string(make([]byte, 200)),
 			minLength: 200,
