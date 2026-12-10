@@ -96,6 +96,30 @@ func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
 	}
 }
 
+// Compact mode shrinks controls to 36px for fine pointers; on a touch screen
+// every control keeps the 44px target (WCAG 2.5.5), whatever the density.
+func TestA11y_CompactKeeps44pxTargetsOnTouch(t *testing.T) {
+	sizes := map[string]string{"compact:h-9": "compact:pointer-coarse:h-11", "compact:w-9": "compact:pointer-coarse:w-11"}
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		found := 0
+		for _, n := range elementsWhere(t, page, func(n *html.Node) bool { return n.Type == html.ElementNode }) {
+			classes := classTokens(n)
+			for small, touch := range sizes {
+				if !classes[small] {
+					continue
+				}
+				found++
+				if !classes[touch] {
+					t.Errorf("%s: <%s id=%q> has %s but no %s", name, n.Data, attrValue(n, "id"), small, touch)
+				}
+			}
+		}
+		if found == 0 {
+			t.Fatalf("%s: no compact-sized controls found", name)
+		}
+	}
+}
+
 func isIconButton(n *html.Node) bool {
 	if n.Data != "button" {
 		return false
