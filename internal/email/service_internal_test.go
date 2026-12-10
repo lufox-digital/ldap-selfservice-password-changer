@@ -129,6 +129,32 @@ func TestBuildResetMessage_WiresConfigIntoTemplateData(t *testing.T) {
 	}
 }
 
+// An empty ProductName falls back to the default name, so the body never
+// reads "your  account" or ends with an empty signature.
+func TestBuildResetMessage_EmptyProductNameFallsBackToDefault(t *testing.T) {
+	textPath := filepath.Join(t.TempDir(), "body.txt")
+	if err := os.WriteFile(textPath, []byte("product={{.ProductName}}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	s := newTestService(t, &Config{
+		FromAddress:      "noreply@example.com",
+		BaseURL:          "https://reset.example.test",
+		ExpiryMinutes:    15,
+		TemplateTextPath: textPath,
+	})
+
+	raw, err := s.buildResetMessage("user@example.com", "tok")
+	if err != nil {
+		t.Fatalf("buildResetMessage: %v", err)
+	}
+
+	_, mr := parseMessage(t, raw)
+	if text := firstPartBody(t, mr); strings.TrimSpace(text) != "product="+defaultProductName {
+		t.Errorf("rendered text body = %q, want product=%s", text, defaultProductName)
+	}
+}
+
 func TestValidateEmailAddress(t *testing.T) {
 	tests := []struct {
 		name  string

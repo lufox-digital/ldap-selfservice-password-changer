@@ -74,13 +74,18 @@ func (s *Service) SendResetEmail(to, token string) error {
 // subject and both bodies, and returns the raw RFC 5322 message bytes. Split
 // out so the config-to-template wiring is testable without a mail server.
 func (s *Service) buildResetMessage(to, token string) ([]byte, error) {
+	productName := s.config.ProductName
+	if productName == "" {
+		productName = defaultProductName
+	}
+
 	data := resetEmailData{
 		ResetLink:     s.buildResetLink(token),
 		Token:         token,
 		BaseURL:       strings.TrimSuffix(s.config.BaseURL, "/"),
 		Recipient:     to,
 		ExpiryMinutes: s.config.ExpiryMinutes,
-		ProductName:   s.config.ProductName,
+		ProductName:   productName,
 	}
 
 	subject, textBody, htmlBody, err := s.renderer.render(data)
