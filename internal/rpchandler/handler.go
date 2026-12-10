@@ -107,8 +107,10 @@ func (h *Handler) Handle(c fiber.Ctx) error {
 	var body Request
 	if err := c.Bind().Body(&body); err != nil {
 		// The error text can quote the body (an XML entity name, say), and the
-		// body carries passwords, so only the error's type is logged.
-		slog.Warn("rpc_bad_request_body", "error_type", innermostErrorType(err))
+		// body carries passwords, so only the error's type is logged. Debug
+		// level: this runs before any rate limit, so a client could flood a
+		// warning log with malformed bodies.
+		slog.Debug("rpc_bad_request_body", "error_type", innermostErrorType(err))
 		return sendErrorResponse(c, http.StatusBadRequest, msgBadRequest)
 	}
 

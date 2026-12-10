@@ -837,7 +837,7 @@ func TestHandleTurnstileDisabledPassthrough(t *testing.T) {
 func TestHandleBadBodyDoesNotLogBody(t *testing.T) {
 	var logs bytes.Buffer
 	previous := slog.Default()
-	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	t.Cleanup(func() { slog.SetDefault(previous) })
 
 	app := fiber.New()
@@ -858,6 +858,10 @@ func TestHandleBadBodyDoesNotLogBody(t *testing.T) {
 	}
 	if !strings.Contains(logs.String(), "rpc_bad_request_body") {
 		t.Fatalf("no rpc_bad_request_body log line: %q", logs.String())
+	}
+	// It runs before any rate limit, so it must not fill a warning log.
+	if !strings.Contains(logs.String(), "level=DEBUG msg=rpc_bad_request_body") {
+		t.Errorf("rpc_bad_request_body must be logged at debug level: %q", logs.String())
 	}
 	if strings.Contains(logs.String(), secret) {
 		t.Errorf("log contains the request body: %q", logs.String())
