@@ -3,6 +3,7 @@ package rpchandler
 import (
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/validators"
@@ -21,8 +22,11 @@ func pluralize(word string, amount uint) string {
 
 // ValidateNewPassword validates a new password against configured requirements.
 func ValidateNewPassword(password, username string, opts *options.Opts) error {
+	// Lengths count characters, as the messages and the browser do, not bytes.
+	length := utf8.RuneCountInString(password)
+
 	// Check minimum length.
-	if uint(len(password)) < opts.MinLength {
+	if uint(length) < opts.MinLength {
 		return userError(fmt.Sprintf(
 			"The new password must be at least %d characters long.",
 			opts.MinLength,
@@ -30,7 +34,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 	}
 
 	// Check maximum length.
-	if len(password) > MaxPasswordLength {
+	if length > MaxPasswordLength {
 		return userError(fmt.Sprintf(
 			"The new password must not be longer than %d characters.",
 			MaxPasswordLength,

@@ -2,6 +2,7 @@
 package rpchandler
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -116,6 +117,19 @@ func TestValidateNewPasswordMinLength(t *testing.T) {
 			wantError: false,
 		},
 		{
+			name:      "non-ASCII counted in characters, not bytes",
+			password:  "Pässw0r", // 7 characters, 8 bytes
+			minLength: 8,
+			wantError: true,
+			errMsg:    "at least 8 characters",
+		},
+		{
+			name:      "non-ASCII at exact minimum",
+			password:  "Pässw0rt", // 8 characters, 9 bytes
+			minLength: 8,
+			wantError: false,
+		},
+		{
 			name:      "very long password",
 			password:  "Aa1!" + string(make([]byte, 200)),
 			minLength: 200,
@@ -164,6 +178,13 @@ func TestValidateNewPasswordMaxLength(t *testing.T) {
 	exactMax := string(make([]byte, MaxPasswordLength))
 	err = ValidateNewPassword(exactMax, "", opts)
 	assert.NoError(t, err)
+
+	// The limit counts characters: 128 two-byte characters are allowed,
+	// 129 are not.
+	err = ValidateNewPassword(strings.Repeat("ä", MaxPasswordLength), "", opts)
+	assert.NoError(t, err)
+	err = ValidateNewPassword(strings.Repeat("ä", MaxPasswordLength+1), "", opts)
+	assert.Error(t, err)
 }
 
 // TestValidateNewPasswordNumberRequirements tests minimum numbers validation.
