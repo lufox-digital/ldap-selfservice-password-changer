@@ -392,6 +392,9 @@ bun audit --json                 # machine-readable
 picks only versions published at least three days ago. `bun install
 --frozen-lockfile` installs what `bun.lock` pins and is not affected.
 
+Exempting an exact version needs Bun 1.4.4 or later; earlier releases read
+every entry as a package name, so a `name@version` entry exempts nothing.
+
 A security fix that needs a version younger than three days fails with
 `blocked by minimum-release-age`. In the pull request that brings the fix in,
 add that exact version to `minimumReleaseAgeExcludes` in `bunfig.toml`, for
