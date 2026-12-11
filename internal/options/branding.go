@@ -148,7 +148,7 @@ func (b Branding) WithTheme(theme string) (Branding, error) {
 	}
 	t, ok := themeNames[name]
 	if !ok {
-		return b, fmt.Errorf("%w: %q", ErrUnknownTheme, name)
+		return b, fmt.Errorf("%w: %q", ErrUnknownTheme, theme)
 	}
 	b.Theme = t
 

@@ -43,6 +43,14 @@ func TestWithTheme_RejectsUnknownValues(t *testing.T) {
 	}
 }
 
+// The error quotes the value as the operator wrote it, not the normalised
+// form the lookup uses, so it can be found in the configuration.
+func TestWithTheme_QuotesTheValueAsGiven(t *testing.T) {
+	_, err := DefaultBranding().WithTheme(" Purple ")
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), `" Purple "`)
+}
+
 func TestBuildBranding_ReportsAnUnknownThemeAsConfigError(t *testing.T) {
 	errs := &ConfigError{}
 	buildBranding("", DefaultProductName, "", "", true, "purple", errs)
