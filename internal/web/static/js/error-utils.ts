@@ -132,12 +132,8 @@ export function setSubmitError(container: HTMLElement, message: string): void {
   if (message) container.appendChild(createErrorElement(message));
 }
 
-/**
- * Toggle red border + aria-invalid without rendering inline error text.
- * Used when error text is surfaced elsewhere (e.g. the live password-policy
- * checklist takes over the new_password text channel).
- */
-export function setFieldInvalidStyle(inputContainer: HTMLElement, input: HTMLInputElement, invalid: boolean): void {
+/** Toggle the red border and aria-invalid of a field (used by setFieldErrors). */
+function setFieldInvalidStyle(inputContainer: HTMLElement, input: HTMLInputElement, invalid: boolean): void {
   if (invalid) {
     inputContainer.classList.add("!border-error-dark", "dark:!border-error-light");
     input.setAttribute("aria-invalid", "true");
