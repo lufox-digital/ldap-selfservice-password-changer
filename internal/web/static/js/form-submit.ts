@@ -47,7 +47,7 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
  * cancelled or the pointer released elsewhere, and at the latest on a key press
  * or input. A new press before that (after a right-click whose context menu
  * kept the release) takes over: the work waits for its release instead. A
- * touch release without a click (a tap on text) ends the press after
+ * touch or pen release without a click (a tap on text) ends the press after
  * FALLBACK_MS. A blur that moves the focus into an iframe (the Turnstile
  * widget) waits FALLBACK_MS, since the page sees no press or release there;
  * a key press or input runs it earlier, and a press on the page takes it over
@@ -89,11 +89,12 @@ export const createBlurRunner = (
     true
   );
   // A touch release comes before the compatibility mousedown that moves the
-  // focus, so a touch press ends with its click instead.
+  // focus, so a touch press ends with its click instead. A pen is treated
+  // like touch: browsers differ in where its release falls.
   document.addEventListener(
     "pointerup",
     (e) => {
-      if (e.pointerType === "touch") flushLater();
+      if (e.pointerType !== "mouse") flushLater();
       else flushAfterClick();
     },
     true
