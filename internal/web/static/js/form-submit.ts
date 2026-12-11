@@ -20,8 +20,6 @@ export const bindSubmit = (
   submitButton.disabled = false;
 };
 
-const FALLBACK_MS = 500;
-
 /**
  * Switches a page to its success state: the form and every element marked
  * `data-hide-on-success` (subtitles, navigation that no longer applies) are
@@ -37,6 +35,8 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
   successContainer.classList.remove("hidden");
   successContainer.focus();
 };
+
+const FALLBACK_MS = 500;
 
 /**
  * Returns a runner for a field's blur work. A blur that a pointer press inside
