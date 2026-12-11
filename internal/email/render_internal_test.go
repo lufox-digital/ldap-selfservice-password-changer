@@ -20,6 +20,7 @@ func TestNewRenderer_Defaults(t *testing.T) {
 		BaseURL:       "https://example.com",
 		Recipient:     "user@example.com",
 		ExpiryMinutes: 20,
+		ProductName:   "Acme Passwords",
 	})
 	if err != nil {
 		t.Fatalf("render: %v", err)
@@ -30,14 +31,27 @@ func TestNewRenderer_Defaults(t *testing.T) {
 	if subject != "Password Reset Request" {
 		t.Errorf("subject = %q, want %q", subject, "Password Reset Request")
 	}
-	for _, want := range []string{"https://example.com/reset-password?token=abc", "20 minutes", "safely ignore"} {
+	// The product name ties the email to the page the user just used.
+	for _, want := range []string{
+		"https://example.com/reset-password?token=abc", "20 minutes", "safely ignore", "Acme Passwords",
+	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("text body missing %q", want)
 		}
 	}
-	for _, want := range []string{"https://example.com/reset-password?token=abc", "20 minutes", "Reset your password"} {
+	for _, want := range []string{
+		"https://example.com/reset-password?token=abc", "20 minutes", "Reset your password", "Acme Passwords",
+	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("html body missing %q", want)
+		}
+	}
+	// The account is the user's directory account, not one of the product:
+	// the product name signs the email but does not qualify the account.
+	for name, body := range map[string]string{"text": text, "html": html} {
+		if !strings.Contains(body, "the password for your account.") ||
+			strings.Contains(body, "Acme Passwords account") {
+			t.Errorf("%s body must speak of \"your account\" without the product name", name)
 		}
 	}
 }

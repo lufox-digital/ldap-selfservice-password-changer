@@ -447,9 +447,9 @@ test("successful password change flow", async ({ page }) => {
 
   // Fill form
   await page.fill("#username input", "testuser");
-  await page.fill("#current input", "OldPass123!");
-  await page.fill("#new input", "NewPass456!");
-  await page.fill("#new2 input", "NewPass456!");
+  await page.fill("#current_password input", "OldPass123!");
+  await page.fill("#new_password input", "NewPass456!");
+  await page.fill("#confirm_password input", "NewPass456!");
 
   // Submit
   await page.click('button[type="submit"]');
@@ -464,25 +464,22 @@ test("validation errors display correctly", async ({ page }) => {
 
   // Fill with invalid password (too short)
   await page.fill("#username input", "testuser");
-  await page.fill("#current input", "OldPass123!");
-  await page.fill("#new input", "short");
-  await page.fill("#new2 input", "short");
+  await page.fill("#current_password input", "OldPass123!");
+  await page.fill("#new_password input", "short");
+  await page.fill("#confirm_password input", "short");
 
-  // Trigger validation (blur field)
-  await page.click("#username input");
+  // Submit: client validation stops it and lists the errors in the summary
+  await page.click('button[type="submit"]');
 
-  // Assert error displayed
-  await expect(page.locator('#new [data-purpose="errors"]')).toContainText("at least 8");
-
-  // Assert submit button disabled
-  await expect(page.locator('button[type="submit"]')).toBeDisabled();
+  // Assert error displayed (the policy checklist replaces the field's own text)
+  await expect(page.locator("#error-summary")).toContainText("at least 8");
 });
 
 test("password reveal toggle works", async ({ page }) => {
   await page.goto("/");
 
-  const passwordInput = page.locator("#current input");
-  const revealButton = page.locator('#current button[data-purpose="reveal"]');
+  const passwordInput = page.locator("#current_password input");
+  const revealButton = page.locator('#current_password button[data-purpose="reveal"]');
 
   // Initially password type
   await expect(passwordInput).toHaveAttribute("type", "password");
@@ -505,9 +502,9 @@ test("loading state during submission", async ({ page }) => {
 
   // Fill form
   await page.fill("#username input", "testuser");
-  await page.fill("#current input", "OldPass123!");
-  await page.fill("#new input", "NewPass456!");
-  await page.fill("#new2 input", "NewPass456!");
+  await page.fill("#current_password input", "OldPass123!");
+  await page.fill("#new_password input", "NewPass456!");
+  await page.fill("#confirm_password input", "NewPass456!");
 
   // Submit
   const submitButton = page.locator('button[type="submit"]');
@@ -531,20 +528,22 @@ test("error from backend displays correctly", async ({ page }) => {
       contentType: "application/json",
       body: JSON.stringify({
         success: false,
-        data: ["the old password can't be same as the new one"]
+        data: ["We could not change your password. Check your username and current password and try again."]
       })
     });
   });
 
   // Fill and submit
   await page.fill("#username input", "testuser");
-  await page.fill("#current input", "SamePass123!");
-  await page.fill("#new input", "SamePass123!");
-  await page.fill("#new2 input", "SamePass123!");
+  await page.fill("#current_password input", "OldPass123!");
+  await page.fill("#new_password input", "NewPass456!");
+  await page.fill("#confirm_password input", "NewPass456!");
   await page.click('button[type="submit"]');
 
   // Assert error message
-  await expect(page.locator('[data-purpose="submit"] [data-purpose="errors"]')).toContainText("same as the new one");
+  await expect(page.locator('[data-purpose="submit"] [data-purpose="errors"]')).toContainText(
+    "We could not change your password"
+  );
 });
 ```
 

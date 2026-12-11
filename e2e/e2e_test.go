@@ -165,7 +165,7 @@ func TestE2E_ForgotPasswordPage(t *testing.T) {
 	assert.Contains(t, html, "Forgot Password")
 	assert.Contains(t, html, "Email Address")
 	assert.Contains(t, html, "Send Reset Link")
-	assert.Contains(t, html, "Back to Login")
+	assert.Contains(t, html, "Back to Change Password")
 }
 
 // TestE2E_ResetPasswordPage tests the reset password page.

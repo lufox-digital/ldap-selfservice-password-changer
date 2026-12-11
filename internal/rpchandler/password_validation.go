@@ -1,9 +1,9 @@
 package rpchandler
 
 import (
-	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/validators"
@@ -20,65 +20,85 @@ func pluralize(word string, amount uint) string {
 	return word + "s"
 }
 
+func errPasswordTooLong() error {
+	return userError(fmt.Sprintf(
+		"The new password must not be longer than %d characters.",
+		MaxPasswordLength,
+	))
+}
+
 // ValidateNewPassword validates a new password against configured requirements.
 func ValidateNewPassword(password, username string, opts *options.Opts) error {
+	// Lengths count UTF-16 code units, as the browser's minimum-length check
+	// does (String length in validators.ts), so a password that meets the
+	// checklist's minimum is not refused here for being too short. That equals
+	// the character count except for characters outside the Basic Multilingual
+	// Plane, such as emoji, which count twice. The browser has no maximum.
+	//
+	// A UTF-16 code unit takes at most 3 bytes of UTF-8 (a surrogate pair, two
+	// units, takes 4; an invalid byte becomes U+FFFD, one unit per byte), so
+	// more than 3*MaxPasswordLength bytes means more than MaxPasswordLength
+	// units. Such input is refused before the conversion, which allocates in
+	// proportion to it.
+	if len(password) > 3*MaxPasswordLength {
+		return errPasswordTooLong()
+	}
+	length := len(utf16.Encode([]rune(password)))
+
 	// Check minimum length.
-	if uint(len(password)) < opts.MinLength {
-		return fmt.Errorf(
-			"the new password must be at least %d characters long",
+	if uint(length) < opts.MinLength {
+		return userError(fmt.Sprintf(
+			"The new password must be at least %d characters long.",
 			opts.MinLength,
-		)
+		))
 	}
 
 	// Check maximum length.
-	if len(password) > MaxPasswordLength {
-		return fmt.Errorf(
-			"the new password must not exceed %d characters",
-			MaxPasswordLength,
-		)
+	if length > MaxPasswordLength {
+		return errPasswordTooLong()
 	}
 
 	// Check minimum numbers.
 	if !validators.MinNumbersInString(password, opts.MinNumbers) {
-		return fmt.Errorf(
-			"the new password must contain at least %d %s",
+		return userError(fmt.Sprintf(
+			"The new password must contain at least %d %s.",
 			opts.MinNumbers,
 			pluralize("number", opts.MinNumbers),
-		)
+		))
 	}
 
 	// Check minimum symbols.
 	if !validators.MinSymbolsInString(password, opts.MinSymbols) {
-		return fmt.Errorf(
-			"the new password must contain at least %d %s",
+		return userError(fmt.Sprintf(
+			"The new password must contain at least %d %s.",
 			opts.MinSymbols,
 			pluralize("symbol", opts.MinSymbols),
-		)
+		))
 	}
 
 	// Check minimum uppercase letters.
 	if !validators.MinUppercaseLettersInString(password, opts.MinUppercase) {
-		return fmt.Errorf(
-			"the new password must contain at least %d uppercase %s",
+		return userError(fmt.Sprintf(
+			"The new password must contain at least %d uppercase %s.",
 			opts.MinUppercase,
 			pluralize("letter", opts.MinUppercase),
-		)
+		))
 	}
 
 	// Check minimum lowercase letters.
 	if !validators.MinLowercaseLettersInString(password, opts.MinLowercase) {
-		return fmt.Errorf(
-			"the new password must contain at least %d lowercase %s",
+		return userError(fmt.Sprintf(
+			"The new password must contain at least %d lowercase %s.",
 			opts.MinLowercase,
 			pluralize("letter", opts.MinLowercase),
-		)
+		))
 	}
 
 	// Check username inclusion if configured.
 	if !opts.PasswordCanIncludeUsername &&
 		username != "" &&
 		strings.Contains(strings.ToLower(password), strings.ToLower(username)) {
-		return errors.New("the new password must not include the username")
+		return userError(msgPasswordHasUsername)
 	}
 
 	return nil

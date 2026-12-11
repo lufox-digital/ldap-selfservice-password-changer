@@ -2,12 +2,24 @@
 package rpchandler
 
 import (
-	"errors"
 	"log/slog"
 )
 
 // msgPasswordChanged is the success message returned after a password change.
 const msgPasswordChanged = "password changed successfully"
+
+// msgChangeFailed is shown for every error of the directory change: a wrong
+// username or current password, a new password the directory's own policy
+// rejects (history, minimum age, complexity), or a directory that cannot be
+// reached. Errors after the user lookup (an outage, a required TLS layer)
+// would otherwise tell an unknown user from a known one by the text, so the
+// text names all causes and asserts none. The response time can still tell
+// them apart: an unknown user fails at the lookup, a known one goes on to the
+// change.
+const msgChangeFailed = "We could not change your password. " +
+	"Check your username and current password and try again. " +
+	"If they are correct, the new password may not meet your organization's password rules, " +
+	"or the service may be unavailable; contact your administrator if this keeps happening."
 
 // changePassword handles password change requests. The per-IP limiter and the
 // Turnstile verification run ahead of it as guards; see methodPolicies.
@@ -21,19 +33,19 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 	newPassword := params[2]
 
 	if sAMAccountName == "" {
-		return nil, errors.New("the username can't be empty")
+		return nil, userError(msgUsernameRequired)
 	}
 
 	if currentPassword == "" {
-		return nil, errors.New("the old password can't be empty")
+		return nil, userError(msgCurrentPasswordEmpty)
 	}
 
 	if newPassword == "" {
-		return nil, errors.New("the new password can't be empty")
+		return nil, userError(msgNewPasswordEmpty)
 	}
 
 	if currentPassword == newPassword {
-		return nil, errors.New("the old password can't be same as the new one")
+		return nil, userError(msgPasswordUnchanged)
 	}
 
 	// Validate new password requirements.
@@ -43,7 +55,9 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 
 	if err := c.ldap.ChangePasswordForSAMAccountName(sAMAccountName, currentPassword, newPassword); err != nil {
 		slog.Error("password_change_failed", "username", sAMAccountName, "error", err)
-		return nil, errors.New("failed to change password, please verify your current password is correct and try again")
+		// One text for every cause, so the text does not reveal which
+		// accounts exist; the log above keeps the cause.
+		return nil, userError(msgChangeFailed)
 	}
 
 	slog.Info("password_changed", "username", sAMAccountName)

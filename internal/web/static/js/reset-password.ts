@@ -9,7 +9,7 @@ import {
   mustNotBeEmpty
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit } from "./form-submit.js";
+import { bindSubmit, showSuccess } from "./form-submit.js";
 import {
   type FieldError,
   setFieldErrors,
@@ -32,13 +32,15 @@ interface Opts {
   minSymbols: number;
   minUppercase: number;
   minLowercase: number;
+  /** The server's text for an invalid reset link, rendered into the page. */
+  invalidLinkMessage: string;
 }
 
 export const init = (opts: Opts) => {
   initThemeToggle();
   initDensityToggle();
 
-  const successContainer = document.querySelector<HTMLDivElement>("div[data-purpose='successContainer']");
+  const successContainer = document.querySelector<HTMLElement>("section[data-purpose='successContainer']");
   if (!successContainer) throw new Error("Could not find success container element");
 
   const form = document.querySelector<HTMLFormElement>("#form");
@@ -64,10 +66,7 @@ export const init = (opts: Opts) => {
   const token = urlParams.get("token");
 
   if (!token) {
-    setSubmitError(
-      submitErrorContainer,
-      "Unable to process your request. Please try again or request a new password reset link."
-    );
+    setSubmitError(submitErrorContainer, opts.invalidLinkMessage);
     submitButton.disabled = true;
     return;
   }
@@ -257,8 +256,7 @@ export const init = (opts: Opts) => {
         throw new Error(err);
       }
 
-      form.classList.add("hidden");
-      successContainer.classList.remove("hidden");
+      showSuccess(form, successContainer);
     } catch (err) {
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();

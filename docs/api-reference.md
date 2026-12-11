@@ -74,16 +74,17 @@ Changes a user's password in the LDAP/ActiveDirectory server.
 
 **Common Validation Errors**:
 
-- `"the username can't be empty"`
-- `"the old password can't be empty"`
-- `"the new password can't be empty"`
-- `"the old password can't be same as the new one"`
-- `"the new password must be at least {N} characters long"`
-- `"the new password must contain at least {N} number(s)"`
-- `"the new password must contain at least {N} symbol(s)"`
-- `"the new password must contain at least {N} uppercase letter(s)"`
-- `"the new password must contain at least {N} lowercase letter(s)"`
-- `"the new password must not include the username"`
+- `"Enter your username."`
+- `"Enter your current password."`
+- `"Enter a new password."`
+- `"Choose a new password that is different from your current one."`
+- `"The new password must be at least {N} characters long."`
+- `"The new password must not be longer than 128 characters."`
+- `"The new password must contain at least {N} number(s)."`
+- `"The new password must contain at least {N} symbol(s)."`
+- `"The new password must contain at least {N} uppercase letter(s)."`
+- `"The new password must contain at least {N} lowercase letter(s)."`
+- `"The new password must not contain your username."`
 
 ##### Rate Limit Error
 
@@ -92,7 +93,7 @@ The per-IP limiter answers before the request is processed.
 ```json
 {
   "success": false,
-  "data": ["too many password change attempts from your IP address, please try again later"]
+  "data": ["Too many password change attempts from your network. Try again later."]
 }
 ```
 
@@ -105,40 +106,50 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 ```json
 {
   "success": false,
-  "data": ["Turnstile verification failed"]
+  "data": ["The security check failed. Reload the page and try again."]
 }
 ```
 
 **HTTP Status**: 403 Forbidden
 
-##### LDAP Errors
+##### Directory Errors
 
 ```json
 {
   "success": false,
-  "data": ["LDAP error message from simple-ldap-go"]
+  "data": [
+    "We could not change your password. Check your username and current password and try again. If they are correct, the new password may not meet your organization's password rules, or the service may be unavailable; contact your administrator if this keeps happening."
+  ]
 }
 ```
 
 **HTTP Status**: 500 Internal Server Error
 
-**Common LDAP Errors**:
-
-- Authentication failures (incorrect current password)
-- User not found in LDAP directory
-- Password policy violations from AD/LDAP server
-- Connection errors to LDAP server
+Every error of the directory change returns this one text: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. The text does not reveal it; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. The cause is logged as `password_change_failed`.
 
 ##### Invalid Method
 
 ```json
 {
   "success": false,
-  "data": ["method not found"]
+  "data": ["The request was not understood. Reload the page and try again."]
 }
 ```
 
 **HTTP Status**: 400 Bad Request
+
+##### Malformed Request
+
+A body that is not valid JSON, or a call with the wrong number of parameters, returns:
+
+```json
+{
+  "success": false,
+  "data": ["The request was incomplete. Reload the page and try again."]
+}
+```
+
+**HTTP Status**: 400 Bad Request for a body that is not JSON, 500 Internal Server Error for a wrong parameter count
 
 ## Implementation Details
 
@@ -218,14 +229,14 @@ form.onsubmit = async (e) => {
 
 All validation rules are configurable via environment variables or command-line flags:
 
-| Requirement        | Config Variable                                                     | Default | Backend Validator                       | Frontend Validator                     |
-| ------------------ | ------------------------------------------------------------------- | ------- | --------------------------------------- | -------------------------------------- |
-| Minimum Length     | `MIN_LENGTH` / `--min-length`                                       | 8       | `len(password) >= minLength`            | `mustBeLongerThan(n)`                  |
-| Minimum Numbers    | `MIN_NUMBERS` / `--min-numbers`                                     | 1       | `MinNumbersInString`                    | `mustIncludeNumbers(n)`                |
-| Minimum Symbols    | `MIN_SYMBOLS` / `--min-symbols`                                     | 1       | `MinSymbolsInString`                    | `mustIncludeSymbols(n)`                |
-| Minimum Uppercase  | `MIN_UPPERCASE` / `--min-uppercase`                                 | 1       | `MinUppercaseLettersInString`           | `mustIncludeUppercase(n)`              |
-| Minimum Lowercase  | `MIN_LOWERCASE` / `--min-lowercase`                                 | 1       | `MinLowercaseLettersInString`           | `mustIncludeLowercase(n)`              |
-| Username Exclusion | `PASSWORD_CAN_INCLUDE_USERNAME` / `--password-can-include-username` | false   | `!strings.Contains(username, password)` | `mustNotIncludeUsername` (conditional) |
+| Requirement        | Config Variable                                                     | Default | Backend Validator                                                         | Frontend Validator                     |
+| ------------------ | ------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| Minimum Length     | `MIN_LENGTH` / `--min-length`                                       | 8       | `len(utf16.Encode([]rune(password))) >= minLength`                        | `mustBeLongerThan(n)`                  |
+| Minimum Numbers    | `MIN_NUMBERS` / `--min-numbers`                                     | 1       | `MinNumbersInString`                                                      | `mustIncludeNumbers(n)`                |
+| Minimum Symbols    | `MIN_SYMBOLS` / `--min-symbols`                                     | 1       | `MinSymbolsInString`                                                      | `mustIncludeSymbols(n)`                |
+| Minimum Uppercase  | `MIN_UPPERCASE` / `--min-uppercase`                                 | 1       | `MinUppercaseLettersInString`                                             | `mustIncludeUppercase(n)`              |
+| Minimum Lowercase  | `MIN_LOWERCASE` / `--min-lowercase`                                 | 1       | `MinLowercaseLettersInString`                                             | `mustIncludeLowercase(n)`              |
+| Username Exclusion | `PASSWORD_CAN_INCLUDE_USERNAME` / `--password-can-include-username` | false   | `!strings.Contains(strings.ToLower(password), strings.ToLower(username))` | `mustNotIncludeUsername` (conditional) |
 
 ### Symbol Character Set
 
@@ -360,7 +371,7 @@ curl -X POST http://localhost:3000/api/rpc \
   }'
 
 # Expected response:
-# {"success":false,"data":["the new password must be at least 8 characters long"]}
+# {"success":false,"data":["The new password must be at least 8 characters long."]}
 
 # Method not found
 curl -X POST http://localhost:3000/api/rpc \
@@ -371,7 +382,7 @@ curl -X POST http://localhost:3000/api/rpc \
   }'
 
 # Expected response:
-# {"success":false,"data":["method not found"]}
+# {"success":false,"data":["The request was not understood. Reload the page and try again."]}
 ```
 
 ### Integration Testing

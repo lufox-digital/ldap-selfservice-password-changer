@@ -106,7 +106,7 @@ func guardResetServicesEnabled(h *Handler, c fiber.Ctx, _ guardInput) (bool, err
 		return false, nil
 	}
 
-	return true, sendErrorResponse(c, http.StatusBadRequest, "password reset feature not enabled")
+	return true, sendErrorResponse(c, http.StatusBadRequest, msgResetDisabled)
 }
 
 // guardChangePasswordParams rejects a change-password call with the wrong
@@ -155,7 +155,7 @@ func guardChangePasswordIPLimit(h *Handler, c fiber.Ctx, in guardInput) (bool, e
 	return true, sendErrorResponse(
 		c,
 		http.StatusTooManyRequests,
-		"too many password change attempts from your IP address, please try again later",
+		msgChangeRateLimited,
 	)
 }
 
@@ -169,7 +169,7 @@ func guardResetPasswordIPLimit(h *Handler, c fiber.Ctx, in guardInput) (bool, er
 	return true, sendErrorResponse(
 		c,
 		http.StatusTooManyRequests,
-		"too many password reset attempts from your IP address, please try again later",
+		msgResetRateLimited,
 	)
 }
 

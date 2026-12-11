@@ -4,7 +4,9 @@
 </h1>
 
 {{ if gt (len .) 1 }}
-<p class="comfortable:text-sm compact:text-xs text-center text-gray-700 dark:text-gray-300">{{ index . 1 }}</p>
+<p class="comfortable:text-sm compact:text-xs text-center text-gray-700 dark:text-gray-300" data-hide-on-success>
+  {{ index . 1 }}
+</p>
 {{ end }} {{ if gt (len .) 2 }}
 <h2 class="sr-only">{{ index . 2 }}</h2>
 {{ end }} {{ end }}

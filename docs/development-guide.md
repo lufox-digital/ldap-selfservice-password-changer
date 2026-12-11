@@ -570,12 +570,15 @@ export const mustIncludeDigits = (amount: number) => (v: string) =>
 
 #### 4. Apply Validator
 
-**Backend** - `internal/rpchandler/change_password.go`:
+**Backend** - `ValidateNewPassword` in `internal/rpchandler/password_validation.go`. Add the check next to the existing ones:
 
 ```go
-if !validators.MinDigitsInString(newPassword, c.opts.MinDigits) {
-    return nil, fmt.Errorf("the new password must contain at least %d %s",
-        c.opts.MinDigits, pluralize("digit", c.opts.MinDigits))
+if !validators.MinDigitsInString(password, opts.MinDigits) {
+	return userError(fmt.Sprintf(
+		"The new password must contain at least %d %s.",
+		opts.MinDigits,
+		pluralize("digit", opts.MinDigits),
+	))
 }
 ```
 
@@ -739,7 +742,10 @@ environment:
 ```
 
 Template fields are `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`,
-`{{.Recipient}}` and `{{.ExpiryMinutes}}`. Leaving one of the two body templates
+`{{.Recipient}}`, `{{.ExpiryMinutes}}` and `{{.ProductName}}`. `{{.ProductName}}`
+is `BRANDING_PRODUCT_NAME`, which the pages also show as the wordmark; if that is
+set empty, it is `BRANDING_LOGO_ALT`, which startup then requires and which the
+pages use only as the logo's alt text, without a wordmark. Leaving one of the two body templates
 unset is fine — the unset side falls back to the template embedded in the binary,
 which is a useful way to compare a custom body against the default in one message.
 

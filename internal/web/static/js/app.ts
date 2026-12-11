@@ -12,7 +12,7 @@ import {
   toggleValidator
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit } from "./form-submit.js";
+import { bindSubmit, showSuccess } from "./form-submit.js";
 import {
   type FieldError,
   setFieldErrors,
@@ -42,7 +42,7 @@ export const init = (opts: Opts) => {
   initThemeToggle();
   initDensityToggle();
 
-  const successContainer = document.querySelector<HTMLDivElement>("div[data-purpose='successContainer']");
+  const successContainer = document.querySelector<HTMLElement>("section[data-purpose='successContainer']");
   if (!successContainer) throw new Error("Could not find success container element");
 
   const form = document.querySelector<HTMLFormElement>("#form");
@@ -262,8 +262,7 @@ export const init = (opts: Opts) => {
         throw new Error(err);
       }
 
-      form.classList.add("hidden");
-      successContainer.classList.remove("hidden");
+      showSuccess(form, successContainer);
     } catch (err) {
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();

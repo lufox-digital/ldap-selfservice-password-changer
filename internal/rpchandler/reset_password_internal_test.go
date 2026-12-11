@@ -2,7 +2,7 @@ package rpchandler
 
 import (
 	"errors"
-	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -12,8 +12,6 @@ import (
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/resettoken"
 )
-
-const errInvalidOrExpiredToken = "invalid or expired token"
 
 // Mock LDAP client for testing.
 type mockResetLDAPClient struct {
@@ -87,7 +85,7 @@ func TestResetPasswordValidToken(t *testing.T) {
 		t.Errorf("Expected 1 result, got %d", len(result))
 	}
 
-	expectedMsg := "Password reset successfully. You can now login."
+	expectedMsg := "Your password has been reset. You can now sign in with your new password."
 	if result[0] != expectedMsg {
 		t.Errorf("Result = %q, want %q", result[0], expectedMsg)
 	}
@@ -119,7 +117,7 @@ func TestResetPasswordInvalidToken(t *testing.T) {
 		t.Error("Expected error for invalid token")
 	}
 
-	expectedErr := errInvalidOrExpiredToken
+	expectedErr := MsgInvalidResetLink
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -156,8 +154,8 @@ func TestResetPasswordExpiredToken(t *testing.T) {
 		t.Error("Expected error for expired token")
 	}
 
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -192,8 +190,8 @@ func TestResetPasswordUsedToken(t *testing.T) {
 		t.Error("Expected error for used token")
 	}
 
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -232,11 +230,11 @@ func TestResetPasswordPolicyViolation(t *testing.T) {
 		password string
 		wantErr  string
 	}{
-		{"too short", "Short1!", "the new password must be at least 8 characters long"},
-		{"no numbers", "Password!", "the new password must contain at least 1 number"},
-		{"no symbols", "Password1", "the new password must contain at least 1 symbol"},
-		{"no uppercase", "password1!", "the new password must contain at least 1 uppercase letter"},
-		{"no lowercase", "PASSWORD1!", "the new password must contain at least 1 lowercase letter"},
+		{"too short", "Short1!", "The new password must be at least 8 characters long."},
+		{"no numbers", "Password!", "The new password must contain at least 1 number."},
+		{"no symbols", "Password1", "The new password must contain at least 1 symbol."},
+		{"no uppercase", "password1!", "The new password must contain at least 1 uppercase letter."},
+		{"no lowercase", "PASSWORD1!", "The new password must contain at least 1 lowercase letter."},
 	}
 
 	for _, tt := range tests {
@@ -317,7 +315,7 @@ func TestResetPasswordEmptyPassword(t *testing.T) {
 		t.Error("Expected error for empty password")
 	}
 
-	expectedErr := "the new password can't be empty"
+	expectedErr := msgNewPasswordEmpty
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -362,7 +360,7 @@ func TestResetPasswordUsernameInPassword(t *testing.T) {
 		t.Error("Expected error for password containing username")
 	}
 
-	expectedErr := "the new password must not include the username"
+	expectedErr := msgPasswordHasUsername
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -408,10 +406,16 @@ func TestResetPasswordLDAPFailure(t *testing.T) {
 	}
 
 	// Error message should be generic (not exposing LDAP details)
-	expectedErr := "failed to reset password; please contact your administrator if this problem persists"
+	expectedErr := msgResetFailed
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
+	// The directory refused the reset: its password policy, an outage, or an
+	// account renamed or deleted since the email can be the cause. The text
+	// names the likely ones and asserts none, so it is true for every cause.
+	require.Contains(t, err.Error(), "password rules")
+	require.Contains(t, err.Error(), "may be unavailable")
+	require.NotContains(t, err.Error(), "choose a different one")
 }
 
 func TestResetPasswordLazyInitSuccess(t *testing.T) {
@@ -459,9 +463,53 @@ func TestResetPasswordLazyInitSuccess(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for LDAP init failure")
 	}
-	if !strings.Contains(err.Error(), "initialize password reset connection") &&
-		!strings.Contains(err.Error(), "failed to reset password") {
+	if err.Error() != msgResetUnavailable &&
+		err.Error() != msgResetFailed {
 		t.Errorf("Unexpected error: %q", err.Error())
+	}
+}
+
+// Concurrent first resets must not race on the lazily created client, and
+// they must all end up with the one stored client. SkipConnectionCheck lets
+// ldap.New succeed without a server; run with -race.
+func TestResetClientConcurrentFirstUse(t *testing.T) {
+	handler := &Handler{
+		opts: &options.Opts{
+			ResetUser:     "cn=reset,dc=example,dc=com",
+			ResetPassword: "resetpass",
+			LDAP: ldap.Config{
+				Server:              "ldap://127.0.0.1:1",
+				BaseDN:              "dc=example,dc=com",
+				SkipConnectionCheck: true,
+			},
+		},
+	}
+
+	t.Cleanup(func() {
+		if stored, ok := handler.resetLDAP.(*ldap.LDAP); ok {
+			if err := stored.Close(); err != nil {
+				t.Logf("close reset client: %v", err)
+			}
+		}
+	})
+
+	const workers = 16
+	clients := make([]LDAPClient, workers)
+	errs := make([]error, workers)
+	var wg sync.WaitGroup
+	for i := range workers {
+		wg.Go(func() {
+			clients[i], errs[i] = handler.resetClient("testuser")
+		})
+	}
+	wg.Wait()
+
+	for i := range workers {
+		require.NoError(t, errs[i])
+		require.NotNil(t, clients[i])
+		if clients[i] != clients[0] {
+			t.Fatalf("worker %d got a different client than worker 0", i)
+		}
 	}
 }
 
@@ -503,7 +551,7 @@ func TestResetPasswordLazyInitNotConfigured(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error when reset not configured")
 	}
-	expectedErr := "password reset not properly configured; please contact your administrator"
+	expectedErr := msgResetUnavailable
 	if err.Error() != expectedErr {
 		t.Errorf("Error = %q, want %q", err.Error(), expectedErr)
 	}
@@ -528,8 +576,8 @@ func TestResetPasswordShortToken(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for invalid token")
 	}
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -569,8 +617,8 @@ func TestResetPasswordEmptyUsername(t *testing.T) {
 	if err == nil {
 		t.Error("Expected error for empty username in token")
 	}
-	if err.Error() != errInvalidOrExpiredToken {
-		t.Errorf("Error = %q, want %q", err.Error(), errInvalidOrExpiredToken)
+	if err.Error() != MsgInvalidResetLink {
+		t.Errorf("Error = %q, want %q", err.Error(), MsgInvalidResetLink)
 	}
 }
 
@@ -674,7 +722,10 @@ func TestResetPasswordUnlockAccountFails(t *testing.T) {
 	_, err := handler.resetPassword([]string{"unlock-fail-token", "NewPass123!"})
 
 	require.Error(t, err)
-	require.Contains(t, err.Error(), "password was reset successfully")
+	require.Equal(t, msgResetUnlockFailed, err.Error())
+	// The unlock can fail for an account that was never locked (or for missing
+	// rights), so the text must not claim the account is locked.
+	require.NotContains(t, err.Error(), "still locked")
 	require.True(t, mockLDAP.unlockCalled, "Expected account unlock to be called")
 
 	storedToken, err := tokenStore.Get("unlock-fail-token")

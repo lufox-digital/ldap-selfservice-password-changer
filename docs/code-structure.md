@@ -64,7 +64,7 @@ type Service struct {
 - `ValidateConfiguredAddress(addr string) error` - Permissive RFC 5322 check for operator-supplied addresses, so senders such as `noreply@localhost` are accepted
 - `ValidateHeaderName(name string) error` / `ValidateHeaderValue(value string) error` - Reject malformed names and control characters in override values
 
-**Template data** (`resetEmailData`): `ResetLink`, `Token`, `BaseURL`, `Recipient`, `ExpiryMinutes`. Templates are parsed with `missingkey=error`, so an undefined field surfaces during the startup dry-run instead of rendering `<no value>`.
+**Template data** (`resetEmailData`): `ResetLink`, `Token`, `BaseURL`, `Recipient`, `ExpiryMinutes`, `ProductName`. Templates are parsed with `missingkey=error`, so an undefined field surfaces during the startup dry-run instead of rendering `<no value>`.
 
 **Delivery semantics**: `sendEmail` passes a fixed `[]string{to}` to `smtp.SendMail`, so the SMTP envelope recipient is always the reset requester. `To`/`Cc`/`Bcc` overrides are display-only — they add no delivery target, and a `Bcc` override is written as a visible header line in the message the requester receives. `MIME-Version`, `Content-Type` and `Content-Transfer-Encoding` cannot be overridden.
 

@@ -155,6 +155,7 @@ function validatePassword(password: any): boolean {
 - ARIA labels on icon-only buttons: `aria-label="Submit"`
 - Error messages: `aria-describedby` linking to error text
 - Live regions for dynamic content: `aria-live="polite"`
+  - Exception: the success state after a submit. The page script hides the form and moves focus to the success container (`molecules/success-message.html`), a `<section>` named by its message through `aria-labelledby`, which the browser exposes as a region. Focus announces the text once; a live region on the same container would announce it twice, so it has none.
 - Form field associations: `<label for="id">` + `<input id="id">`
 
 ### Color & Contrast

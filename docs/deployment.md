@@ -258,7 +258,7 @@ EMAIL_TEMPLATE_TEXT=/config/email/reset.txt
 SMTP_HEADER_OVERRIDE_X_HELPDESK_TOPIC=password-reset
 ```
 
-Template fields: `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`, `{{.Recipient}}`, `{{.ExpiryMinutes}}`.
+Template fields: `{{.ResetLink}}`, `{{.Token}}`, `{{.BaseURL}}`, `{{.Recipient}}`, `{{.ExpiryMinutes}}`, `{{.ProductName}}`: `BRANDING_PRODUCT_NAME`, which the pages also show as the wordmark next to the logo; if `BRANDING_PRODUCT_NAME` is set empty, `BRANDING_LOGO_ALT`, which startup then requires and which the pages use only as the logo's alt text, without a wordmark.
 
 Delivery semantics:
 

@@ -1,6 +1,6 @@
-import { mustNotBeEmpty, isValidEmail } from "./validators.js";
+import { mustNotBeEmpty, isValidEmail, invalidEmailMessage } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit } from "./form-submit.js";
+import { bindSubmit, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import {
   ensureTurnstileWidget,
@@ -23,9 +23,9 @@ const identifierField = (mode: IdentifierMode): { label: string; validators: ((v
     case "username":
       return { label: "Username", validators: [mustNotBeEmpty("Username")] };
     case "both":
-      return { label: "Email or Username", validators: [mustNotBeEmpty("Email or username"), isValidEmailOrUsername] };
+      return { label: "Email or Username", validators: [mustNotBeEmpty("Email or Username"), isValidEmailOrUsername] };
     default:
-      return { label: "Email Address", validators: [mustNotBeEmpty("Email"), isValidEmail] };
+      return { label: "Email Address", validators: [mustNotBeEmpty("Email Address"), isValidEmail] };
   }
 };
 
@@ -34,7 +34,7 @@ export const init = (rawMode: string) => {
   initThemeToggle();
   initDensityToggle();
 
-  const successContainer = document.querySelector<HTMLDivElement>("div[data-purpose='successContainer']");
+  const successContainer = document.querySelector<HTMLElement>("section[data-purpose='successContainer']");
   if (!successContainer) throw new Error("Could not find success container element");
 
   const form = document.querySelector<HTMLFormElement>("#form");
@@ -72,7 +72,15 @@ export const init = (rawMode: string) => {
     if (!errorContainer) throw new Error(`Error for "${name}" does not exist`);
 
     const getValue = () => input.value;
-    const getErrors = (): string[] => validators.map((v) => v(getValue())).filter((msg) => msg.length > 0);
+    // Email mode renders the field as type="email". The form is novalidate, so
+    // the browser's stricter address check only reaches the user through here;
+    // the server answers every address with the same success message.
+    const getErrors = (): string[] => {
+      const errors = validators.map((v) => v(getValue())).filter((msg) => msg.length > 0);
+      if (errors.length === 0 && input.type === "email" && input.validity.typeMismatch)
+        errors.push(invalidEmailMessage);
+      return errors;
+    };
     const paint = (errors: string[]) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };
@@ -184,8 +192,7 @@ export const init = (rawMode: string) => {
         throw new Error(err);
       }
 
-      form.classList.add("hidden");
-      successContainer.classList.remove("hidden");
+      showSuccess(form, successContainer);
     } catch (err) {
       setSubmitError(submitErrorContainer, (err as Error).message);
       resetTurnstile();

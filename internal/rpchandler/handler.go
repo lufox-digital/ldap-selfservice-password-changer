@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"sync"
 
 	"github.com/gofiber/fiber/v3"
 	ldap "github.com/netresearch/simple-ldap-go"
@@ -30,6 +31,7 @@ type LDAPClient interface {
 type Handler struct {
 	ldap         LDAPClient
 	resetLDAP    LDAPClient // Optional dedicated client for password reset operations (lazy-initialized)
+	resetLDAPMu  sync.Mutex // Guards resetLDAP; see resetClient
 	opts         *options.Opts
 	tokenStore   TokenStore
 	emailService EmailService
@@ -42,7 +44,7 @@ type IPLimiter interface {
 	AllowRequest(ipAddress string) bool
 }
 
-const msgTurnstileVerificationFailed = "Turnstile verification failed"
+const msgTurnstileVerificationFailed = "The security check failed. Reload the page and try again."
 
 var errTurnstileVerification = errors.New("turnstile verification failed")
 
@@ -104,12 +106,17 @@ func NewWithServices(
 func (h *Handler) Handle(c fiber.Ctx) error {
 	var body Request
 	if err := c.Bind().Body(&body); err != nil {
-		return fmt.Errorf("failed to parse request body: %w", err)
+		// The error text can quote the body (an XML entity name, say), and the
+		// body carries passwords, so only the error's type is logged. Debug
+		// level: this runs before any rate limit, so a client could flood a
+		// warning log with malformed bodies.
+		slog.Debug("rpc_bad_request_body", "error_type", innermostErrorType(err))
+		return sendErrorResponse(c, http.StatusBadRequest, msgBadRequest)
 	}
 
 	dispatch, known := methodHandlers[body.Method]
 	if !known {
-		return sendErrorResponse(c, http.StatusBadRequest, "method not found")
+		return sendErrorResponse(c, http.StatusBadRequest, msgUnknownMethod)
 	}
 
 	// The cross-cutting checks run here, in the order methodPolicies gives for
@@ -156,6 +163,17 @@ func (h *Handler) handleResetPassword(c fiber.Ctx, params []string) error {
 	data, err := h.resetPassword(params)
 
 	return respond(c, data, err)
+}
+
+// innermostErrorType names the type of the innermost wrapped error, such as
+// *xml.SyntaxError or *json.UnmarshalTypeError: the outer one is always the
+// binder's own *fiber.BindError, which says nothing about the cause.
+func innermostErrorType(err error) string {
+	for next := errors.Unwrap(err); next != nil; next = errors.Unwrap(err) {
+		err = next
+	}
+
+	return fmt.Sprintf("%T", err)
 }
 
 // respond turns a method result into the JSON-RPC response.

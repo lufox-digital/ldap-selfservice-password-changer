@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -42,7 +43,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"invalid-method","params":[]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "method not found",
+			wantErrContain: msgUnknownMethod,
 		},
 		{
 			name:           "request-password-reset without token store returns error",
@@ -50,7 +51,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"request-password-reset","params":["user@example.com"]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "password reset feature not enabled",
+			wantErrContain: msgResetDisabled,
 		},
 		{
 			name:           "reset-password without token store returns error",
@@ -58,7 +59,7 @@ func TestHandle(t *testing.T) {
 			body:           `{"method":"reset-password","params":["token123","newpass"]}`,
 			wantStatus:     http.StatusBadRequest,
 			wantSuccess:    false,
-			wantErrContain: "password reset feature not enabled",
+			wantErrContain: msgResetDisabled,
 		},
 	}
 
@@ -133,9 +134,20 @@ func TestHandleInvalidJSON(t *testing.T) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	// Invalid JSON should result in an error (fiber returns 422 for binding errors by default)
-	if resp.StatusCode == http.StatusOK {
-		t.Error("expected non-OK status for invalid JSON")
+	// A body that is not JSON gets the same JSON error shape and user text as
+	// any other bad request, not Fiber's plain-text error page, which the
+	// forms would show verbatim.
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+
+	var got Response
+	if err := json.NewDecoder(resp.Body).Decode(&got); err != nil {
+		t.Fatalf("response is not JSON: %v", err)
+	}
+
+	if got.Success || len(got.Data) != 1 || got.Data[0] != msgBadRequest {
+		t.Errorf("response = %+v, want one error %q", got, msgBadRequest)
 	}
 }
 
@@ -314,8 +326,8 @@ func TestHandleIPRateLimited(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to read response body: %v", err)
 	}
-	if !bytes.Contains(bodyBytes, []byte("too many")) {
-		t.Errorf("expected 'too many' in response, got: %s", string(bodyBytes))
+	if !bytes.Contains(bodyBytes, []byte(msgChangeRateLimited)) {
+		t.Errorf("expected %q in response, got: %s", msgChangeRateLimited, string(bodyBytes))
 	}
 }
 
@@ -816,5 +828,46 @@ func TestHandleTurnstileDisabledPassthrough(t *testing.T) {
 			http.StatusOK,
 			string(bodyBytes),
 		)
+	}
+}
+
+// A body the binder rejects must not reach the log: its error text can quote
+// the body, as encoding/xml does with an undefined entity name, and the body
+// carries passwords.
+func TestHandleBadBodyDoesNotLogBody(t *testing.T) {
+	var logs bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	app := fiber.New()
+	app.Post("/api/rpc", createTestHandler().Handle)
+
+	const secret = "SecretTail"
+	req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/api/rpc",
+		strings.NewReader("<Request><method>change-password</method><params>Pw&"+secret+";</params></Request>"))
+	req.Header.Set("Content-Type", "application/xml")
+	resp, err := app.Test(req)
+	if err != nil {
+		t.Fatalf("app.Test failed: %v", err)
+	}
+	_ = resp.Body.Close()
+
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
+	}
+	if !strings.Contains(logs.String(), "rpc_bad_request_body") {
+		t.Fatalf("no rpc_bad_request_body log line: %q", logs.String())
+	}
+	// It runs before any rate limit, so it must not fill a warning log.
+	if !strings.Contains(logs.String(), "level=DEBUG msg=rpc_bad_request_body") {
+		t.Errorf("rpc_bad_request_body must be logged at debug level: %q", logs.String())
+	}
+	if strings.Contains(logs.String(), secret) {
+		t.Errorf("log contains the request body: %q", logs.String())
+	}
+	// The cause stays diagnosable by its type.
+	if !strings.Contains(logs.String(), "error_type=*xml.SyntaxError") {
+		t.Errorf("log does not name the syntax error type: %q", logs.String())
 	}
 }

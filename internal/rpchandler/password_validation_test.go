@@ -2,6 +2,7 @@
 package rpchandler
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -116,6 +117,25 @@ func TestValidateNewPasswordMinLength(t *testing.T) {
 			wantError: false,
 		},
 		{
+			name:      "non-ASCII counted in characters, not bytes",
+			password:  "Pässw0r", // 7 characters, 8 bytes
+			minLength: 8,
+			wantError: true,
+			errMsg:    "at least 8 characters",
+		},
+		{
+			name:      "non-ASCII at exact minimum",
+			password:  "Pässw0rt", // 8 characters, 9 bytes
+			minLength: 8,
+			wantError: false,
+		},
+		{
+			name:      "emoji counted as the browser counts them",
+			password:  "😀😀😀😀Aa1!", // 8 code points, 12 UTF-16 code units
+			minLength: 10,
+			wantError: false,
+		},
+		{
 			name:      "very long password",
 			password:  "Aa1!" + string(make([]byte, 200)),
 			minLength: 200,
@@ -158,12 +178,19 @@ func TestValidateNewPasswordMaxLength(t *testing.T) {
 
 	err := ValidateNewPassword(longPassword, "", opts)
 	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "must not exceed 128 characters")
+	assert.Contains(t, err.Error(), "must not be longer than 128 characters")
 
 	// Exactly at max length should succeed
 	exactMax := string(make([]byte, MaxPasswordLength))
 	err = ValidateNewPassword(exactMax, "", opts)
 	assert.NoError(t, err)
+
+	// The limit counts characters: 128 two-byte characters are allowed,
+	// 129 are not.
+	err = ValidateNewPassword(strings.Repeat("ä", MaxPasswordLength), "", opts)
+	assert.NoError(t, err)
+	err = ValidateNewPassword(strings.Repeat("ä", MaxPasswordLength+1), "", opts)
+	assert.Error(t, err)
 }
 
 // TestValidateNewPasswordNumberRequirements tests minimum numbers validation.
@@ -327,4 +354,39 @@ func TestValidateNewPasswordAllRequirementsCombined(t *testing.T) {
 			}
 		})
 	}
+}
+
+// An oversized password is refused before the UTF-16 conversion, which would
+// allocate in proportion to it ([]rune alone takes 4 bytes per input byte).
+func TestValidateNewPasswordOversizedInputRefusedEarly(t *testing.T) {
+	opts := &options.Opts{MinLength: 8}
+	huge := strings.Repeat("a", 1<<20)
+
+	assert.EqualError(t, ValidateNewPassword(huge, "", opts),
+		"The new password must not be longer than 128 characters.")
+
+	// Bytes per call, averaged over many calls, so allocations of other
+	// goroutines (parallel tests, the race detector) are spread thin. The
+	// conversion alone would take 4 bytes per input byte.
+	result := testing.Benchmark(func(b *testing.B) {
+		b.Helper()
+		b.ReportAllocs()
+		for b.Loop() {
+			if ValidateNewPassword(huge, "", opts) == nil {
+				b.Fatal("oversized password accepted")
+			}
+		}
+	})
+	if perCall := result.AllocedBytesPerOp(); perCall > 64<<10 {
+		t.Errorf("validating %d bytes allocated %d bytes per call; want it refused before the conversion", len(huge), perCall)
+	}
+}
+
+// The early refusal must not catch a password at the limit: a 3-byte UTF-8
+// character is one UTF-16 unit, so 128 of them (384 bytes) are allowed and
+// 129 are not.
+func TestValidateNewPasswordEarlyBoundIsExact(t *testing.T) {
+	opts := &options.Opts{MinLength: 8}
+	assert.NoError(t, ValidateNewPassword(strings.Repeat("€", MaxPasswordLength), "", opts))
+	assert.Error(t, ValidateNewPassword(strings.Repeat("€", MaxPasswordLength+1), "", opts))
 }

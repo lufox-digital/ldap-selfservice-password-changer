@@ -2,6 +2,8 @@ package rpchandler
 
 import (
 	"errors"
+	"fmt"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
@@ -30,7 +32,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Admin123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject exact match different case (disallowed)",
@@ -38,7 +40,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Admin123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject uppercase username in password (disallowed)",
@@ -46,7 +48,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "ADMIN123pass!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject mixed case username in password (disallowed)",
@@ -54,7 +56,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "JohnSmith123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "reject username in middle of password (disallowed)",
@@ -62,7 +64,7 @@ func TestPasswordCanIncludeUsername(t *testing.T) {
 			password:                   "Super_Admin_123!",
 			passwordCanIncludeUsername: false,
 			shouldFail:                 true,
-			expectedError:              "the new password must not include the username",
+			expectedError:              msgPasswordHasUsername,
 		},
 		{
 			name:                       "accept password without username (disallowed)",
@@ -263,7 +265,7 @@ func TestChangePasswordIPRateLimiting(t *testing.T) {
 	if got.status != http.StatusTooManyRequests {
 		t.Errorf("status = %d, want %d (body: %s)", got.status, http.StatusTooManyRequests, got.body)
 	}
-	if !strings.Contains(got.body, "too many password change attempts") {
+	if !strings.Contains(got.body, msgChangeRateLimited) {
 		t.Errorf("body = %s, want the rate-limit message", got.body)
 	}
 }
@@ -329,17 +331,17 @@ func TestChangePasswordEmptyInputs(t *testing.T) {
 		{
 			name:      "empty username",
 			params:    []string{"", "OldPass123!", "NewPass456!"},
-			wantError: "username can't be empty",
+			wantError: msgUsernameRequired,
 		},
 		{
 			name:      "empty current password",
 			params:    []string{"testuser", "", "NewPass456!"},
-			wantError: "old password can't be empty",
+			wantError: msgCurrentPasswordEmpty,
 		},
 		{
 			name:      "empty new password",
 			params:    []string{"testuser", "OldPass123!", ""},
-			wantError: "new password can't be empty",
+			wantError: msgNewPasswordEmpty,
 		},
 	}
 
@@ -387,7 +389,7 @@ func TestChangePasswordSamePassword(t *testing.T) {
 	if result != nil {
 		t.Errorf("Expected nil result, got %v", result)
 	}
-	if !strings.Contains(err.Error(), "can't be same") {
+	if err.Error() != msgPasswordUnchanged {
 		t.Errorf("Expected error about same password, got %q", err.Error())
 	}
 }
@@ -421,8 +423,40 @@ func TestChangePasswordLDAPError(t *testing.T) {
 	if result != nil {
 		t.Errorf("Expected nil result, got %v", result)
 	}
-	if !strings.Contains(err.Error(), "failed to change password") {
-		t.Errorf("Expected error about failed change, got %q", err.Error())
+	if err.Error() != msgChangeFailed {
+		t.Errorf("Expected %q, got %q", msgChangeFailed, err.Error())
+	}
+}
+
+// An unknown user and an outage must get the identical text: an outage can
+// only surface after the user lookup succeeded, so a different text would
+// tell which accounts exist.
+func TestChangePasswordOutageAndUnknownUserShareText(t *testing.T) {
+	texts := map[string]string{}
+	for name, cause := range map[string]error{
+		"unknown user":     fmt.Errorf("find user: %w", ldap.ErrUserNotFound),
+		"AD without LDAPS": ldap.ErrActiveDirectoryMustBeLDAPS,
+		"network error":    &net.OpError{Op: "dial", Net: "tcp", Err: errors.New("connection refused")},
+		"pool exhausted":   fmt.Errorf("get connection: %w", ldap.ErrPoolExhausted),
+	} {
+		h := &Handler{
+			ldap: &mockChangePasswordLDAP{changePasswordError: cause},
+			opts: &options.Opts{MinLength: 8},
+		}
+		_, err := h.changePassword([]string{"testuser", "OldPass123!", "NewPass456!"})
+		if err == nil {
+			t.Fatalf("%s: expected an error", name)
+		}
+		texts[name] = err.Error()
+	}
+
+	for name, text := range texts {
+		if text != texts["unknown user"] {
+			t.Errorf("%s: text %q differs from the unknown-user text %q", name, text, texts["unknown user"])
+		}
+	}
+	if texts["unknown user"] != msgChangeFailed {
+		t.Errorf("unknown user: got %q, want msgChangeFailed", texts["unknown user"])
 	}
 }
 
