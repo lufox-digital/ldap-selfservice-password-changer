@@ -64,7 +64,7 @@ Three-state density system that adapts to device capabilities:
 
 - **Auto Mode**: Automatically detects touch devices and high contrast preferences
 - **Comfortable Mode**: Spacious layout with 44×44px controls
-- **Compact Mode**: Condensed layout with 36×36px controls for a mouse or trackpad; on a touch screen the controls stay 44×44px
+- **Compact Mode**: Condensed layout with 36×36px controls on devices without a touch screen; with a touch screen the controls stay 44×44px
 
 #### Comfortable Mode
 
@@ -79,7 +79,7 @@ Three-state density system that adapts to device capabilities:
 #### Compact Mode
 
 - ✅ 36×36px minimum targets with a fine pointer (2.5.8 AA; 2.5.5 AAA is met in comfortable mode)
-- ✅ On a touch screen (`pointer: coarse`) the toolbar toggles, reveal buttons, inputs and form buttons keep 44px (`compact:pointer-coarse:h-11`), so a user who picks compact mode there keeps 2.5.5
+- ✅ On a device with a touch screen (`any-pointer: coarse`, which also matches a touchscreen laptop whose primary pointer is a trackpad) the toolbar toggles, reveal buttons, inputs and form buttons keep 44px (`compact:any-pointer-coarse:h-11`), so a user who picks compact mode there keeps 2.5.5
 - ✅ Optimized spacing for mouse/trackpad users
 
 Both modes show the same content: every field label is visible above its input at 14px, and error text and the password checklist are 14px. Only the subtitle, the footer and links shrink to 12px in compact mode (`compact:text-xs`).

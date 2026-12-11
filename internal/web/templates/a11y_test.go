@@ -114,7 +114,10 @@ func TestA11y_CompactKeeps44pxTargetsOnTouch(t *testing.T) {
 // partner and returns how many compact sizes n carries.
 func assertTouchSizes(t *testing.T, page string, n *html.Node) int {
 	t.Helper()
-	sizes := map[string]string{"compact:h-9": "compact:pointer-coarse:h-11", "compact:w-9": "compact:pointer-coarse:w-11"}
+	sizes := map[string]string{
+		"compact:h-9": "compact:any-pointer-coarse:h-11",
+		"compact:w-9": "compact:any-pointer-coarse:w-11",
+	}
 	classes := classTokens(n)
 	found := 0
 	for small, touch := range sizes {
