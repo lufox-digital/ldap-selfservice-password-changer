@@ -14,9 +14,21 @@
     "**/.mise/locks/**",
     "**/.config/mise/locks/**"
   ],
+  "bun": {
+    "description": "Renovate updates only the dependencies package.json declares, and vulnerabilityAlerts acts only on those. A transitive pin in bun.lock stays on a version an advisory lists until the lock is re-resolved: cross-spawn 7.0.6 and minimatch 11.0.9 (eslint dependencies) did, and bab1274 had to re-resolve the same kind of pins by hand before. Weekly lock-file maintenance deletes bun.lock and runs bun install, inside the ranges package.json sets.",
+    "lockFileMaintenance": {
+      "enabled": true
+    }
+  },
   "automergeType": "pr",
   "platformAutomerge": true,
   "packageRules": [
+    {
+      "description": "Lock-file maintenance has no release timestamp, so the org preset's stabilityDays would keep renovate/stability-days pending and the pull request would never merge. The org preset lifts the age for pep621 lock-file maintenance for the same reason.",
+      "matchManagers": ["bun"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "minimumReleaseAge": null
+    },
     {
       "matchUpdateTypes": [
         "patch",
