@@ -189,16 +189,20 @@ func TestA11y_TextInputIs44pxTallWhereTargetsAre44px(t *testing.T) {
 			t.Fatalf("%s: no input container found", name)
 		}
 		for _, n := range containers {
-			classes := classTokens(n)
-			for _, token := range want {
-				if !classes[token] {
-					t.Errorf("%s: input box needs %s so the input is 44px tall", name, token)
-				}
-			}
-			if classes["comfortable:h-11"] || classes["compact:any-pointer-coarse:h-11"] {
-				t.Errorf("%s: a 44px input box leaves the input 40px tall", name)
-			}
+			assertInputBoxHeights(t, name, classTokens(n), want)
 		}
+	}
+}
+
+func assertInputBoxHeights(t *testing.T, page string, classes map[string]bool, want []string) {
+	t.Helper()
+	for _, token := range want {
+		if !classes[token] {
+			t.Errorf("%s: input box needs %s so the input is 44px tall", page, token)
+		}
+	}
+	if classes["comfortable:h-11"] || classes["compact:any-pointer-coarse:h-11"] {
+		t.Errorf("%s: a 44px input box leaves the input 40px tall", page)
 	}
 }
 
