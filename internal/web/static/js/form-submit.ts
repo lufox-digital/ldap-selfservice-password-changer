@@ -49,8 +49,9 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
  * kept the release) takes over: the work waits for its release instead. A
  * touch release without a click (a tap on text) ends the press after
  * FALLBACK_MS. A blur that moves the focus into an iframe (the Turnstile
- * widget) waits the same way, since the page sees no press there. A blur from
- * the keyboard runs at once.
+ * widget) waits FALLBACK_MS, since the page sees no press or release there;
+ * a key press or input runs it earlier, and a press on the page takes it over
+ * as above. A blur from the keyboard runs at once.
  */
 export const createBlurRunner = (
   form: HTMLFormElement
