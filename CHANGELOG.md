@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The username hints show no example by default.** v1.8.0 told every user "Enter your network username (e.g., firstname.lastname)", which is wrong for directories with another username pattern. The hint now reads "Your network username."; installations that want the old example set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
 - A failed password change or reset answers 503 when the directory could not be reached and 422 for every other failure (wrong password, unknown user, policy or configuration refusal), instead of 500 for both ([#765](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/765)). The texts are unchanged.
 
+### Security
+
+- `bunfig.toml` sets a minimum release age of three days for bun resolves, including Renovate's weekly lock-file maintenance ([#766](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/766)). A security fix that needs a younger version adds that exact `name@version` to `minimumReleaseAgeExcludes`; see the development guide.
+
 ---
 
 ## [v1.8.0] - 2026-11-30

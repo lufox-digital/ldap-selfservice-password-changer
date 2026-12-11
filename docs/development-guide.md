@@ -385,6 +385,31 @@ bun audit --audit-level=high     # high and critical only
 bun audit --json                 # machine-readable
 ```
 
+#### Minimum release age
+
+`bunfig.toml` sets `minimumReleaseAge = 259200`: a resolve (`bun install` without
+`--frozen-lockfile`, `bun add`, `bun update`, Renovate's lock-file maintenance)
+picks only versions published at least three days ago. `bun install
+--frozen-lockfile` installs what `bun.lock` pins and is not affected.
+
+Exempting an exact version needs Bun 1.4.4 or later; earlier releases read
+every entry as a package name, so a `name@version` entry exempts nothing.
+
+A security fix that needs a version younger than three days fails with
+`blocked by minimum-release-age`. In the pull request that brings the fix in,
+add that exact version to `minimumReleaseAgeExcludes` in `bunfig.toml`, for
+example:
+
+```toml
+[install]
+minimumReleaseAge = 259200
+minimumReleaseAgeExcludes = ["minimatch@11.0.12"]
+```
+
+`name@version` exempts only that version; a bare name would exempt every
+future version of the package. Remove the entry in a later pull request once
+the version is older than three days.
+
 ## Project Structure
 
 ```

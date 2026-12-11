@@ -24,7 +24,7 @@
   "platformAutomerge": true,
   "packageRules": [
     {
-      "description": "Lock-file maintenance has no release timestamp, so the org preset's stabilityDays would keep renovate/stability-days pending and the pull request would never merge. The org preset lifts the age for pep621 lock-file maintenance for the same reason.",
+      "description": "Lock-file maintenance has no release timestamp, so the org preset's stabilityDays would keep renovate/stability-days pending and the pull request would never merge. The org preset lifts the age for pep621 lock-file maintenance for the same reason. The run still resolves through bun install, so bunfig.toml's minimumReleaseAge keeps versions younger than three days out of bun.lock.",
       "matchManagers": ["bun"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null
