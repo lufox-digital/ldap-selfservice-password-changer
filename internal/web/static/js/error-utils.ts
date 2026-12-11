@@ -71,19 +71,20 @@ export function updateErrorSummary(
   let list = errorSummary.querySelector<HTMLOListElement>("ol[data-purpose='errorList']");
 
   // The summary is an assertive live region: rebuilding it with the same
-  // entries would announce it again on every keystroke.
+  // entries would announce it again on every keystroke. A submit rebuilds it
+  // anyway, so a repeated failed submit is announced again.
   const entry = (href: string, text: string) => `${href} ${text}`;
   const wanted = fieldErrors.map((fe) => entry(`#${fe.fieldId}`, `${fe.label}: ${fe.error}`));
   const shown = Array.from(list?.querySelectorAll("a") ?? [], (a) =>
     entry(a.getAttribute("href") ?? "", a.textContent)
   );
   if (
+    !focusOnErrors &&
     !errorSummary.classList.contains("hidden") &&
     errorSummaryText.textContent === summaryText &&
     shown.length === wanted.length &&
     shown.every((s, i) => s === wanted[i])
   ) {
-    if (focusOnErrors) errorSummary.focus();
     return;
   }
 
