@@ -163,7 +163,8 @@ func assertVisibleBorder(t *testing.T, what string, classes map[string]bool) {
 }
 
 // Comfortable mode promises 44x44px targets (WCAG 2.5.5) for buttons and
-// bordered input boxes, the secondary link button included.
+// bordered input boxes, the secondary link button included; its border is
+// the same 3:1 outline as the other controls (WCAG 1.4.11).
 func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		links := elementsWhere(t, page, func(n *html.Node) bool {
@@ -173,6 +174,7 @@ func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
 			t.Fatalf("%s: want 1 secondary button, found %d", name, len(links))
 		}
 		classes := classTokens(links[0])
+		assertVisibleBorder(t, name+" secondary button", classes)
 		if !classes["comfortable:h-11"] {
 			t.Errorf("%s: secondary button must be 44px high in comfortable mode (comfortable:h-11)", name)
 		}
