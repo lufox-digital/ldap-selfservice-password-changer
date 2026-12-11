@@ -2,7 +2,6 @@
 package templates
 
 import (
-	"os"
 	"strings"
 	"testing"
 
@@ -54,50 +53,45 @@ func hintText(t *testing.T, key, page string) string {
 	return page[start+open+1 : start+end]
 }
 
-// The username example in the hints comes from BRANDING_USERNAME_EXAMPLE
-// (#757): unset keeps the stock example, a value replaces it, and an empty
-// value drops the example while the hint itself stays.
+// The username example in the hints comes from Opts.UsernameExample, which
+// ParseArgs fills from BRANDING_USERNAME_EXAMPLE (#757; TestParseArgs_UsernameExample
+// covers that step): nil keeps the stock example, a value replaces it, and an
+// empty value drops the example while the hint itself stays.
 func TestUsernameHintFollowsTheConfiguredExample(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name     string
-		env      *string
+		example  *string
 		wantText map[string]string
 	}{
 		{
-			name: "unset keeps the stock example",
-			env:  nil,
+			name:    "nil keeps the stock example",
+			example: nil,
 			wantText: map[string]string{
 				"username": "Your network username, for example firstname.lastname.",
 				"both":     "Your email address, or your network username, for example firstname.lastname.",
 			},
 		},
 		{
-			name: "a value replaces the example",
-			env:  ptr("jdoe42"),
+			name:    "a value replaces the example",
+			example: ptr("jdoe42"),
 			wantText: map[string]string{
 				"username": "Your network username, for example jdoe42.",
 				"both":     "Your email address, or your network username, for example jdoe42.",
 			},
 		},
 		{
-			name: "surrounding whitespace is ignored",
-			env:  ptr("  jdoe42 "),
-			wantText: map[string]string{
-				"username": "Your network username, for example jdoe42.",
-				"both":     "Your email address, or your network username, for example jdoe42.",
-			},
-		},
-		{
-			name: "an empty value drops the example",
-			env:  ptr(""),
+			name:    "an empty value drops the example",
+			example: ptr(""),
 			wantText: map[string]string{
 				"username": "Your network username.",
 				"both":     "Your email address, or your network username.",
 			},
 		},
 		{
-			name: "markup in the value is escaped",
-			env:  ptr(`<b>"x"</b>`),
+			name:    "markup in the value is escaped",
+			example: ptr(`<b>"x"</b>`),
 			wantText: map[string]string{
 				"username": "Your network username, for example &lt;b&gt;&#34;x&#34;&lt;/b&gt;.",
 				"both":     "Your email address, or your network username, for example &lt;b&gt;&#34;x&#34;&lt;/b&gt;.",
@@ -107,26 +101,9 @@ func TestUsernameHintFollowsTheConfiguredExample(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("LDAP_SERVER", "ldaps://ldap.example.com:636")
-			t.Setenv("LDAP_BASE_DN", "dc=example,dc=com")
-			t.Setenv("LDAP_READONLY_USER", "cn=readonly,dc=example,dc=com")
-			t.Setenv("LDAP_READONLY_PASSWORD", "secret")
-			// t.Setenv restores the caller's value afterwards; the unset case
-			// then removes the variable, so an exported value cannot leak in.
-			t.Setenv("BRANDING_USERNAME_EXAMPLE", "")
-			if tt.env == nil {
-				if err := os.Unsetenv("BRANDING_USERNAME_EXAMPLE"); err != nil {
-					t.Fatal(err)
-				}
-			} else {
-				t.Setenv("BRANDING_USERNAME_EXAMPLE", *tt.env)
-			}
+			t.Parallel()
 
-			opts, err := options.ParseArgs(nil)
-			if err != nil {
-				t.Fatalf("ParseArgs: %v", err)
-			}
-
+			opts := &options.Opts{Branding: options.DefaultBranding(), UsernameExample: tt.example}
 			for key, page := range hintPages(t, opts) {
 				want := tt.wantText["username"]
 				if strings.Contains(key, "(both)") {
