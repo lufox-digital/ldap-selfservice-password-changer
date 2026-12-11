@@ -20,6 +20,8 @@ export const bindSubmit = (
   submitButton.disabled = false;
 };
 
+const FALLBACK_MS = 500;
+
 /**
  * Switches a page to its success state: the form and every element marked
  * `data-hide-on-success` (subtitles, navigation that no longer applies) are
@@ -42,14 +44,14 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
  * blur pushes everything below it down, and the release (and so the click)
  * would land beside the pressed control (Submit, the secondary link, the next
  * field's reveal button). The work runs after the click, or once the press is
- * cancelled or the pointer released elsewhere, and at the latest on the next
- * press, key press or input. A touch release without a click (a tap on text)
- * ends the press after FALLBACK_MS. A blur that moves the focus into an iframe
- * (the Turnstile widget) waits the same way, since the page sees no press
- * there. A blur from the keyboard runs at once.
+ * cancelled or the pointer released elsewhere, and at the latest on a key press
+ * or input. A new press before that (after a right-click whose context menu
+ * kept the release) takes over: the work waits for its release instead. A
+ * touch release without a click (a tap on text) ends the press after
+ * FALLBACK_MS. A blur that moves the focus into an iframe (the Turnstile
+ * widget) waits the same way, since the page sees no press there. A blur from
+ * the keyboard runs at once.
  */
-const FALLBACK_MS = 500;
-
 export const createBlurRunner = (
   form: HTMLFormElement
 ): ((work: () => void, relatedTarget: EventTarget | null) => void) => {
@@ -75,7 +77,6 @@ export const createBlurRunner = (
     "pointerdown",
     () => {
       clearTimeout(fallback);
-      flush();
     },
     true
   );
