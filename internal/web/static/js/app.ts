@@ -186,7 +186,9 @@ export const init = (opts: Opts) => {
 
     const target = e.target as HTMLElement;
     const f = fields.find((x) => x.input === target);
-    if (f) crossChecksDeferred = dependsOnOtherFields(f.name);
+    // Only the user typing defers: a password manager filling the field
+    // without focus gets no blur that would add the errors later.
+    if (f) crossChecksDeferred = dependsOnOtherFields(f.name) && target === document.activeElement;
     if (f && touched.has(f.name)) f.paint(f.getErrors());
 
     if (f?.name === "new_password") {
@@ -197,8 +199,9 @@ export const init = (opts: Opts) => {
     // While the username or current password is being typed, only remove
     // New Password errors that no longer apply: adding them per keystroke
     // would flash the alert in and out ("j" matches, "jo" does not).
-    // Blur adds the ones that newly apply.
-    if (crossChecksDeferred && newPasswordField && touched.has("new_password")) {
+    // Blur adds the ones that newly apply. A fill without focus shows them
+    // at once.
+    if (f && dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
       newPasswordField.paint(visibleErrors(newPasswordField));
     }
 
