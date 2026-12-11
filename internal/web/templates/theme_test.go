@@ -214,6 +214,46 @@ func TestTheme_LufoxPrimaryButtonHoverChangesColor(t *testing.T) {
 	}
 }
 
+// Under prefers-contrast: less in dark mode the card surface (gray-900) must
+// stay distinct from gray-800, the background of inputs and of hovered
+// buttons on it, or hover gives no feedback.
+func TestTheme_LufoxLessContrastKeepsHoverVisible(t *testing.T) {
+	css, err := os.ReadFile("../tailwind.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gray800 := regexp.MustCompile(`(?s)\nhtml\.dark\[data-brand="lufox"\] \{.*?--color-gray-800: (#[0-9a-f]+);`).FindSubmatch(css)
+	if gray800 == nil {
+		t.Fatal("the dark Lufox block sets no gray-800")
+	}
+	var less []byte
+	for _, m := range regexp.MustCompile(`(?s)\n@media \(prefers-contrast: less\) \{(.*?)\n\}`).FindAllSubmatch(css, -1) {
+		if strings.Contains(string(m[1]), `data-brand="lufox"`) {
+			less = m[1]
+		}
+	}
+	if less == nil {
+		t.Fatal("tailwind.css has no prefers-contrast: less block for the Lufox preset")
+	}
+	// The last rule that names the dark preset wins: it is the most specific
+	// one, or as specific and later.
+	var card string
+	for _, m := range regexp.MustCompile(`(?s)([^{}]*)\{([^{}]*)\}`).FindAllSubmatch(less, -1) {
+		if !strings.Contains(string(m[1]), `html.dark[data-brand="lufox"]`) {
+			continue
+		}
+		if v := regexp.MustCompile(`--color-gray-900: (#[0-9a-f]+);`).FindSubmatch(m[2]); v != nil {
+			card = string(v[1])
+		}
+	}
+	if card == "" {
+		t.Fatal("the less-contrast block sets no dark gray-900")
+	}
+	if card == string(gray800[1]) {
+		t.Errorf("dark less-contrast gray-900 is %s, the same as gray-800, so hover shows no change", card)
+	}
+}
+
 // lufoxBlueRamp returns the blue-N values that the tailwind.css block for
 // selector sets.
 func lufoxBlueRamp(t *testing.T, css []byte, selector string) map[string]string {
@@ -273,8 +313,26 @@ func TestTheme_LufoxHonoursTheOperatorDarkLogo(t *testing.T) {
 		if strings.Contains(h, "lufox/logo-dark.svg") {
 			t.Errorf("%s: header shows the Lufox dark logo although BRANDING_DIR supplies logo-dark.webp", name)
 		}
-		if !regexp.MustCompile(`src="/static/logo-dark\.webp"[^>]*dark:block`).MatchString(h) {
-			t.Errorf("%s: header does not show the operator dark logo in dark mode: %s", name, h)
+		img := regexp.MustCompile(`<img\s+src="/static/logo-dark\.webp"[^>]*>`).FindString(h)
+		class := regexp.MustCompile(`\bclass="([^"]*)"`).FindStringSubmatch(img)
+		if len(class) < 2 {
+			t.Fatalf("%s: header does not show the operator dark logo: %s", name, h)
+		}
+		// The Lufox logo's box, so the header keeps its height in both schemes.
+		tokens := map[string]bool{}
+		for _, token := range strings.Fields(class[1]) {
+			tokens[token] = true
+		}
+		for _, want := range []string{"hidden", "dark:block", "h-8", "w-auto"} {
+			if !tokens[want] {
+				t.Errorf("%s: operator dark logo lacks class %s: %s", name, want, img)
+			}
+		}
+		for token := range tokens {
+			if strings.Contains(token, "h-28") || strings.Contains(token, "h-48") ||
+				strings.Contains(token, "h-24") || strings.Contains(token, "h-32") {
+				t.Errorf("%s: operator dark logo keeps the stock logo box (%s): %s", name, token, img)
+			}
 		}
 	}
 }

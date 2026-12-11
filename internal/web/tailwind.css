@@ -240,6 +240,12 @@ html[data-brand="lufox"] .page-card {
     --color-gray-900: #2a2d34;
     --color-gray-100: #e2e0da;
   }
+
+  /* In dark mode gray-900 is the card surface, which must stay below gray-800
+   * (inputs, hover backgrounds) or hover gives no feedback. */
+  html.dark[data-brand="lufox"] {
+    --color-gray-900: #22252b;
+  }
 }
 
 /* Respect user's motion preferences (WCAG 2.3.3 Animation from Interactions - Level AAA) */
