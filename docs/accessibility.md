@@ -13,7 +13,7 @@ This application targets **WCAG 2.2 Level AAA compliance** with adaptive feature
 | **1.4.6** | AAA   | Contrast (Enhanced)         | 7:1 for form text and button labels, except the light-mode footer (see below) |
 | **1.4.8** | AAA   | Visual Presentation         | Enhanced text spacing, generous padding                                       |
 | **2.3.3** | AAA   | Animation from Interactions | Respects `prefers-reduced-motion`                                             |
-| **2.5.5** | AAA   | Target Size (Enhanced)      | 44×44px buttons (comfortable mode); inputs 40px tall                          |
+| **2.5.5** | AAA   | Target Size (Enhanced)      | 44×44px buttons (comfortable mode); inputs ≥38px tall                         |
 
 Exception to 1.4.6: the footer attribution in light mode meets 1.4.3 (4.5:1) only: `text-gray-500` is about 4.8:1 and the `text-blue-600` link about 5.3:1 on white. In dark mode both reach 7:1. In compact mode the subtitle, the footer and links use `compact:text-xs` (12px); the form text stays 14px.
 
@@ -68,7 +68,7 @@ Three-state density system that adapts to device capabilities:
 
 #### Comfortable Mode
 
-- ✅ 44×44px minimum touch targets for buttons (2.5.5 AAA); text inputs are 40px tall (see below)
+- ✅ 44×44px minimum touch targets for buttons (2.5.5 AAA); text inputs are at least 38px tall (see below)
 - ✅ Enhanced spacing and padding
 
 **Automatic Activation**:
@@ -82,7 +82,7 @@ Three-state density system that adapts to device capabilities:
 - ✅ On a device with a touch screen (`any-pointer: coarse`, which also matches a touchscreen laptop whose primary pointer is a trackpad) the toolbar toggles, reveal buttons, input boxes and form buttons keep 44px (`compact:any-pointer-coarse:h-11`), so a user who picks compact mode there keeps 2.5.5 for the buttons
 - ✅ Optimized spacing for mouse/trackpad users
 
-The sizes above are the bordered boxes. For a text field the focusable `<input>` sits inside its box, inside a 2px border and 12px side padding: it is 4px shorter (40px where the box is 44px, 32px where it is 36px in compact mode with a mouse) and 28px narrower than the box. Clicking the box's border or padding does not focus the input; clicking the field's label does. The 44×44px claims therefore hold for the buttons; a text input reaches 40px in height.
+The sizes above are the bordered boxes. For a text field the focusable `<input>` sits inside its box, inside a 2px border and 12px side padding: it is 4px shorter (40px where the box is 44px, 32px where it is 36px in compact mode with a mouse) and 28px narrower than the box. With `prefers-contrast: more` the border grows to 3px and the input is 6px shorter than its box: 38px, or 30px in compact mode with a mouse. Clicking the box's border or padding does not focus the input; clicking the field's label does. The 44×44px claims therefore hold for the buttons; a text input reaches 38px in height (40px without `prefers-contrast: more`).
 
 Both modes show the same content: every field label is visible above its input at 14px, and error text and the password checklist are 14px. Only the subtitle, the footer and links shrink to 12px in compact mode (`compact:text-xs`).
 
@@ -286,7 +286,7 @@ Optimized for credential managers:
 
 - Density automatically switches to Comfortable mode
 - All labels visible
-- Button touch targets ≥44×44px; text inputs ≥40px tall
+- Button touch targets ≥44×44px; text inputs ≥38px tall (40px without `prefers-contrast: more`)
 
 #### Compact Mode Auto-Activation
 
@@ -300,7 +300,7 @@ Optimized for credential managers:
 
 - Density automatically switches to Compact mode
 - Labels stay visible
-- Button targets ≥36×36px; text inputs ≥32px tall
+- Button targets ≥36×36px; text inputs ≥30px tall (32px without `prefers-contrast: more`)
 
 ### Manual Accessibility Audit
 

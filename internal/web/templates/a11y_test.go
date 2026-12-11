@@ -97,7 +97,8 @@ func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
 }
 
 // Compact mode shrinks controls to 36px for fine pointers; on a touch screen
-// every control keeps the 44px target (WCAG 2.5.5), whatever the density.
+// buttons and bordered input boxes keep 44px (WCAG 2.5.5), whatever the
+// density.
 func TestA11y_CompactKeeps44pxTargetsOnTouch(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		found := 0
@@ -161,8 +162,8 @@ func assertVisibleBorder(t *testing.T, what string, classes map[string]bool) {
 	}
 }
 
-// Comfortable mode promises 44x44px targets (WCAG 2.5.5) for every control,
-// the secondary link button included.
+// Comfortable mode promises 44x44px targets (WCAG 2.5.5) for buttons and
+// bordered input boxes, the secondary link button included.
 func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		links := elementsWhere(t, page, func(n *html.Node) bool {
