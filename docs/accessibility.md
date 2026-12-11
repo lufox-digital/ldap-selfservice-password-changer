@@ -15,7 +15,7 @@ This application targets **WCAG 2.2 Level AAA compliance** with adaptive feature
 | **2.3.3** | AAA   | Animation from Interactions | Respects `prefers-reduced-motion`                                             |
 | **2.5.5** | AAA   | Target Size (Enhanced)      | 44×44px buttons and 44px-tall inputs (comfortable mode)                       |
 
-Exception to 1.4.6: the footer attribution in light mode meets 1.4.3 (4.5:1) only: `text-gray-500` is about 4.8:1 and the `text-blue-600` link about 5.3:1 on white. In dark mode both reach 7:1. In compact mode the subtitle, the footer and links use `compact:text-xs` (12px). Labels, hints, error text, the password checklist and the button text in compact mode are 14px; text typed into an input is 16px in both modes.
+Exception to 1.4.6: the primary button under the Lufox preset (`BRANDING_THEME=lufox`) is white on the brand blue #2563EB, about 5.2:1 (6.7:1 on hover) in both modes, which meets 1.4.3 but not 1.4.6. In compact mode the subtitle, the footer and links use `compact:text-xs` (12px). Labels, hints, error text, the password checklist and the button text in compact mode are 14px; text typed into an input is 16px in both modes.
 
 ### Level AA Criteria Met
 
@@ -37,7 +37,7 @@ Exception to 1.4.6: the footer attribution in light mode meets 1.4.3 (4.5:1) onl
 Three-state theme system that adapts to user preferences:
 
 - **Auto Mode**: Automatically follows system `prefers-color-scheme`
-- **Light Mode**: High-contrast light theme (7:1 ratio; the footer attribution 4.5:1)
+- **Light Mode**: High-contrast light theme (7:1 ratio)
 - **Dark Mode**: High-contrast dark theme (7:1 ratio)
 
 **Reactive Monitoring**: Changes automatically when system preference changes without page reload.
@@ -182,7 +182,7 @@ Optimized for credential managers:
 
 **Expected Results**:
 
-- All text: ≥7:1 (AAA), except the light-mode footer attribution: ≥4.5:1 (AA)
+- All text: ≥7:1 (AAA), except the primary button under the Lufox preset: ≥4.5:1 (AA)
 - UI components: ≥3:1 (AA)
 - Focus indicators: ≥3:1 (AA)
 
