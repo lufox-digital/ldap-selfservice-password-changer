@@ -168,8 +168,10 @@ func TestHandleChangePasswordError(t *testing.T) {
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	if resp.StatusCode != http.StatusInternalServerError {
-		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusInternalServerError)
+	// A plain error is not identified as a network failure, so it answers
+	// 422 like every directory refusal; see directoryFailure.
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Errorf("status = %d, want %d", resp.StatusCode, http.StatusUnprocessableEntity)
 	}
 
 	bodyBytes, err := io.ReadAll(resp.Body)

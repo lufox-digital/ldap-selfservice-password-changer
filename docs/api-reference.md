@@ -123,9 +123,9 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 }
 ```
 
-**HTTP Status**: 500 Internal Server Error
+**HTTP Status**: 422 Unprocessable Content, or 503 Service Unavailable when the directory could not be reached
 
-Every error of the directory change returns this one text and this one status: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. Neither the text nor the status reveals it; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. The cause is logged as `password_change_failed`.
+Every error of the directory change returns this one text: a wrong current password, an unknown user, a policy violation on the server, a misconfigured directory and an unreachable one. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. The status is 422 for everything the directory answered, in the user lookup and in the change, including refusals caused by its configuration (for example "unwilling to perform" without a TLS layer). It is 503 only when no answer came: the connection was refused or its dial timed out, the TLS handshake failed (for example an expired or untrusted certificate), the connection closed before the answer, or a packet could not be read (go-ldap result code 200, `ErrorNetwork`, or a network error from Go's `net` package). Any other failure of the change, including one on the application side such as Active Directory configured without LDAPS, answers 422; its cause is only in the log. Neither the text nor the status reveals whether the user exists; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. A directory outage between the lookup and the change gives a known user 503. The cause is logged as `password_change_failed`. A reset that the directory refuses answers the same way with its own text, logged as `password_reset_failed`.
 
 ##### Invalid Method
 
@@ -282,7 +282,7 @@ All errors are wrapped in the same JSON-RPC response format, with the message as
 return sendErrorResponse(c, statusFor(err), err.Error())
 ```
 
-`statusFor` answers 400 for a call with the wrong number of parameters, 422 for an input error (an empty field, a new password that breaks a rule, an invalid or expired reset link), and 500 for everything else, including the directory errors above.
+`statusFor` answers 400 for a call with the wrong number of parameters, 422 for an input error (an empty field, a new password that breaks a rule, an invalid or expired reset link) and for every failure of the directory change or reset that is not a network failure, 503 when the directory could not be reached for that change or reset, and 500 for everything else (for example a reset whose service account cannot connect at all).
 
 ## Security Considerations
 
