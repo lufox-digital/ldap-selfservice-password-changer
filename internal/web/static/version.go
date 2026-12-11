@@ -28,6 +28,8 @@ var versionedGlobs = []string{
 	"companion/*.js",
 	"companion/*.css",
 	"companion/vendor/*.js",
+	"fonts/*.woff2",
+	"lufox/*.svg",
 }
 
 // AssetVersion returns a hash of the embedded scripts and stylesheet.

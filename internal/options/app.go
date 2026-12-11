@@ -427,6 +427,12 @@ func ParseArgs(args []string) (*Opts, error) {
 				"rendered the logo stays decorative, because a screen reader would otherwise announce "+
 				"the name twice.",
 		)
+		fBrandingTheme = fs.String(
+			"branding-theme",
+			envStringOrDefault("BRANDING_THEME", ""),
+			"Visual preset: gopherpass (default) or lufox. lufox applies the Lufox Digital colors, fonts, "+
+				"logo and legal footer; the other branding settings still apply on top of it.",
+		)
 		fBrandingShowAttribution = fs.Bool(
 			"branding-show-attribution",
 			envBoolOrDefault("BRANDING_SHOW_ATTRIBUTION", true, errs),
@@ -538,6 +544,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		strings.TrimSpace(*fBrandingPageTitle),
 		strings.TrimSpace(*fBrandingLogoAlt),
 		*fBrandingShowAttribution,
+		*fBrandingTheme,
 		errs,
 	)
 

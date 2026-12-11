@@ -16,9 +16,11 @@ import (
 // the directory can change while the process runs.
 const MaxOverrideBytes = 2 << 20 // 2 MiB
 
-// DarkLogo is the only overridable asset with no embedded counterpart. It is
-// served in dark mode when supplied; when it is absent the regular logo is
-// served in its place, so a dark-mode page never renders a broken image.
+// DarkLogo has no embedded counterpart. It is served in dark mode when
+// supplied; when it is absent the regular logo is served in its place, so a
+// dark-mode page never renders a broken image. site.webmanifest has no
+// embedded counterpart either: main.go generates it and serves an override
+// itself (ReadOverride).
 const DarkLogo = "logo-dark.webp"
 
 // lightLogo backs DarkLogo when the branding directory does not supply a dark
@@ -218,10 +220,9 @@ func (o overlayFS) Open(name string) (fs.File, error) {
 		}
 	}
 
-	// The dark logo is the one allowlisted asset with no built-in version.
-	// Serving the light logo keeps a dark-mode page whose operator removed the
-	// variant after startup from rendering a broken image, since the rendered
-	// HTML still references it.
+	// The dark logo has no built-in version. Serving the light logo keeps a
+	// dark-mode page whose operator removed the variant after startup from
+	// rendering a broken image, since the rendered HTML still references it.
 	if name == DarkLogo {
 		return o.Open(lightLogo)
 	}

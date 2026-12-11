@@ -37,6 +37,9 @@ var rawButtonToggle string
 //go:embed atoms/icons.html
 var rawIcons string
 
+//go:embed atoms/icons-lufox.html
+var rawIconsLufox string
+
 //go:embed molecules/input-field.html
 var rawInputField string
 
@@ -124,8 +127,10 @@ func makeSlice(args ...any) []any {
 	return args
 }
 
-// parseCommonTemplates parses all shared atom and molecule templates.
-func parseCommonTemplates(tpl *template.Template) error {
+// parseCommonTemplates parses all shared atom and molecule templates. Under
+// the Lufox preset the icon blocks are parsed a second time from
+// icons-lufox.html, which replaces each heroicon with its Material Symbol.
+func parseCommonTemplates(tpl *template.Template, branding options.Branding) error {
 	tpl.Funcs(templateFuncs())
 
 	templates := []string{
@@ -148,6 +153,10 @@ func parseCommonTemplates(tpl *template.Template) error {
 		rawNoscriptNotice,
 	}
 
+	if branding.IsLufox() {
+		templates = append(templates, rawIconsLufox)
+	}
+
 	for _, tmpl := range templates {
 		if _, err := tpl.Parse(tmpl); err != nil {
 			return fmt.Errorf("failed to parse common template: %w", err)
@@ -157,19 +166,11 @@ func parseCommonTemplates(tpl *template.Template) error {
 	return nil
 }
 
-// brandingFor returns the branding to render with.
-//
-// An Opts assembled by hand rather than by options.ParseArgs carries a zero
-// Branding, which would render an empty <title> and an unnamed logo. Falling
-// back to the stock configuration keeps such a caller from producing a broken
-// page. NewBranding always derives a non-empty PageTitle, so an empty one is a
-// reliable marker that the value never went through it.
+// brandingFor returns the branding to render with: the stock one for an Opts
+// assembled by hand (see options.Branding.OrDefault), so such a caller cannot
+// produce a broken page.
 func brandingFor(opts *options.Opts) options.Branding {
-	if opts.Branding.PageTitle == "" {
-		return options.DefaultBranding()
-	}
-
-	return opts.Branding
+	return opts.Branding.OrDefault()
 }
 
 // templateFuncs returns the functions every template may call. asset maps an
@@ -197,12 +198,12 @@ func assetURL(name string) (string, error) {
 }
 
 // renderTemplate renders a template with common setup logic.
-func renderTemplate(templateName, rawTemplate string, data any) ([]byte, error) {
+func renderTemplate(templateName, rawTemplate string, branding options.Branding, data any) ([]byte, error) {
 	// Parse dependencies first, BEFORE parsing main template
 	tpl := template.New(templateName)
 
 	// Parse common atom and molecule templates
-	if err := parseCommonTemplates(tpl); err != nil {
+	if err := parseCommonTemplates(tpl, branding); err != nil {
 		return nil, err
 	}
 
@@ -221,29 +222,32 @@ func renderTemplate(templateName, rawTemplate string, data any) ([]byte, error) 
 
 // RenderIndex renders the main password change page with the provided configuration options.
 func RenderIndex(opts *options.Opts) ([]byte, error) {
+	branding := brandingFor(opts)
 	data := map[string]any{
 		optsKey:     opts,
-		brandingKey: brandingFor(opts),
+		brandingKey: branding,
 	}
-	return renderTemplate("index", rawIndex, data)
+	return renderTemplate("index", rawIndex, branding, data)
 }
 
 // RenderForgotPassword renders the password reset request page with the provided configuration options.
 func RenderForgotPassword(opts *options.Opts) ([]byte, error) {
+	branding := brandingFor(opts)
 	data := map[string]any{
 		optsKey:     opts,
-		brandingKey: brandingFor(opts),
+		brandingKey: branding,
 	}
-	return renderTemplate("forgot-password", rawForgotPassword, data)
+	return renderTemplate("forgot-password", rawForgotPassword, branding, data)
 }
 
 // RenderResetPassword renders the password reset completion page with the provided configuration options.
 func RenderResetPassword(opts *options.Opts) ([]byte, error) {
+	branding := brandingFor(opts)
 	data := map[string]any{
 		optsKey:             opts,
-		brandingKey:         brandingFor(opts),
+		brandingKey:         branding,
 		invalidResetLinkKey: rpchandler.MsgInvalidResetLink,
 		passwordResetKey:    rpchandler.MsgPasswordReset,
 	}
-	return renderTemplate("reset-password", rawResetPassword, data)
+	return renderTemplate("reset-password", rawResetPassword, branding, data)
 }

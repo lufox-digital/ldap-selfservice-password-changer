@@ -1,15 +1,42 @@
 {{ define "page-footer" }}
 {{/* The footer carries nothing but the attribution, so hiding it omits the
 whole element: an empty contentinfo landmark would be announced by screen
-readers as a region containing nothing. */}}
-{{ if .ShowAttribution }}
+readers as a region containing nothing.
+
+The link has no aria-label: its visible text is its accessible name, so
+speech-input users can say what they see (WCAG 2.5.3). On narrow screens the
+two parts stack instead of wrapping around the separator. */}}
+{{ if .IsLufox }}
+{{/* The Lufox footer sits on the dark surface in both color schemes and
+always carries the legal links, which BRANDING_SHOW_ATTRIBUTION does not
+hide; that setting only controls the source-code link. The link texts are
+German, hence lang="de" (WCAG 3.1.2). Each link is at least 44 by 44 pixels
+(WCAG 2.5.5); the taller rows replace the row gap, so the list still wraps on
+narrow screens. */}}
+<footer
+  role="contentinfo"
+  class="lufox-footer comfortable:-mx-8 comfortable:-mb-8 comfortable:px-8 compact:-mx-6 compact:-mb-6 compact:px-6 py-6"
+>
+  <img src="{{ asset "lufox/logo-dark.svg" }}" class="h-6 w-auto" width="96" height="24" alt="" />
+  <p class="mt-3">Lufox Digital GmbH</p>
+  <ul class="flex flex-wrap gap-x-4">
+    <li><a href="https://www.lufox.de/impressum/" lang="de" class="inline-flex min-h-11 min-w-11 items-center">Impressum</a></li>
+    <li><a href="https://www.lufox.de/datenschutz/" lang="de" class="inline-flex min-h-11 min-w-11 items-center">Datenschutz</a></li>
+    {{ if .ShowAttribution }}
+    <li><a href="https://github.com/lufox-digital/ldap-selfservice-password-changer" class="inline-flex min-h-11 min-w-11 items-center">GopherPass on GitHub</a></li>
+    {{ end }}
+  </ul>
+</footer>
+{{ else if .ShowAttribution }}
 <footer role="contentinfo" class="pt-8 border-t border-gray-200 dark:border-gray-700">
-  <p class="flex items-center justify-center gap-1 comfortable:text-sm compact:text-xs text-gray-500 dark:text-gray-400">
-    <span>Built by {{ template "link" (slice "https://www.lufox.de/" "Lufox Digital GmbH") }} —</span>
+  <p
+    class="flex flex-col items-center justify-center gap-1 sm:flex-row comfortable:text-sm compact:text-xs text-gray-700 dark:text-gray-300"
+  >
+    <span>Built by {{ template "link" (slice "https://www.lufox.de/" "Lufox Digital GmbH") }}</span>
+    <span aria-hidden="true" class="hidden sm:inline">—</span>
     <a
-      href="https://github.com/netresearch/ldap-selfservice-password-changer"
-      class="inline-flex items-center gap-1 underline hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-      aria-label="View GopherPass source code on GitHub"
+      href="https://github.com/lufox-digital/ldap-selfservice-password-changer"
+      class="inline-flex items-center gap-1 underline hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
     >
       {{ template "GitHubIcon" }}
       <span>GopherPass on GitHub</span>

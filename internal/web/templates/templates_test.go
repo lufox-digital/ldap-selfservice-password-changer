@@ -620,7 +620,7 @@ func BenchmarkRenderResetPassword(b *testing.B) {
 func TestRenderTemplateWithInvalidTemplate(t *testing.T) {
 	// Test with invalid template syntax (unclosed action)
 	invalidTemplate := `{{define "test"}}Hello {{.Name}{{end}}`
-	_, err := renderTemplate("test", invalidTemplate, nil)
+	_, err := renderTemplate("test", invalidTemplate, options.DefaultBranding(), nil)
 	assert.Error(t, err, "should error on invalid template syntax")
 	assert.Contains(t, err.Error(), "failed to parse")
 }
@@ -629,7 +629,7 @@ func TestRenderTemplateWithInvalidTemplate(t *testing.T) {
 func TestRenderTemplateWithExecutionError(t *testing.T) {
 	// Template that references a non-existent template
 	templateWithMissingRef := `{{define "test"}}{{template "nonexistent"}}{{end}}`
-	_, err := renderTemplate("test", templateWithMissingRef, nil)
+	_, err := renderTemplate("test", templateWithMissingRef, options.DefaultBranding(), nil)
 	assert.Error(t, err, "should error when referencing non-existent template")
 }
 
@@ -637,7 +637,7 @@ func TestRenderTemplateWithExecutionError(t *testing.T) {
 func TestRenderTemplateWithNilData(t *testing.T) {
 	// Simple template that doesn't require data
 	simpleTemplate := `{{define "simple"}}Hello World{{end}}`
-	result, err := renderTemplate("simple", simpleTemplate, nil)
+	result, err := renderTemplate("simple", simpleTemplate, options.DefaultBranding(), nil)
 	assert.NoError(t, err)
 	assert.Contains(t, string(result), "Hello World")
 }
@@ -646,7 +646,7 @@ func TestRenderTemplateWithNilData(t *testing.T) {
 func TestParseCommonTemplatesDirectly(t *testing.T) {
 	// Create a new template and parse common templates
 	tpl := template.New("test")
-	err := parseCommonTemplates(tpl)
+	err := parseCommonTemplates(tpl, options.DefaultBranding())
 	assert.NoError(t, err, "parseCommonTemplates should succeed with valid embedded templates")
 
 	// Verify some templates were defined

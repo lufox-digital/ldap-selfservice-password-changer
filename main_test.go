@@ -26,6 +26,7 @@ import (
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/rpchandler"
 	webstatic "github.com/netresearch/ldap-selfservice-password-changer/internal/web/static"
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/web/templates"
 )
 
 // TestRunHealthCheckSuccess tests runHealthCheck with a successful health endpoint.
@@ -505,6 +506,96 @@ func TestBuildApp_BrandingOverlayIsServed(t *testing.T) {
 	defer func() { _ = fallback.Body.Close() }()
 
 	assert.Equal(t, http.StatusOK, fallback.StatusCode, "unoverridden assets must fall back to the embedded FS")
+}
+
+// TestBuildApp_ManifestFollowsBranding checks that the installed-app name is
+// the product name, and that a manifest in the branding directory still wins.
+func TestBuildApp_ManifestFollowsBranding(t *testing.T) {
+	get := func(t *testing.T, opts *options.Opts) (int, string, string) {
+		t.Helper()
+		app, err := buildApp(opts)
+		require.NoError(t, err)
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/static/site.webmanifest", http.NoBody)
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		defer func() { _ = resp.Body.Close() }()
+		data, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		return resp.StatusCode, resp.Header.Get("Content-Type"), string(data)
+	}
+
+	t.Run("stock", func(t *testing.T) {
+		status, contentType, body := get(t, &options.Opts{})
+		require.Equal(t, http.StatusOK, status)
+		assert.Equal(t, "application/manifest+json", contentType)
+		assert.Contains(t, body, `"name": "GopherPass"`)
+		assert.Contains(t, body, `"short_name": "GopherPass"`)
+	})
+
+	t.Run("custom name", func(t *testing.T) {
+		branding, err := options.NewBranding("", "Acme Passwords", "", "", true)
+		require.NoError(t, err)
+		_, _, body := get(t, &options.Opts{Branding: branding})
+		assert.Contains(t, body, `"name": "Acme Passwords"`)
+	})
+
+	// A Branding assembled by hand never went through NewBranding. The pages
+	// then render the stock branding, and the manifest must name the same.
+	t.Run("hand-built branding matches the pages", func(t *testing.T) {
+		opts := &options.Opts{Branding: options.Branding{ProductName: "Acme"}}
+		_, _, body := get(t, opts)
+		page, err := templates.RenderIndex(opts)
+		require.NoError(t, err)
+		require.Contains(t, string(page), "GopherPass")
+		require.NotContains(t, string(page), "Acme")
+		assert.Contains(t, body, `"name": "GopherPass"`)
+	})
+
+	t.Run("override wins", func(t *testing.T) {
+		dir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "site.webmanifest"), []byte(`{"name":"Operator"}`), 0o600))
+		_, _, body := get(t, &options.Opts{Branding: options.Branding{Dir: dir, ProductName: "Ignored"}})
+		assert.JSONEq(t, `{"name":"Operator"}`, body)
+	})
+}
+
+// TestManifestHandler_ServesTheOverrideItself checks that the manifest route
+// answers an operator override itself. Handing the request on to the static
+// handler would open the file a second time, and a file removed or grown past
+// the size cap in between would fall back to the embedded assets, which hold no
+// manifest. No other route is registered here, so a handler that defers to
+// the next one answers 404.
+func TestManifestHandler_ServesTheOverrideItself(t *testing.T) {
+	dir := t.TempDir()
+	override := filepath.Join(dir, webstatic.ManifestFile)
+	require.NoError(t, os.WriteFile(override, []byte(`{"name":"Operator"}`), 0o600))
+	assets, err := webstatic.NewOverlay(dir)
+	require.NoError(t, err)
+
+	app := fiber.New()
+	app.Get("/static/"+webstatic.ManifestFile, manifestHandler(assets, []byte(`{"name":"Generated"}`)))
+	url := "/static/" + webstatic.ManifestFile
+	get := func(t *testing.T) (int, string) {
+		t.Helper()
+		req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, url, http.NoBody)
+		resp, err := app.Test(req)
+		require.NoError(t, err)
+		defer func() { _ = resp.Body.Close() }()
+		data, err := io.ReadAll(resp.Body)
+		require.NoError(t, err)
+
+		return resp.StatusCode, string(data)
+	}
+
+	status, body := get(t)
+	require.Equal(t, http.StatusOK, status)
+	assert.JSONEq(t, `{"name":"Operator"}`, body)
+
+	require.NoError(t, os.Remove(override))
+	status, body = get(t)
+	require.Equal(t, http.StatusOK, status)
+	assert.JSONEq(t, `{"name":"Generated"}`, body)
 }
 
 // TestBuildApp_VersionedAssets checks that scripts and the stylesheet are

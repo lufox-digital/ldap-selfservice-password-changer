@@ -7,8 +7,17 @@
 <link rel="manifest" href="/static/site.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png" />
 <link rel="mask-icon" href="/static/safari-pinned-tab.svg" color="#000000" />
-<meta name="theme-color" content="#b8e9f4" />
-<meta name="msapplication-TileColor" content="#b8e9f4" />
+{{ if .IsLufox }}
+{{/* Dark mode is the dark class on html, which the theme toggle can set
+against the system preference, so a media attribute would follow the wrong
+signal. theme-init.ts switches content between the two values with the class. */}}
+<meta name="theme-color" content="{{ .ThemeColor }}" data-light="{{ .ThemeColor }}" data-dark="#15171C" />
+<link rel="preload" href="{{ asset "fonts/ibm-plex-sans-latin-wght-normal.woff2" }}" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="{{ asset "fonts/manrope-latin-wght-normal.woff2" }}" as="font" type="font/woff2" crossorigin />
+{{ else }}
+<meta name="theme-color" content="{{ .ThemeColor }}" />
+{{ end }}
+<meta name="msapplication-TileColor" content="{{ .ThemeColor }}" />
 
 <link rel="preload" href="{{ asset "styles.css" }}" as="style" />
 <link rel="modulepreload" href="{{ asset "js/validators.js" }}" crossorigin="anonymous" />

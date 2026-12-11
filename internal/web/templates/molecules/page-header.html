@@ -1,6 +1,22 @@
 {{ define "page-header" }}
-<header role="banner">
+{{/* max-sm:pt-10 keeps the header clear of the display toolbar, which sits in
+the top right corner of the card; above sm the card is wide enough. */}}
+<header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
+    {{ if .ShowsLufoxLogo }}
+    {{/* The Lufox logo names the company, not the product, so it keeps its
+    alt text next to a wordmark. Light and dark files as the brand rules
+    prescribe; 32px high on small pages. A logo-dark.webp from BRANDING_DIR
+    replaces the dark file, as it replaces the stock dark logo in the default
+    look. It takes the Lufox logo's height, so the header does not change size
+    with the color scheme, and the alt text it gets in the default look. */}}
+    <img src="{{ asset "lufox/logo.svg" }}" class="h-8 w-auto dark:hidden" width="128" height="32" alt="{{ .LogoAltText }}" />
+    {{ if .HasDarkLogo }}
+    <img src="/static/logo-dark.webp" class="hidden h-8 w-auto max-w-full object-contain dark:block" alt="{{ .OperatorLogoAltText }}" />
+    {{ else }}
+    <img src="{{ asset "lufox/logo-dark.svg" }}" class="hidden h-8 w-auto dark:block" width="128" height="32" alt="{{ .LogoAltText }}" />
+    {{ end }}
+    {{ else }}
     {{/* The logo is decorative whenever a wordmark follows it: LogoAltText
     returns "" in that case, so a screen reader does not announce the same name
     twice. Without a wordmark it carries the accessible name, and options
@@ -27,18 +43,21 @@
       class="comfortable:h-28 comfortable:w-28 comfortable:sm:h-48 comfortable:sm:w-48 compact:h-24 compact:w-24 compact:sm:h-32 compact:sm:w-32 hidden aspect-square object-contain dark:block"
       alt="{{ .LogoAltText }}"
     />
-    {{ end }} {{ if .ProductName }}
-    <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ .ProductName }}</p>
+    {{ end }} {{ end }} {{ if .Wordmark }}
+    <p class="text-2xl font-semibold text-gray-900 dark:text-gray-100">{{ .Wordmark }}</p>
     {{ end }}
   </div>
 </header>
 {{ end }}
 {{ define "keyholder-header" }}
-{{ if or .Dir .HasDarkLogo }}
+{{ if not .ShowsCompanion }}
 {{ template "page-header" . }}
 {{ else }}
-<header role="banner">
+<header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
+    {{/* The figure is a button: activating it jingles the keys, and the arrow
+    keys move its gaze. It stays in the tab order (WCAG 2.1.1), after the
+    display toolbar and before the form, as on screen (WCAG 2.4.3). */}}
     <login-companion character="keyholder" label="Jingle the keys. Arrow keys change the gaze.">
       <img src="/static/logo.webp" fetchpriority="high" width="220" height="220" alt="{{ .LogoAltText }}" />
     </login-companion>

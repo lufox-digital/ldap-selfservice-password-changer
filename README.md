@@ -158,6 +158,9 @@ Every value is optional and the defaults reproduce the stock appearance, so an e
 - `BRANDING_LOGO_ALT` - Alternative text for the logo (default: empty, see below)
 - `BRANDING_SHOW_ATTRIBUTION` - Show the "Built by Lufox" footer line (default: `true`)
 - `BRANDING_DIR` - Directory whose files replace the built-in assets
+- `BRANDING_THEME` - Visual preset: `gopherpass` (default) or `lufox`; any other value aborts startup
+
+**Theme presets.** `BRANDING_THEME=lufox` applies the Lufox Digital look: the Lufox colours in light and dark mode, the self-hosted fonts Manrope (headings) and IBM Plex Sans (text), the Lufox logo, Material Symbols Rounded icons, and a dark footer with the company name and links to the Lufox Impressum and Datenschutz pages. The other settings still apply on top of the preset: the wordmark, the page title, `BRANDING_DIR` files (a `logo.webp` there replaces the Lufox logo; a `logo-dark.webp` alone replaces only its dark-mode file), and `BRANDING_SHOW_ATTRIBUTION`, which under the preset hides only the source-code link and never the legal links. The preset keeps the stock GopherPass favicons and home-screen icons; supply your own in `BRANDING_DIR` (table below) to replace them. The default preset downloads no web fonts. White text on the Lufox brand blue has a contrast of 5.2:1, which meets WCAG AA but not the 7:1 of AAA. The default look's primary button does not reach 7:1 either: white on its blue is 5.3:1 in light mode and 3.8:1 in dark mode.
 
 **Replacing assets.** Mount a directory and drop in only the files you want to change:
 
@@ -177,7 +180,7 @@ Anything else in the directory **aborts startup** rather than being ignored, so 
 
 The directory must be **owned by the operator and not writable by anything less privileged** — mount it read-only, as above. A file placed there is served publicly and unauthenticated under `/static/`.
 
-The page's `theme-color` and `msapplication-TileColor` are set by `<meta>` tags in the template and take precedence over the manifest for the document itself; `browserconfig.xml` is not referenced by any page at all. Overriding `site.webmanifest` therefore affects the installed-app entry, not the browser chrome, and overriding `browserconfig.xml` currently has no effect. The manifest's `name` is also not derived from `BRANDING_PRODUCT_NAME` — a rebrand has to repeat it in the file.
+The page's `theme-color` and `msapplication-TileColor` are set by `<meta>` tags in the template and take precedence over the manifest for the document itself; `browserconfig.xml` is not referenced by any page at all. Overriding `site.webmanifest` therefore affects the installed-app entry, not the browser chrome, and overriding `browserconfig.xml` currently has no effect. Without an override the manifest is generated: its `name` and `short_name` are the product name (or `BRANDING_LOGO_ALT` when no wordmark is shown), so the installed app carries the name the pages show.
 
 Kubernetes ConfigMap and Secret volumes work: entries whose name begins with a dot (`..data` and the timestamped directory kubelet creates) are skipped rather than rejected.
 

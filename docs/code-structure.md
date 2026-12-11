@@ -407,7 +407,7 @@ web/
 │   ├── favicon.ico             # Browser favicon
 │   ├── *.png, logo.webp, safari-pinned-tab.svg
 │   ├── browserconfig.xml
-│   └── site.webmanifest        # PWA manifest
+│   └── manifest.go             # PWA manifest, generated (main.go serves it; no built-in file)
 ├── templates/
 │   ├── atoms/                  # Basic UI components
 │   │   ├── button-primary.html
