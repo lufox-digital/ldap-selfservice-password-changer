@@ -2,7 +2,6 @@
 package rpchandler
 
 import (
-	"runtime"
 	"strings"
 	"testing"
 
@@ -361,16 +360,25 @@ func TestValidateNewPasswordAllRequirementsCombined(t *testing.T) {
 // allocate in proportion to it ([]rune alone takes 4 bytes per input byte).
 func TestValidateNewPasswordOversizedInputRefusedEarly(t *testing.T) {
 	opts := &options.Opts{MinLength: 8}
-	huge := strings.Repeat("a", 8<<20)
+	huge := strings.Repeat("a", 1<<20)
 
-	var before, after runtime.MemStats
-	runtime.ReadMemStats(&before)
-	err := ValidateNewPassword(huge, "", opts)
-	runtime.ReadMemStats(&after)
+	assert.EqualError(t, ValidateNewPassword(huge, "", opts),
+		"The new password must not be longer than 128 characters.")
 
-	assert.EqualError(t, err, "The new password must not be longer than 128 characters.")
-	if allocated := after.TotalAlloc - before.TotalAlloc; allocated > 1<<20 {
-		t.Errorf("validating %d bytes allocated %d bytes; want it refused before the conversion", len(huge), allocated)
+	// Bytes per call, averaged over many calls, so allocations of other
+	// goroutines (parallel tests, the race detector) are spread thin. The
+	// conversion alone would take 4 bytes per input byte.
+	result := testing.Benchmark(func(b *testing.B) {
+		b.Helper()
+		b.ReportAllocs()
+		for b.Loop() {
+			if ValidateNewPassword(huge, "", opts) == nil {
+				b.Fatal("oversized password accepted")
+			}
+		}
+	})
+	if perCall := result.AllocedBytesPerOp(); perCall > 64<<10 {
+		t.Errorf("validating %d bytes allocated %d bytes per call; want it refused before the conversion", len(huge), perCall)
 	}
 }
 
