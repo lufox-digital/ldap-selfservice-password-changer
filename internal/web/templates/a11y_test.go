@@ -351,8 +351,8 @@ func TestA11y_HintsAreVisibleAndLinked(t *testing.T) {
 	if !strings.Contains(index, `<p id="help-username"`) {
 		t.Error("index: the username hint must be rendered as visible text")
 	}
-	if !strings.Contains(index, "for example firstname.lastname") {
-		t.Error("index: the username hint must name the expected format")
+	if !strings.Contains(index, "Your network username.") {
+		t.Error("index: the username hint must say what the field takes")
 	}
 	if !strings.Contains(index, `aria-describedby="help-username errors-username"`) {
 		t.Error("index: the username input must reference its hint")
@@ -397,7 +397,7 @@ func TestA11y_ForgotPasswordUsernameHint(t *testing.T) {
 			t.Fatalf("%s: render: %v", mode, err)
 		}
 		page := string(raw)
-		if !strings.Contains(page, `<p id="help-email"`) || !strings.Contains(page, "for example firstname.lastname") {
+		if !strings.Contains(page, `<p id="help-email"`) || !strings.Contains(page, "network username") {
 			t.Errorf("%s: the username format hint must be rendered as visible text", mode)
 		}
 		if !strings.Contains(page, `aria-describedby="help-email errors-email"`) {

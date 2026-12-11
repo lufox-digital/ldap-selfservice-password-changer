@@ -55,43 +55,35 @@ func hintText(t *testing.T, key, page string) string {
 
 // The username example in the hints comes from Opts.UsernameExample, which
 // ParseArgs fills from BRANDING_USERNAME_EXAMPLE (#757; TestParseArgs_UsernameExample
-// covers that step): nil keeps the stock example, a value replaces it, and an
-// empty value drops the example while the hint itself stays.
+// covers that step): by default the hint gives no example, and a configured
+// value is shown, escaped.
 func TestUsernameHintFollowsTheConfiguredExample(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		name     string
-		example  *string
+		example  string
 		wantText map[string]string
 	}{
 		{
-			name:    "nil keeps the stock example",
-			example: nil,
-			wantText: map[string]string{
-				"username": "Your network username, for example firstname.lastname.",
-				"both":     "Your email address, or your network username, for example firstname.lastname.",
-			},
-		},
-		{
-			name:    "a value replaces the example",
-			example: ptr("jdoe42"),
-			wantText: map[string]string{
-				"username": "Your network username, for example jdoe42.",
-				"both":     "Your email address, or your network username, for example jdoe42.",
-			},
-		},
-		{
-			name:    "an empty value drops the example",
-			example: ptr(""),
+			name:    "no example by default",
+			example: "",
 			wantText: map[string]string{
 				"username": "Your network username.",
 				"both":     "Your email address, or your network username.",
 			},
 		},
 		{
+			name:    "a configured example is shown",
+			example: "jdoe42",
+			wantText: map[string]string{
+				"username": "Your network username, for example jdoe42.",
+				"both":     "Your email address, or your network username, for example jdoe42.",
+			},
+		},
+		{
 			name:    "markup in the value is escaped",
-			example: ptr(`<b>"x"</b>`),
+			example: `<b>"x"</b>`,
 			wantText: map[string]string{
 				"username": "Your network username, for example &lt;b&gt;&#34;x&#34;&lt;/b&gt;.",
 				"both":     "Your email address, or your network username, for example &lt;b&gt;&#34;x&#34;&lt;/b&gt;.",
@@ -124,7 +116,7 @@ func TestUsernameHintFollowsTheConfiguredExample(t *testing.T) {
 func TestUsernameHintWrapsALongExample(t *testing.T) {
 	example := "firstname.middlename.lastname@corp.example.internal"
 
-	for key, page := range hintPages(t, &options.Opts{Branding: options.DefaultBranding(), UsernameExample: &example}) {
+	for key, page := range hintPages(t, &options.Opts{Branding: options.DefaultBranding(), UsernameExample: example}) {
 		id := key[strings.LastIndex(key, " ")+1:]
 		hints := elementsWhere(t, page, func(n *html.Node) bool { return n.Data == "p" && attrValue(n, "id") == id })
 		if len(hints) != 1 {
@@ -135,5 +127,3 @@ func TestUsernameHintWrapsALongExample(t *testing.T) {
 		}
 	}
 }
-
-func ptr(s string) *string { return &s }

@@ -159,7 +159,7 @@ Every value is optional and the defaults reproduce the stock appearance, so an e
 - `BRANDING_SHOW_ATTRIBUTION` - Show the "Built by Lufox" footer line (default: `true`)
 - `BRANDING_DIR` - Directory whose files replace the built-in assets
 - `BRANDING_THEME` - Visual preset: `gopherpass` (default) or `lufox`; any other value aborts startup
-- `BRANDING_USERNAME_EXAMPLE` - Username the hint below each username field gives as an example (default: `firstname.lastname`); set it empty to show the hint without an example
+- `BRANDING_USERNAME_EXAMPLE` - Username the hint below each username field gives as an example, such as `firstname.lastname` (default: empty, the hint names the field without an example)
 
 **Theme presets.** `BRANDING_THEME=lufox` applies the Lufox Digital look: the Lufox colours in light and dark mode, the self-hosted fonts Manrope (headings) and IBM Plex Sans (text), the Lufox logo, Material Symbols Rounded icons, and a dark footer with the company name and links to the Lufox Impressum and Datenschutz pages. The other settings still apply on top of the preset: the wordmark, the page title, `BRANDING_DIR` files (a `logo.webp` there replaces the Lufox logo; a `logo-dark.webp` alone replaces only its dark-mode file), and `BRANDING_SHOW_ATTRIBUTION`, which under the preset hides only the source-code link and never the legal links. The preset keeps the stock GopherPass favicons and home-screen icons; supply your own in `BRANDING_DIR` (table below) to replace them. The default preset downloads no web fonts. White text on the Lufox brand blue has a contrast of 5.2:1, which meets WCAG AA but not the 7:1 of AAA. The default look's primary button reaches 7:1: white on its blue is 8.8:1 in light and dark mode.
 

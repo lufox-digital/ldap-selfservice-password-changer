@@ -81,10 +81,10 @@ type Opts struct {
 	Branding Branding
 
 	// UsernameExample is the username the hints of the username fields give
-	// as an example; see UsernameHint. Nil gives DefaultUsernameExample, an
-	// empty string gives none. It is not part of Branding, whose methods take
-	// it by value and are at gocritic's hugeParam limit.
-	UsernameExample *string
+	// as an example; see UsernameHint. Empty, the default, gives none. It is
+	// not part of Branding, whose methods take it by value and are at
+	// gocritic's hugeParam limit.
+	UsernameExample string
 
 	// Optional dedicated service account for password reset operations
 	// If not set, falls back to ReadonlyUser for backward compatibility
@@ -446,8 +446,8 @@ func ParseArgs(args []string) (*Opts, error) {
 		)
 		fBrandingUsernameExample = fs.String(
 			"branding-username-example",
-			envStringAllowEmpty("BRANDING_USERNAME_EXAMPLE", DefaultUsernameExample),
-			"Username the hints of the username fields give as an example. Empty gives no example.",
+			envStringOrDefault("BRANDING_USERNAME_EXAMPLE", ""),
+			"Username the hints of the username fields give as an example. Unset or empty gives no example.",
 		)
 
 		// Optional dedicated service account for password reset (recommended for security)
@@ -601,7 +601,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		ResetRateLimitRequests:       *fResetRateLimitRequests,
 		ResetRateLimitWindowMinutes:  *fResetRateLimitWindowMinutes,
 		Branding:                     branding,
-		UsernameExample:              &usernameExample,
+		UsernameExample:              usernameExample,
 		SMTPHost:                     *fSMTPHost,
 		SMTPPort:                     *fSMTPPort,
 		SMTPUsername:                 *fSMTPUsername,

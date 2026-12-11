@@ -8,30 +8,23 @@ import (
 func TestOpts_UsernameHints(t *testing.T) {
 	t.Parallel()
 
-	empty, custom := "", "jdoe42"
 	tests := []struct {
 		name          string
-		example       *string
+		example       string
 		wantUsername  string
 		wantOrAddress string
 	}{
 		{
-			name:          "an Opts assembled by hand gives the stock example",
-			example:       nil,
-			wantUsername:  "Your network username, for example firstname.lastname.",
-			wantOrAddress: "Your email address, or your network username, for example firstname.lastname.",
-		},
-		{
-			name:          "a configured example replaces it",
-			example:       &custom,
-			wantUsername:  "Your network username, for example jdoe42.",
-			wantOrAddress: "Your email address, or your network username, for example jdoe42.",
-		},
-		{
-			name:          "an empty example gives none",
-			example:       &empty,
+			name:          "no example by default",
+			example:       "",
 			wantUsername:  "Your network username.",
 			wantOrAddress: "Your email address, or your network username.",
+		},
+		{
+			name:          "a configured example is shown",
+			example:       "jdoe42",
+			wantUsername:  "Your network username, for example jdoe42.",
+			wantOrAddress: "Your email address, or your network username, for example jdoe42.",
 		},
 	}
 
@@ -50,18 +43,18 @@ func TestOpts_UsernameHints(t *testing.T) {
 	}
 }
 
-// ParseArgs keeps an empty BRANDING_USERNAME_EXAMPLE empty instead of
-// restoring the default, trims the value, and stores the default when the
-// variable is unset.
+// ParseArgs gives no example when BRANDING_USERNAME_EXAMPLE is unset, empty or
+// blank, and shows a set value with its surrounding whitespace trimmed.
 func TestParseArgs_UsernameExample(t *testing.T) {
 	tests := []struct {
-		name string
-		env  *string
-		want string
+		name     string
+		env      *string
+		wantHint string
 	}{
-		{name: "unset", env: nil, want: DefaultUsernameExample},
-		{name: "empty", env: new(string), want: ""},
-		{name: "value with spaces", env: func() *string { s := " jdoe42 "; return &s }(), want: "jdoe42"},
+		{name: "unset", env: nil, wantHint: "Your network username."},
+		{name: "empty", env: ptr(""), wantHint: "Your network username."},
+		{name: "blank", env: ptr("   "), wantHint: "Your network username."},
+		{name: "value with spaces", env: ptr(" jdoe42 "), wantHint: "Your network username, for example jdoe42."},
 	}
 
 	for _, tt := range tests {
@@ -85,12 +78,11 @@ func TestParseArgs_UsernameExample(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ParseArgs: %v", err)
 			}
-			if opts.UsernameExample == nil {
-				t.Fatal("UsernameExample is nil, want the resolved value")
-			}
-			if *opts.UsernameExample != tt.want {
-				t.Errorf("UsernameExample = %q, want %q", *opts.UsernameExample, tt.want)
+			if got := opts.UsernameHint(); got != tt.wantHint {
+				t.Errorf("UsernameHint() = %q, want %q", got, tt.wantHint)
 			}
 		})
 	}
 }
+
+func ptr(s string) *string { return &s }
