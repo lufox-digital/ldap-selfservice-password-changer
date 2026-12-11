@@ -11,7 +11,7 @@
   {{/* A hint is shown permanently rather than behind a toggle: a format hint
   that every user needs must not cost a click and an extra tab stop to find. */}}
   {{ if .Help }}
-  <p id="help-{{ .Name }}" class="text-sm text-gray-700 dark:text-gray-300">{{ .Help }}</p>
+  <p id="help-{{ .Name }}" class="text-sm wrap-anywhere text-gray-700 dark:text-gray-300">{{ .Help }}</p>
   {{ end }}
 
   <div class="flex items-center gap-2">

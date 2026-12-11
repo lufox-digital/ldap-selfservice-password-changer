@@ -80,6 +80,12 @@ type Opts struct {
 	// Branding customisation. The zero value reproduces the stock appearance.
 	Branding Branding
 
+	// UsernameExample is the username the hints of the username fields give
+	// as an example; see UsernameHint. Nil gives DefaultUsernameExample, an
+	// empty string gives none. It is not part of Branding, whose methods take
+	// it by value and are at gocritic's hugeParam limit.
+	UsernameExample *string
+
 	// Optional dedicated service account for password reset operations
 	// If not set, falls back to ReadonlyUser for backward compatibility
 	ResetUser     string
@@ -438,6 +444,11 @@ func ParseArgs(args []string) (*Opts, error) {
 			envBoolOrDefault("BRANDING_SHOW_ATTRIBUTION", true, errs),
 			"Show the \"Built by Lufox\" footer line.",
 		)
+		fBrandingUsernameExample = fs.String(
+			"branding-username-example",
+			envStringAllowEmpty("BRANDING_USERNAME_EXAMPLE", DefaultUsernameExample),
+			"Username the hints of the username fields give as an example. Empty gives no example.",
+		)
 
 		// Optional dedicated service account for password reset (recommended for security)
 		fResetUser = fs.String(
@@ -547,6 +558,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		*fBrandingTheme,
 		errs,
 	)
+	usernameExample := strings.TrimSpace(*fBrandingUsernameExample)
 
 	// Collect all missing required options
 	var missing []string
@@ -589,6 +601,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		ResetRateLimitRequests:       *fResetRateLimitRequests,
 		ResetRateLimitWindowMinutes:  *fResetRateLimitWindowMinutes,
 		Branding:                     branding,
+		UsernameExample:              &usernameExample,
 		SMTPHost:                     *fSMTPHost,
 		SMTPPort:                     *fSMTPPort,
 		SMTPUsername:                 *fSMTPUsername,

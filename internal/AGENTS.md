@@ -79,13 +79,15 @@ PASSWORD_CAN_INCLUDE_USERNAME=false
 # BRANDING_THEME selects a preset (gopherpass or lufox); the lufox preset is
 # html[data-brand="lufox"] in web/tailwind.css plus fonts/ and lufox/ in
 # web/static, and templates/atoms/icons-lufox.html for the icons. Unknown
-# values abort startup.
+# values abort startup. BRANDING_USERNAME_EXAMPLE is the example in the
+# username hints; set but empty, it drops the example (envStringAllowEmpty).
 BRANDING_PRODUCT_NAME=GopherPass
 BRANDING_PAGE_TITLE=
 BRANDING_LOGO_ALT=
 BRANDING_SHOW_ATTRIBUTION=true
 BRANDING_DIR=
 BRANDING_THEME=
+BRANDING_USERNAME_EXAMPLE=firstname.lastname
 
 # HTTP (optional)
 PORT=3000
