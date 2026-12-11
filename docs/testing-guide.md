@@ -944,12 +944,12 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 **Comfortable Mode**
 
-- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets
+- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets for buttons; text inputs are 40px tall inside a 44px bordered box
 - ✅ 1.4.12 Text Spacing: Generous padding and line-height
 
 **Compact Mode**
 
-- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets on devices without a touch screen; 44px on devices with one
+- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets for buttons on devices without a touch screen (text inputs 32px tall inside a 36px box); 44px buttons and 40px inputs on devices with one
 
 **System Preference Support**
 

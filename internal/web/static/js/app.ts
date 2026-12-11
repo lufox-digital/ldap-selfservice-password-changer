@@ -120,8 +120,13 @@ export const init = (opts: Opts) => {
   // then holds back cross-field errors it does not show yet until that blur.
   let crossChecksDeferred = false;
 
-  // The errors a field shows; the inline errors and the summary both use it,
-  // so they never disagree.
+  // The errors the summary reports for a field, and New Password's inline
+  // repaint while the username or current password is typed. While that
+  // typing defers cross-field errors, it drops the ones not shown inline yet,
+  // so the summary does not announce them early. It is not the inline list:
+  // New Password shows only the errors no checklist row covers, while the
+  // summary names its first error, checklist rules included; blur and submit
+  // paint from getErrors().
   const visibleErrors = (f: (typeof fields)[number]): string[] => {
     const errors = f.getErrors();
     if (f !== newPasswordField || !crossChecksDeferred) return errors;
