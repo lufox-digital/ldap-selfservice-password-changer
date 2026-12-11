@@ -96,11 +96,13 @@
  * internal/web/templates/theme_test.go fails when a page uses a gray-N or
  * blue-N step that has no value here.
  *
- * Text and controls keep the repository's contrast targets where the brand
- * allows it. White on the brand blue is 5.2:1: AA, but below the 7:1 the
- * default look reaches. The primary button darkens on hover to #1d4ed8
- * (6.7:1): blue-700 in light mode, blue-600 in dark mode. Footer links use the dark ink-muted value (11:1)
- * rather than ink-subtle (6.8:1) for the same reason.
+ * Text and controls keep the repository's 7:1 contrast target where the
+ * brand allows it. White on the brand blue is 5.2:1: AA, not AAA. The
+ * default look's primary button does not reach 7:1 either: white on its
+ * blue-600 is 5.3:1, on its dark-mode blue-500 3.8:1. The primary button
+ * darkens on hover to #1d4ed8 (6.7:1): blue-700 in light mode, blue-600 in
+ * dark mode. Footer links use the dark ink-muted value (11:1) rather than
+ * ink-subtle (6.8:1), which would miss the 7:1 target.
  *
  * html[data-brand] outranks the :root rules of the prefers-contrast blocks
  * below, so the preset repeats them for its own ramp at the end of this
