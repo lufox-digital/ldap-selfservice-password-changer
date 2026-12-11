@@ -1,10 +1,5 @@
 import {
-  buildPolicyRules,
-  mustBeLongerThan,
-  mustIncludeLowercase,
-  mustIncludeNumbers,
-  mustIncludeSymbols,
-  mustIncludeUppercase,
+  buildChecklistValidators,
   mustMatchNewPassword,
   mustNotBeEmpty,
   mustNotIncludeUsername,
@@ -12,15 +7,9 @@ import {
   toggleValidator
 } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, showSuccess } from "./form-submit.js";
-import {
-  type FieldError,
-  setFieldErrors,
-  setFieldInvalidStyle,
-  setSubmitError,
-  updateErrorSummary
-} from "./error-utils.js";
-import { renderPolicyList } from "./policy-ui.js";
+import { bindSubmit, createBlurRunner, showSuccess } from "./form-submit.js";
+import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
+import { bindPolicyChecklist } from "./policy-ui.js";
 import {
   ensureTurnstileWidget,
   getTurnstileToken,
@@ -66,22 +55,19 @@ export const init = (opts: Opts) => {
 
   type Field = [string, string, ((v: string) => string)[]];
 
+  // New Password checks that compare with other fields.
+  const newPasswordCrossChecks = [
+    mustNotMatchCurrentPassword("New Password"),
+    toggleValidator(mustNotIncludeUsername("New Password"), !opts.passwordCanIncludeUsername)
+  ];
+
   const fieldsWithValidators = [
     ["username", "Username", [mustNotBeEmpty("Username")]],
     ["current_password", "Current Password", [mustNotBeEmpty("Current Password")]],
     [
       "new_password",
       "New Password",
-      [
-        mustNotBeEmpty("New Password"),
-        mustBeLongerThan(opts.minLength, "New Password"),
-        mustNotMatchCurrentPassword("New Password"),
-        toggleValidator(mustNotIncludeUsername("New Password"), !opts.passwordCanIncludeUsername),
-        mustIncludeNumbers(opts.minNumbers, "New Password"),
-        mustIncludeSymbols(opts.minSymbols, "New Password"),
-        mustIncludeUppercase(opts.minUppercase, "New Password"),
-        mustIncludeLowercase(opts.minLowercase, "New Password")
-      ]
+      [mustNotBeEmpty("New Password"), ...newPasswordCrossChecks, ...buildChecklistValidators(opts, "New Password")]
     ],
     [
       "confirm_password",
@@ -107,11 +93,6 @@ export const init = (opts: Opts) => {
     const paint = (errors: string[]) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };
-    const paintBorderOnly = (invalid: boolean) => {
-      // Strip any inline text from previous full paints, keep border state.
-      errorContainer.replaceChildren();
-      setFieldInvalidStyle(inputContainer, input, invalid);
-    };
 
     if (revealButton) {
       revealButton.addEventListener("click", (e) => {
@@ -125,43 +106,40 @@ export const init = (opts: Opts) => {
       });
     }
 
-    const helpButton = f.querySelector<HTMLButtonElement>('button[data-purpose="help"]');
-    const helpText = f.querySelector<HTMLDivElement>('div[data-purpose="helpText"]');
-    if (helpButton && helpText) {
-      helpButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        const isExpanded = helpButton.getAttribute("aria-expanded") === "true";
-        const newExpanded = !isExpanded;
-        helpButton.setAttribute("aria-expanded", newExpanded.toString());
-        helpText.classList.toggle("hidden", !newExpanded);
-      });
-    }
-
-    return { name, label, input, getValue, getErrors, paint, paintBorderOnly };
+    return { name, label, input, getValue, getErrors, paint };
   });
 
-  // Live policy checklist tied to the New Password field. When present, it
-  // becomes the visual source of truth for password-rule violations — we
-  // suppress the field's inline error text so the user doesn't see the
-  // same rules twice (the red border + aria-invalid still flip on).
   const policyList = document.querySelector<HTMLUListElement>("#password-policy");
   const newPasswordField = fields.find((f) => f.name === "new_password");
-  const policyUpdater = policyList && newPasswordField ? renderPolicyList(policyList, buildPolicyRules(opts)) : null;
-  if (policyUpdater && newPasswordField) {
-    policyUpdater(newPasswordField.getValue());
-    // Replace paint() with a version that flips border/aria-invalid only.
-    newPasswordField.paint = (errors) => {
-      newPasswordField.paintBorderOnly(errors.length > 0);
-    };
-  }
+  const policyUpdater = policyList && newPasswordField ? bindPolicyChecklist(policyList, newPasswordField, opts) : null;
 
   const touched = new Set<string>();
+  const newPasswordErrors = document.getElementById("errors-new_password");
+  const dependsOnOtherFields = (name: string) => name === "username" || name === "current_password";
+  // True while the username or current password is being typed: New Password
+  // then holds back cross-field errors it does not show yet until that blur.
+  let crossChecksDeferred = false;
+
+  // The errors the summary reports for a field, and New Password's inline
+  // repaint while the username or current password is typed. While that
+  // typing defers cross-field errors, it drops the ones not shown inline yet,
+  // so the summary does not announce them early. It is not the inline list:
+  // New Password shows only the errors no checklist row covers, while the
+  // summary names its first error, checklist rules included; blur and submit
+  // paint from getErrors().
+  const visibleErrors = (f: (typeof fields)[number]): string[] => {
+    const errors = f.getErrors();
+    if (f !== newPasswordField || !crossChecksDeferred) return errors;
+    const value = f.getValue();
+    const crossErrors = new Set(newPasswordCrossChecks.map((v) => v(value)));
+    const shown = new Set(Array.from(newPasswordErrors?.children ?? [], (el) => el.textContent));
+    return errors.filter((err) => !crossErrors.has(err) || shown.has(err));
+  };
 
   const buildSummary = (): FieldError[] => {
     const out: FieldError[] = [];
     for (const f of fields) {
-      const errs = f.getErrors();
-      const first = errs[0];
+      const first = visibleErrors(f)[0];
       if (first) out.push({ fieldId: f.input.id, label: f.label, error: first });
     }
     return out;
@@ -175,6 +153,7 @@ export const init = (opts: Opts) => {
     submitButton.setAttribute("aria-busy", (!enabled).toString());
   };
 
+  const runBlurWork = createBlurRunner(form);
   // On blur: mark the field touched and paint its inline errors.
   form.addEventListener(
     "blur",
@@ -182,11 +161,19 @@ export const init = (opts: Opts) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      touched.add(f.name);
-      f.paint(f.getErrors());
-      if (!errorSummary.classList.contains("hidden")) {
-        updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
-      }
+      runBlurWork(() => {
+        touched.add(f.name);
+        if (dependsOnOtherFields(f.name)) crossChecksDeferred = false;
+        f.paint(f.getErrors());
+        // Leaving the username or current password settles New Password's
+        // cross-field errors, including ones that newly apply.
+        if (dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
+          newPasswordField.paint(newPasswordField.getErrors());
+        }
+        if (!errorSummary.classList.contains("hidden")) {
+          updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
+        }
+      }, e.relatedTarget);
     },
     true // capture: blur doesn't bubble
   );
@@ -199,11 +186,23 @@ export const init = (opts: Opts) => {
 
     const target = e.target as HTMLElement;
     const f = fields.find((x) => x.input === target);
+    // Only the user typing defers: a password manager filling the field
+    // without focus gets no blur that would add the errors later.
+    if (f) crossChecksDeferred = dependsOnOtherFields(f.name) && target === document.activeElement;
     if (f && touched.has(f.name)) f.paint(f.getErrors());
 
     if (f?.name === "new_password") {
       const confirm = fields.find((x) => x.name === "confirm_password");
       if (confirm && touched.has("confirm_password")) confirm.paint(confirm.getErrors());
+    }
+
+    // While the username or current password is being typed, only remove
+    // New Password errors that no longer apply: adding them per keystroke
+    // would flash the alert in and out ("j" matches, "jo" does not).
+    // Blur adds the ones that newly apply. A fill without focus shows them
+    // at once.
+    if (f && dependsOnOtherFields(f.name) && newPasswordField && touched.has("new_password")) {
+      newPasswordField.paint(visibleErrors(newPasswordField));
     }
 
     if (!errorSummary.classList.contains("hidden")) {
@@ -213,6 +212,7 @@ export const init = (opts: Opts) => {
 
   const handleSubmit = async (e: SubmitEvent): Promise<void> => {
     e.preventDefault();
+    crossChecksDeferred = false;
 
     // Paint every field red; the user is trying to submit, so they should
     // see all the work that's left.

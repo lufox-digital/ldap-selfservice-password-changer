@@ -8,25 +8,27 @@ This application targets **WCAG 2.2 Level AAA compliance** with adaptive feature
 
 ### Level AAA Criteria Targeted
 
-| Criterion | Level | Description                 | Implementation                          |
-| --------- | ----- | --------------------------- | --------------------------------------- |
-| **1.4.6** | AAA   | Contrast (Enhanced)         | 7:1 contrast ratio for all text         |
-| **1.4.8** | AAA   | Visual Presentation         | Enhanced text spacing, generous padding |
-| **2.3.3** | AAA   | Animation from Interactions | Respects `prefers-reduced-motion`       |
-| **2.5.5** | AAA   | Target Size (Enhanced)      | 44×44px minimum (comfortable mode)      |
+| Criterion | Level | Description                 | Implementation                                                                |
+| --------- | ----- | --------------------------- | ----------------------------------------------------------------------------- |
+| **1.4.6** | AAA   | Contrast (Enhanced)         | 7:1 for form text and button labels, except the light-mode footer (see below) |
+| **1.4.8** | AAA   | Visual Presentation         | Enhanced text spacing, generous padding                                       |
+| **2.3.3** | AAA   | Animation from Interactions | Respects `prefers-reduced-motion`                                             |
+| **2.5.5** | AAA   | Target Size (Enhanced)      | 44×44px buttons and 44px-tall inputs (comfortable mode)                       |
+
+Exception to 1.4.6: the primary button under the Lufox preset (`BRANDING_THEME=lufox`) is white on the brand blue #2563EB, about 5.2:1 (6.7:1 on hover) in both modes, which meets 1.4.3 but not 1.4.6. In compact mode the subtitle, the footer and links use `compact:text-xs` (12px). Labels, hints, error text, the password checklist and the button text in compact mode are 14px; text typed into an input is 16px in both modes.
 
 ### Level AA Criteria Met
 
-| Criterion  | Level | Description           | Implementation                            |
-| ---------- | ----- | --------------------- | ----------------------------------------- |
-| **1.4.3**  | AA    | Contrast (Minimum)    | Exceeds with 7:1 ratio                    |
-| **1.4.10** | AA    | Reflow                | Responsive design, no horizontal scroll   |
-| **1.4.11** | AA    | Non-text Contrast     | 3:1 for UI components                     |
-| **1.4.12** | AA    | Text Spacing          | User-adjustable spacing supported         |
-| **2.4.7**  | AA    | Focus Visible         | Enhanced focus indicators on all elements |
-| **2.5.8**  | AA    | Target Size (Minimum) | 36×36px minimum (compact mode)            |
-| **4.1.2**  | AA    | Name, Role, Value     | Comprehensive ARIA attributes             |
-| **4.1.3**  | AA    | Status Messages       | ARIA live regions for validation          |
+| Criterion  | Level | Description           | Implementation                                   |
+| ---------- | ----- | --------------------- | ------------------------------------------------ |
+| **1.4.3**  | AA    | Contrast (Minimum)    | Met everywhere; 7:1 except the light-mode footer |
+| **1.4.10** | AA    | Reflow                | Responsive design, no horizontal scroll          |
+| **1.4.11** | AA    | Non-text Contrast     | 3:1 for UI components                            |
+| **1.4.12** | AA    | Text Spacing          | User-adjustable spacing supported                |
+| **2.4.7**  | AA    | Focus Visible         | Enhanced focus indicators on all elements        |
+| **2.5.8**  | AA    | Target Size (Minimum) | 36×36px buttons (compact mode)                   |
+| **4.1.2**  | AA    | Name, Role, Value     | Comprehensive ARIA attributes                    |
+| **4.1.3**  | AA    | Status Messages       | ARIA live regions for validation                 |
 
 ## Accessibility Features
 
@@ -61,28 +63,28 @@ Three-state theme system that adapts to user preferences:
 Three-state density system that adapts to device capabilities:
 
 - **Auto Mode**: Automatically detects touch devices and high contrast preferences
-- **Comfortable Mode**: Spacious layout (WCAG AAA)
-- **Compact Mode**: Condensed layout (WCAG AA)
+- **Comfortable Mode**: Spacious layout with 44×44px buttons and 48px input boxes (44px-tall inputs)
+- **Compact Mode**: Condensed layout with 36×36px buttons and 36px input boxes on devices without a touch screen; with a touch screen buttons stay 44px and input boxes 48px
 
-#### Comfortable Mode (AAA)
+#### Comfortable Mode
 
-- ✅ All labels visible above inputs
-- ✅ 44×44px minimum touch targets (2.5.5 AAA)
+- ✅ 44×44px minimum touch targets for buttons and 44px-tall text inputs (2.5.5 AAA; see below)
 - ✅ Enhanced spacing and padding
-- ✅ Visible help buttons with tooltips
-- ✅ Generous line-height and letter-spacing
 
 **Automatic Activation**:
 
 - Touch devices (`pointer: coarse`)
 - High contrast preference (`prefers-contrast: more`)
 
-#### Compact Mode (AA)
+#### Compact Mode
 
-- ✅ Labels hidden visually but accessible to screen readers (`sr-only`)
-- ✅ 36×36px minimum touch targets (2.5.8 AA)
+- ✅ 36×36px minimum button targets with a fine pointer (2.5.8 AA; 2.5.5 AAA is met for buttons in comfortable mode)
+- ✅ On a device with a touch screen (`any-pointer: coarse`, which also matches a touchscreen laptop whose primary pointer is a trackpad) the toolbar toggles, reveal buttons and form buttons keep 44px (`compact:any-pointer-coarse:h-11`) and input boxes 48px (`compact:any-pointer-coarse:h-12`), so a user who picks compact mode there keeps 2.5.5
 - ✅ Optimized spacing for mouse/trackpad users
-- ✅ Help buttons hidden (requirements in tooltips)
+
+The sizes above are the bordered boxes. For a text field the focusable `<input>` sits inside its box, inside a 2px border and 12px side padding, so the box is taller than the target: 48px in comfortable mode and in compact mode on a touch screen (`h-12`), which leaves the input 44px tall and 28px narrower than the box. With `prefers-contrast: more` the border grows to 3px and the box to 50px (`contrast-more:…:h-[50px]`), so the input stays 44px. In compact mode with a mouse the box is 36px and the input 32px; with `prefers-contrast: more` it is 30px, but automatic density never picks compact mode then, so only a compact mode chosen by hand gives 30px. Clicking the box's border or padding does not focus the input; clicking the field's label does.
+
+Both modes show the same content: every field label is visible above its input at 14px, and error text and the password checklist are 14px. Only the subtitle, the footer and links shrink to 12px in compact mode (`compact:text-xs`).
 
 **Automatic Activation**:
 
@@ -96,7 +98,6 @@ Full keyboard accessibility:
 - **Tab**: Navigate forward through interactive elements
 - **Shift+Tab**: Navigate backward
 - **Enter/Space**: Activate buttons and toggles
-- **Escape**: Close help tooltips
 - **Arrow Keys**: Navigate within groups (future enhancement)
 
 All interactive elements have visible focus indicators that exceed WCAG 2.2 requirements.
@@ -114,18 +115,22 @@ Comprehensive ARIA implementation:
 **Example ARIA Labels**:
 
 ```html
-<!-- Density toggle -->
+<!-- Density toggle (toolbar) -->
 <button
-  aria-label="Density: Auto density (follows system preferences).
-                     Click to switch to Comfortable mode (WCAG AAA,
-                     spacious layout with all labels)"
->
-  <!-- Password reveal -->
-  <button aria-label="Show password" aria-pressed="false">
-    <!-- Form validation -->
-    <input aria-invalid="false" aria-describedby="help-new errors-new" />
-  </button>
-</button>
+  type="button"
+  id="densityToggle"
+  aria-label="Density: automatic (follows your device). Click to switch to comfortable"
+></button>
+
+<!-- New password: the input and its reveal button are siblings -->
+<input
+  id="input-new_password"
+  type="password"
+  aria-invalid="false"
+  aria-describedby="errors-new_password password-policy-length password-policy-numbers"
+/>
+<button type="button" data-purpose="reveal" aria-label="Show password" aria-pressed="false"></button>
+<div id="errors-new_password" role="alert" aria-live="polite"></div>
 ```
 
 ### 5. Motion & Animation
@@ -144,14 +149,13 @@ Respects user motion preferences (WCAG 2.3.3 AAA):
 
 All animations disabled instantly for users with motion sensitivity.
 
-### 6. Context-Sensitive Help
+### 6. Field Hints
 
-Password requirement tooltips with proper accessibility:
+A field that needs a hint shows it permanently below its label, for example the username format:
 
-- **Visible in Comfortable Mode**: Help buttons (?) next to password fields
-- **Hidden in Compact Mode**: Requirements shown in ARIA descriptions
-- **Keyboard Accessible**: Focusable with Enter/Space to toggle
-- **Screen Reader Friendly**: `aria-describedby` links to detailed requirements
+- **Always visible**: no toggle button, so the hint costs no click and no extra tab stop
+- **Screen Reader Friendly**: the input's `aria-describedby` points to the hint
+- **Password rules**: the live requirements checklist below the new-password field takes the place of a hint; the new-password input's `aria-describedby` points to each of its rules, so the description reads every rule with its met/unmet state. A reason the checklist has no row for (the field is empty, the password contains the username, or it matches the current password) appears as inline error text. While the username or current password is being typed, such an error is only removed once it no longer applies; one that newly applies appears when that field loses focus, so the alert does not flash on and off per keystroke. The description reads that error container first, then one item per rule; which rules exist depends on the configured minimums, so the ids in the example above vary
 
 ### 7. Password Manager Support
 
@@ -178,7 +182,7 @@ Optimized for credential managers:
 
 **Expected Results**:
 
-- All text: ≥7:1 (AAA)
+- All text: ≥7:1 (AAA), except the primary button under the Lufox preset: ≥4.5:1 (AA)
 - UI components: ≥3:1 (AA)
 - Focus indicators: ≥3:1 (AA)
 
@@ -221,7 +225,7 @@ Optimized for credential managers:
 
 3. **Dynamic Content**
    - [ ] Validation errors announced when they appear
-   - [ ] Help tooltips announced when opened
+   - [ ] Focusing the new-password field announces each password rule with its met/unmet state as its description
    - [ ] Loading states announced ("Form is busy")
 
 ### System Preference Testing
@@ -282,8 +286,7 @@ Optimized for credential managers:
 
 - Density automatically switches to Comfortable mode
 - All labels visible
-- Touch targets ≥44×44px
-- Help buttons visible
+- Button touch targets ≥44×44px; text inputs ≥44px tall
 
 #### Compact Mode Auto-Activation
 
@@ -296,9 +299,8 @@ Optimized for credential managers:
 **Expected Results**:
 
 - Density automatically switches to Compact mode
-- Labels hidden visually (but screen reader accessible)
-- Touch targets ≥36×36px
-- Help buttons hidden
+- Labels stay visible
+- Button targets ≥36×36px; text inputs ≥32px tall (automatic density never picks compact mode under `prefers-contrast: more`)
 
 ### Manual Accessibility Audit
 

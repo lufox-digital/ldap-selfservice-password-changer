@@ -155,9 +155,9 @@ export const initDensityToggle = () => {
 
       // Update ARIA label for accessibility
       const modeLabels = {
-        auto: "Auto density (follows system preferences)",
-        comfortable: "Comfortable mode (WCAG AAA, spacious layout with all labels)",
-        compact: "Compact mode (WCAG AA, simplified layout with hidden labels)"
+        auto: "automatic (follows your device)",
+        comfortable: "comfortable",
+        compact: "compact"
       };
 
       const nextMode: DensityMode = mode === "auto" ? "comfortable" : mode === "comfortable" ? "compact" : "auto";

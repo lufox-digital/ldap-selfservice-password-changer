@@ -811,18 +811,18 @@ Steps:
 1. Set density to comfortable mode
 2. Observe all form field labels visible
 3. Set density to compact mode
-4. Verify labels are visually hidden but present in DOM (sr-only)
+4. Verify the labels are still visible at the same size
 
-Expected: Comfortable shows labels, compact hides visually but keeps accessible
+Expected: Both modes show every label; only spacing and control size change
 
-**Test 3: Help Button Visibility**
+**Test 3: Field Hint Visibility**
 
 Steps:
 
-1. Set density to comfortable mode → help buttons visible
-2. Set density to compact mode → help buttons hidden
+1. Open the change-password page in either density mode
+2. Verify the username hint ("for example firstname.lastname") is visible below the label without any click
 
-Expected: Help buttons toggle with density mode
+Expected: Hints are always visible and referenced by the input's `aria-describedby`
 
 #### Auto Mode Detection Tests
 
@@ -895,9 +895,9 @@ Steps:
 
 Expected ARIA Labels:
 
-- Auto: "Density: Auto density (follows system preferences). Click to switch to Comfortable mode"
-- Comfortable: "Density: Comfortable mode (WCAG AAA, spacious layout). Click to switch to Compact mode"
-- Compact: "Density: Compact mode (WCAG AA, simplified layout). Click to switch to Auto density"
+- Auto: "Density: automatic (follows your device). Click to switch to comfortable"
+- Comfortable: "Density: comfortable. Click to switch to compact"
+- Compact: "Density: compact. Click to switch to automatic (follows your device)"
 
 **Test 10: Screen Reader Announcements**
 
@@ -935,19 +935,21 @@ Expected: Reduced contrast colors applied (lighter text, softer backgrounds)
 
 #### WCAG 2.2 Compliance Verification
 
-**Comfortable Mode (AAA)**
+**Both Modes** (density changes spacing and control size, not colors or content)
 
-- ✅ 1.4.6 Contrast (Enhanced): 7:1 contrast ratio for text
-- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets
-- ✅ 1.4.12 Text Spacing: Generous padding and line-height
+- ✅ 1.4.6 Contrast (Enhanced): 7:1 or more for the form text (labels, hints, input text, error text, password checklist) and the button labels, in light and dark mode
+- ⚠️ Exception: the primary button under the Lufox preset (`BRANDING_THEME=lufox`) is white on the brand blue #2563EB, about 5.2:1 (6.7:1 on hover) in both modes, which meets 1.4.3 but not 1.4.6
 - ✅ 1.3.1 Info and Relationships: All labels visible
-
-**Compact Mode (AA)**
-
-- ✅ 1.4.3 Contrast (Minimum): 4.5:1 contrast ratio for text
-- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum touch targets
-- ✅ 1.3.1 Info and Relationships: Labels accessible via sr-only
 - ✅ 4.1.2 Name, Role, Value: Proper ARIA labels
+
+**Comfortable Mode**
+
+- ✅ 2.5.5 Target Size (Enhanced): 44×44px minimum touch targets for buttons; text inputs are 44px tall inside a 48px bordered box (50px under `prefers-contrast: more`)
+- ✅ 1.4.12 Text Spacing: Generous padding and line-height
+
+**Compact Mode**
+
+- ✅ 2.5.8 Target Size (Minimum): 36×36px minimum targets for buttons on devices without a touch screen (text inputs at least 30px tall inside a 36px box); 44px buttons and 44px-tall inputs on devices with one
 
 **System Preference Support**
 

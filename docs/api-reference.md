@@ -269,8 +269,8 @@ All validation rules are configurable via environment variables or command-line 
 Errors are displayed below each input field in real-time:
 
 - Red border around input container
-- Error messages in red text (text-xs text-red-400)
-- Submit button disabled while errors exist
+- Error messages in 14px red text (`text-sm text-error-dark`, `dark:text-error-light` in dark mode)
+- Submitting with errors is blocked: every field shows its errors, and the error summary at the top of the form lists them and receives focus
 
 ### Server-Side Error Response
 

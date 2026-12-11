@@ -1,23 +1,8 @@
-import {
-  buildPolicyRules,
-  mustBeLongerThan,
-  mustIncludeLowercase,
-  mustIncludeNumbers,
-  mustIncludeSymbols,
-  mustIncludeUppercase,
-  mustMatchNewPassword,
-  mustNotBeEmpty
-} from "./validators.js";
+import { buildChecklistValidators, mustMatchNewPassword, mustNotBeEmpty } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, showSuccess } from "./form-submit.js";
-import {
-  type FieldError,
-  setFieldErrors,
-  setFieldInvalidStyle,
-  setSubmitError,
-  updateErrorSummary
-} from "./error-utils.js";
-import { renderPolicyList } from "./policy-ui.js";
+import { bindSubmit, createBlurRunner, showSuccess } from "./form-submit.js";
+import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
+import { bindPolicyChecklist } from "./policy-ui.js";
 import {
   ensureTurnstileWidget,
   getTurnstileToken,
@@ -77,14 +62,7 @@ export const init = (opts: Opts) => {
     [
       "new_password",
       "New Password",
-      [
-        mustNotBeEmpty("New Password"),
-        mustBeLongerThan(opts.minLength, "New Password"),
-        mustIncludeNumbers(opts.minNumbers, "New Password"),
-        mustIncludeSymbols(opts.minSymbols, "New Password"),
-        mustIncludeUppercase(opts.minUppercase, "New Password"),
-        mustIncludeLowercase(opts.minLowercase, "New Password")
-      ]
+      [mustNotBeEmpty("New Password"), ...buildChecklistValidators(opts, "New Password")]
     ],
     [
       "confirm_password",
@@ -110,10 +88,6 @@ export const init = (opts: Opts) => {
     const paint = (errors: string[]) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };
-    const paintBorderOnly = (invalid: boolean) => {
-      errorContainer.replaceChildren();
-      setFieldInvalidStyle(inputContainer, input, invalid);
-    };
 
     if (revealButton) {
       revealButton.addEventListener("click", (e) => {
@@ -127,34 +101,12 @@ export const init = (opts: Opts) => {
       });
     }
 
-    const helpButton = f.querySelector<HTMLButtonElement>('button[data-purpose="help"]');
-    const helpText = f.querySelector<HTMLDivElement>('div[data-purpose="helpText"]');
-    if (helpButton && helpText) {
-      helpButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        const isExpanded = helpButton.getAttribute("aria-expanded") === "true";
-        const newExpanded = !isExpanded;
-        helpButton.setAttribute("aria-expanded", newExpanded.toString());
-        helpText.classList.toggle("hidden", !newExpanded);
-      });
-    }
-
-    return { name, label, input, getValue, getErrors, paint, paintBorderOnly };
+    return { name, label, input, getValue, getErrors, paint };
   });
 
-  // Live policy checklist tied to the New Password field. When present, it
-  // becomes the visual source of truth for password-rule violations — we
-  // suppress the field's inline error text so the user doesn't see the
-  // same rules twice (the red border + aria-invalid still flip on).
   const policyList = document.querySelector<HTMLUListElement>("#password-policy");
   const newPasswordField = fields.find((f) => f.name === "new_password");
-  const policyUpdater = policyList && newPasswordField ? renderPolicyList(policyList, buildPolicyRules(opts)) : null;
-  if (policyUpdater && newPasswordField) {
-    policyUpdater(newPasswordField.getValue());
-    newPasswordField.paint = (errors) => {
-      newPasswordField.paintBorderOnly(errors.length > 0);
-    };
-  }
+  const policyUpdater = policyList && newPasswordField ? bindPolicyChecklist(policyList, newPasswordField, opts) : null;
 
   const touched = new Set<string>();
 
@@ -176,17 +128,20 @@ export const init = (opts: Opts) => {
     submitButton.setAttribute("aria-busy", (!enabled).toString());
   };
 
+  const runBlurWork = createBlurRunner(form);
   form.addEventListener(
     "blur",
     (e) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      touched.add(f.name);
-      f.paint(f.getErrors());
-      if (!errorSummary.classList.contains("hidden")) {
-        updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
-      }
+      runBlurWork(() => {
+        touched.add(f.name);
+        f.paint(f.getErrors());
+        if (!errorSummary.classList.contains("hidden")) {
+          updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
+        }
+      }, e.relatedTarget);
     },
     true
   );

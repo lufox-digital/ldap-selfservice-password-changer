@@ -102,21 +102,21 @@ const passwordResetKey = "passwordReset"
 // InputOpts holds configuration for rendering HTML input fields with validation and accessibility attributes.
 type InputOpts struct {
 	Name         string
-	Placeholder  string
+	Label        string
 	Type         string
 	Autocomplete string
 	Help         string
 }
 
 // MakeInputOpts creates an InputOpts configuration for rendering form input fields.
-func MakeInputOpts(name, placeholder, inputType, autocomplete, help string) InputOpts {
+func MakeInputOpts(name, label, inputType, autocomplete, help string) InputOpts {
 	if inputType != inputTypePassword && inputType != inputTypeText && inputType != inputTypeEmail {
 		panic("InputOpts type must be one of `password`, `text`, or `email`")
 	}
 
 	return InputOpts{
 		name,
-		placeholder,
+		label,
 		inputType,
 		autocomplete,
 		help,

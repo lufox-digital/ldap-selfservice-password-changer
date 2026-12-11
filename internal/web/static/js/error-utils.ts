@@ -49,6 +49,15 @@ export interface FieldError {
 }
 
 /**
+ * The text of a summary entry. Most messages already start with the field
+ * name ("Username must not be empty"); prefixing the label again would read
+ * "Username: Username …". The label must be a whole word, so "Email" does not
+ * swallow "Emailed …".
+ */
+const summaryEntryText = (fe: FieldError): string =>
+  fe.error.startsWith(`${fe.label} `) ? fe.error : `${fe.label}: ${fe.error}`;
+
+/**
  * Updates error summary visibility, content and focus (WCAG 3.3.6).
  * When errors exist, renders a linked list (<ol> of anchor links) so users
  * can jump directly to the broken field.
@@ -67,9 +76,28 @@ export function updateErrorSummary(
   }
 
   const fieldWord = errorCount === 1 ? "field" : "fields";
-  errorSummaryText.textContent = `Please correct ${errorCount.toString()} ${fieldWord} below`;
-
+  const summaryText = `Please correct ${errorCount.toString()} ${fieldWord} below`;
   let list = errorSummary.querySelector<HTMLOListElement>("ol[data-purpose='errorList']");
+
+  // The summary is an assertive live region: rebuilding it with the same
+  // entries would announce it again on every keystroke. A submit rebuilds it
+  // anyway, so a repeated failed submit is announced again.
+  const entry = (href: string, text: string) => `${href} ${text}`;
+  const wanted = fieldErrors.map((fe) => entry(`#${fe.fieldId}`, summaryEntryText(fe)));
+  const shown = Array.from(list?.querySelectorAll("a") ?? [], (a) =>
+    entry(a.getAttribute("href") ?? "", a.textContent)
+  );
+  if (
+    !focusOnErrors &&
+    !errorSummary.classList.contains("hidden") &&
+    errorSummaryText.textContent === summaryText &&
+    shown.length === wanted.length &&
+    shown.every((s, i) => s === wanted[i])
+  ) {
+    return;
+  }
+
+  errorSummaryText.textContent = summaryText;
   if (!list) {
     list = document.createElement("ol");
     list.dataset["purpose"] = "errorList";
@@ -83,10 +111,7 @@ export function updateErrorSummary(
     const a = document.createElement("a");
     a.href = `#${fe.fieldId}`;
     a.className = "underline hover:no-underline focus:ring-2 focus:ring-error-dark dark:focus:ring-error-light rounded";
-    // Most messages already start with the field name ("Username must not be
-    // empty"); prefixing the label again would read "Username: Username …".
-    // The label must be a whole word, so "Email" does not swallow "Emailed …".
-    a.textContent = fe.error.startsWith(`${fe.label} `) ? fe.error : `${fe.label}: ${fe.error}`;
+    a.textContent = summaryEntryText(fe);
     a.addEventListener("click", (e) => {
       e.preventDefault();
       const target = document.getElementById(fe.fieldId);
@@ -114,12 +139,8 @@ export function setSubmitError(container: HTMLElement, message: string): void {
   if (message) container.appendChild(createErrorElement(message));
 }
 
-/**
- * Toggle red border + aria-invalid without rendering inline error text.
- * Used when error text is surfaced elsewhere (e.g. the live password-policy
- * checklist takes over the new_password text channel).
- */
-export function setFieldInvalidStyle(inputContainer: HTMLElement, input: HTMLInputElement, invalid: boolean): void {
+/** Toggle the red border and aria-invalid of a field (used by setFieldErrors). */
+function setFieldInvalidStyle(inputContainer: HTMLElement, input: HTMLInputElement, invalid: boolean): void {
   if (invalid) {
     inputContainer.classList.add("!border-error-dark", "dark:!border-error-light");
     input.setAttribute("aria-invalid", "true");
@@ -139,13 +160,21 @@ export function setFieldErrors(
   errorContainer: HTMLElement,
   inputContainer: HTMLElement,
   input: HTMLInputElement,
-  errors: string[]
+  errors: string[],
+  invalid = errors.length > 0
 ): void {
+  setFieldInvalidStyle(inputContainer, input, invalid);
+
+  // Only the first failing rule is shown. The container is a live region:
+  // rebuilding it with the same message would announce it again on every
+  // keystroke.
+  const wanted = errors.slice(0, 1);
+  const shown = Array.from(errorContainer.children, (el) => el.textContent);
+  if (shown.length === wanted.length && shown.every((text, i) => text === wanted[i])) return;
+
   // Clear existing errors using safe DOM method
   errorContainer.replaceChildren();
-
-  setFieldInvalidStyle(inputContainer, input, errors.length > 0);
-
-  const first = errors[0];
-  if (first) errorContainer.appendChild(createErrorElement(first));
+  for (const error of wanted) {
+    errorContainer.appendChild(createErrorElement(error));
+  }
 }

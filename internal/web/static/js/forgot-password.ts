@@ -1,6 +1,6 @@
 import { mustNotBeEmpty, isValidEmail, invalidEmailMessage } from "./validators.js";
 import { initThemeToggle, initDensityToggle } from "./toggles.js";
-import { bindSubmit, showSuccess } from "./form-submit.js";
+import { bindSubmit, createBlurRunner, showSuccess } from "./form-submit.js";
 import { type FieldError, setFieldErrors, setSubmitError, updateErrorSummary } from "./error-utils.js";
 import {
   ensureTurnstileWidget,
@@ -85,18 +85,6 @@ export const init = (rawMode: string) => {
       setFieldErrors(errorContainer, inputContainer, input, errors);
     };
 
-    const helpButton = f.querySelector<HTMLButtonElement>('button[data-purpose="help"]');
-    const helpText = f.querySelector<HTMLDivElement>('div[data-purpose="helpText"]');
-    if (helpButton && helpText) {
-      helpButton.addEventListener("click", (e) => {
-        e.preventDefault();
-        const isExpanded = helpButton.getAttribute("aria-expanded") === "true";
-        const newExpanded = !isExpanded;
-        helpButton.setAttribute("aria-expanded", newExpanded.toString());
-        helpText.classList.toggle("hidden", !newExpanded);
-      });
-    }
-
     return { name, label, input, getValue, getErrors, paint };
   });
 
@@ -120,17 +108,20 @@ export const init = (rawMode: string) => {
     submitButton.setAttribute("aria-busy", (!enabled).toString());
   };
 
+  const runBlurWork = createBlurRunner(form);
   form.addEventListener(
     "blur",
     (e) => {
       const target = e.target as HTMLElement;
       const f = fields.find((x) => x.input === target);
       if (!f) return;
-      touched.add(f.name);
-      f.paint(f.getErrors());
-      if (!errorSummary.classList.contains("hidden")) {
-        updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
-      }
+      runBlurWork(() => {
+        touched.add(f.name);
+        f.paint(f.getErrors());
+        if (!errorSummary.classList.contains("hidden")) {
+          updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
+        }
+      }, e.relatedTarget);
     },
     true
   );
