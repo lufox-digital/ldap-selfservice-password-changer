@@ -104,14 +104,16 @@ func TestTheme_LufoxYieldsTheHeaderToTheOperatorLogo(t *testing.T) {
 	}
 }
 
-// The legal links stay when the source-code link is switched off.
+// The legal links stay when the source-code link is switched off, and every
+// footer link is a touch target of at least 44 by 44 pixels (WCAG 2.5.5).
 func TestTheme_LufoxFooterKeepsTheLegalLinks(t *testing.T) {
+	anchor := regexp.MustCompile(`<a href="([^"]*)"[^>]*\bclass="([^"]*)"[^>]*>([^<]*)</a>`)
 	for _, attribution := range []bool{true, false} {
 		for name, html := range renderAllPages(t, lufoxBranding(t, attribution)) {
 			for _, link := range []string{
-				`<a href="https://www.lufox.de/impressum/" lang="de">Impressum</a>`,
-				`<a href="https://www.lufox.de/datenschutz/" lang="de">Datenschutz</a>`,
-				"Lufox Digital GmbH",
+				`<a href="https://www.lufox.de/impressum/" lang="de" `,
+				`<a href="https://www.lufox.de/datenschutz/" lang="de" `,
+				">Impressum</a>", ">Datenschutz</a>", "Lufox Digital GmbH",
 			} {
 				if !strings.Contains(html, link) {
 					t.Errorf("%s (attribution %v): footer lacks %s", name, attribution, link)
@@ -119,6 +121,24 @@ func TestTheme_LufoxFooterKeepsTheLegalLinks(t *testing.T) {
 			}
 			if got := strings.Contains(html, "GopherPass on GitHub"); got != attribution {
 				t.Errorf("%s (attribution %v): source link shown = %v", name, attribution, got)
+			}
+			checkFooterTouchTargets(t, name, anchor, html)
+		}
+	}
+}
+
+func checkFooterTouchTargets(t *testing.T, name string, anchor *regexp.Regexp, html string) {
+	t.Helper()
+	footer := regexp.MustCompile(`(?s)<footer[^>]*lufox-footer.*?</footer>`).FindString(html)
+	links := anchor.FindAllStringSubmatch(footer, -1)
+	if len(links) < 2 || len(links) != strings.Count(footer, "<a ") {
+		t.Fatalf("%s: footer links without a class: %s", name, footer)
+	}
+	for _, link := range links {
+		classes := " " + link[2] + " "
+		for _, want := range []string{"inline-flex", "items-center", "min-h-11", "min-w-11"} {
+			if !strings.Contains(classes, " "+want+" ") {
+				t.Errorf("%s: footer link %q lacks %s", name, link[3], want)
 			}
 		}
 	}
