@@ -51,7 +51,9 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
  * FALLBACK_MS. A blur that moves the focus into an iframe (the Turnstile
  * widget) waits FALLBACK_MS, since the page sees no press or release there;
  * a key press or input runs it earlier, and a press on the page takes it over
- * as above. A blur from the keyboard runs at once.
+ * as above. A blur from the keyboard runs at once, except Tab into the
+ * Turnstile iframe: the focus lands in no element of this page, so it waits
+ * FALLBACK_MS like the iframe case above.
  */
 export const createBlurRunner = (
   form: HTMLFormElement
