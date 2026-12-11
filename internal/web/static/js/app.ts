@@ -42,7 +42,7 @@ export const init = (opts: Opts) => {
   initThemeToggle();
   initDensityToggle();
 
-  const successContainer = document.querySelector<HTMLDivElement>("div[data-purpose='successContainer']");
+  const successContainer = document.querySelector<HTMLElement>("section[data-purpose='successContainer']");
   if (!successContainer) throw new Error("Could not find success container element");
 
   const form = document.querySelector<HTMLFormElement>("#form");

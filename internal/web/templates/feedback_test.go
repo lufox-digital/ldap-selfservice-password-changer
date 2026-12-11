@@ -37,7 +37,7 @@ func TestFeedback_SuccessMessageIsFocusable(t *testing.T) {
 // The success container takes focus, so it is not also a live region (that
 // would announce the text twice), and the focus must be visible.
 func TestFeedback_SuccessMessageFocusIsVisibleAndAnnouncedOnce(t *testing.T) {
-	tag := regexp.MustCompile(`<div[^>]*data-purpose="successContainer"[^>]*>`)
+	tag := regexp.MustCompile(`<section[^>]*data-purpose="successContainer"[^>]*>`)
 	class := regexp.MustCompile(`class="([^"]*)"`)
 	for name, html := range renderAllPages(t, options.DefaultBranding()) {
 		open := tag.FindString(html)
@@ -52,11 +52,12 @@ func TestFeedback_SuccessMessageFocusIsVisibleAndAnnouncedOnce(t *testing.T) {
 			t.Errorf("%s: success container needs a visible focus ring: %s", name, open)
 		}
 		// A focused div without a name announces nothing: the container is a
-		// group named by the message paragraph.
-		if !strings.Contains(open, `role="group"`) ||
+		// native <section> named by the message paragraph (exposed as a region),
+		// with no ARIA role of its own.
+		if strings.Contains(open, "role=") ||
 			!strings.Contains(open, `aria-labelledby="success-message-text"`) ||
 			!regexp.MustCompile(`<p id="success-message-text"[^>]*>[^<]+</p>`).MatchString(html) {
-			t.Errorf("%s: success container must be a group named by its message: %s", name, open)
+			t.Errorf("%s: success container must be a section named by its message, without a role: %s", name, open)
 		}
 	}
 }
