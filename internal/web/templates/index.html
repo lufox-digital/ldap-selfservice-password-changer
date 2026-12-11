@@ -43,7 +43,7 @@
             </p>
           </div>
           <!-- prettier-ignore -->
-          {{ template "input" InputOpts "username" "Username" "text" "username" "Your network username, for example firstname.lastname." }}
+          {{ template "input" InputOpts "username" "Username" "text" "username" .opts.UsernameHint }}
           <!-- prettier-ignore -->
           {{ template "input" InputOpts "current_password" "Current Password" "password" "current-password" "" }}
           <!-- prettier-ignore -->
