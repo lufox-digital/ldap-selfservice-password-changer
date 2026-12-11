@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `BRANDING_USERNAME_EXAMPLE` sets the username the hint below each username field gives as an example ([#764](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/764)). Unset or empty, the hint gives none.
+
 ### Changed
 
 - The footer attribution reads "Built by Lufox Digital GmbH" and links to www.lufox.de: Netresearch DTT GmbH is now Lufox Digital GmbH.
-- **The username hints show no example by default.** They used to say "for example firstname.lastname", which is wrong for directories with another username pattern. `BRANDING_USERNAME_EXAMPLE` sets the example; existing installations that want the old hint set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
+- **The username hints show no example by default.** v1.8.0 told every user "Enter your network username (e.g., firstname.lastname)", which is wrong for directories with another username pattern. The hint now reads "Your network username."; installations that want the old example set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
 
 ---
 
