@@ -21,7 +21,7 @@ func pluralize(word string, amount uint) string {
 }
 
 func errPasswordTooLong() error {
-	return userError(fmt.Sprintf(
+	return inputError(fmt.Sprintf(
 		"The new password must not be longer than %d characters.",
 		MaxPasswordLength,
 	))
@@ -47,7 +47,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check minimum length.
 	if uint(length) < opts.MinLength {
-		return userError(fmt.Sprintf(
+		return inputError(fmt.Sprintf(
 			"The new password must be at least %d characters long.",
 			opts.MinLength,
 		))
@@ -60,7 +60,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check minimum numbers.
 	if !validators.MinNumbersInString(password, opts.MinNumbers) {
-		return userError(fmt.Sprintf(
+		return inputError(fmt.Sprintf(
 			"The new password must contain at least %d %s.",
 			opts.MinNumbers,
 			pluralize("number", opts.MinNumbers),
@@ -69,7 +69,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check minimum symbols.
 	if !validators.MinSymbolsInString(password, opts.MinSymbols) {
-		return userError(fmt.Sprintf(
+		return inputError(fmt.Sprintf(
 			"The new password must contain at least %d %s.",
 			opts.MinSymbols,
 			pluralize("symbol", opts.MinSymbols),
@@ -78,7 +78,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check minimum uppercase letters.
 	if !validators.MinUppercaseLettersInString(password, opts.MinUppercase) {
-		return userError(fmt.Sprintf(
+		return inputError(fmt.Sprintf(
 			"The new password must contain at least %d uppercase %s.",
 			opts.MinUppercase,
 			pluralize("letter", opts.MinUppercase),
@@ -87,7 +87,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 
 	// Check minimum lowercase letters.
 	if !validators.MinLowercaseLettersInString(password, opts.MinLowercase) {
-		return userError(fmt.Sprintf(
+		return inputError(fmt.Sprintf(
 			"The new password must contain at least %d lowercase %s.",
 			opts.MinLowercase,
 			pluralize("letter", opts.MinLowercase),
@@ -98,7 +98,7 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 	if !opts.PasswordCanIncludeUsername &&
 		username != "" &&
 		strings.Contains(strings.ToLower(password), strings.ToLower(username)) {
-		return userError(msgPasswordHasUsername)
+		return inputError(msgPasswordHasUsername)
 	}
 
 	return nil

@@ -148,7 +148,7 @@ func TestResetRequestIdentifierGuardRunsBeforeTurnstile(t *testing.T) {
 // reset-password is deliberately absent: its parameter check sits in the
 // method and ran after the limiter before this chain existed too, so a
 // wrong-count request there does spend a slot. Adding a guard would change a
-// 429 into a 500.
+// 429 into a 400.
 func TestMalformedRequestIsRefusedBeforeTheLimiters(t *testing.T) {
 	tests := []struct {
 		name       string
@@ -159,13 +159,13 @@ func TestMalformedRequestIsRefusedBeforeTheLimiters(t *testing.T) {
 		{
 			name:       "change-password with two parameters",
 			body:       `{"method":"change-password","params":["testuser","OldPass123!"]}`,
-			wantStatus: http.StatusInternalServerError,
+			wantStatus: http.StatusBadRequest,
 			wantBody:   ErrInvalidArgumentCount.Error(),
 		},
 		{
 			name:       "request-password-reset with no parameters",
 			body:       `{"method":"request-password-reset","params":[]}`,
-			wantStatus: http.StatusInternalServerError,
+			wantStatus: http.StatusBadRequest,
 			wantBody:   ErrInvalidArgumentCount.Error(),
 		},
 		{

@@ -272,7 +272,7 @@ func TestHandleWithPasswordResetEnabled(t *testing.T) {
 		{
 			name:       "reset-password with services enabled",
 			body:       `{"method":"reset-password","params":["validtoken","NewPass123!"]}`,
-			wantStatus: http.StatusInternalServerError, // Token not found (expected)
+			wantStatus: http.StatusUnprocessableEntity, // Token not found: an invalid reset link
 		},
 	}
 

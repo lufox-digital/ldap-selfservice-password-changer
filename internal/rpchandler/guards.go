@@ -118,7 +118,7 @@ func guardChangePasswordParams(_ *Handler, c fiber.Ctx, in guardInput) (bool, er
 		return false, nil
 	}
 
-	return true, sendErrorResponse(c, http.StatusInternalServerError, ErrInvalidArgumentCount.Error())
+	return true, sendErrorResponse(c, http.StatusBadRequest, ErrInvalidArgumentCount.Error())
 }
 
 // guardResetRequestParams does the same for a reset request, and additionally
@@ -128,7 +128,7 @@ func guardResetRequestParams(_ *Handler, c fiber.Ctx, in guardInput) (bool, erro
 		return false, nil
 	}
 
-	return true, sendErrorResponse(c, http.StatusInternalServerError, ErrInvalidArgumentCount.Error())
+	return true, sendErrorResponse(c, http.StatusBadRequest, ErrInvalidArgumentCount.Error())
 }
 
 // guardResetRequestIdentifierLength refuses an identifier that cannot be an

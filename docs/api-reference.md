@@ -70,7 +70,7 @@ Changes a user's password in the LDAP/ActiveDirectory server.
 }
 ```
 
-**HTTP Status**: 500 Internal Server Error
+**HTTP Status**: 422 Unprocessable Content
 
 **Common Validation Errors**:
 
@@ -125,7 +125,7 @@ When Cloudflare Turnstile protection is enabled, a missing or invalid `turnstile
 
 **HTTP Status**: 500 Internal Server Error
 
-Every error of the directory change returns this one text: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. The text does not reveal it; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. The cause is logged as `password_change_failed`.
+Every error of the directory change returns this one text and this one status: a wrong current password, an unknown user, a policy violation on the server and an unreachable or misconfigured directory. Several of these can only occur after the user was found, so a separate text for them would reveal which accounts exist. Neither the text nor the status reveals it; the response time still can, because an unknown user fails at the directory lookup and a known one goes on to the change. The cause is logged as `password_change_failed`.
 
 ##### Invalid Method
 
@@ -149,7 +149,7 @@ A body that is not valid JSON, or a call with the wrong number of parameters, re
 }
 ```
 
-**HTTP Status**: 400 Bad Request for a body that is not JSON, 500 Internal Server Error for a wrong parameter count
+**HTTP Status**: 400 Bad Request
 
 ## Implementation Details
 
@@ -274,16 +274,15 @@ Errors are displayed below each input field in real-time:
 
 ### Server-Side Error Response
 
-**Location**: internal/rpchandler/handler.go:33-46
+**Location**: internal/rpchandler/handler.go (`respond`, `statusFor`)
 
-All errors are wrapped in consistent JSON-RPC response format:
+All errors are wrapped in the same JSON-RPC response format, with the message as the only element of `data`:
 
 ```go
-return c.Status(http.StatusInternalServerError).JSON(JSONRPCResponse{
-  Success: false,
-  Data:    []string{err.Error()},
-})
+return sendErrorResponse(c, statusFor(err), err.Error())
 ```
+
+`statusFor` answers 400 for a call with the wrong number of parameters, 422 for an input error (an empty field, a new password that breaks a rule, an invalid or expired reset link), and 500 for everything else, including the directory errors above.
 
 ## Security Considerations
 

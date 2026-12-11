@@ -7,6 +7,14 @@ type userError string
 
 func (e userError) Error() string { return string(e) }
 
+// inputError is shown like a userError, but is caused by what the request
+// carries: an empty field, a new password that breaks a rule, an invalid reset
+// link. It answers 422, so monitoring does not count a mistake in a form as a
+// server fault. statusFor maps every method error to its status.
+type inputError string
+
+func (e inputError) Error() string { return string(e) }
+
 // Texts of the errors the forms show. An unknown user and a wrong current
 // password share msgChangeFailed, so the text of the response does not reveal
 // which accounts exist. The response time still can; see msgChangeFailed.

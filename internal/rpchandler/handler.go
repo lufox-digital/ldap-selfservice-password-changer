@@ -179,10 +179,30 @@ func innermostErrorType(err error) string {
 // respond turns a method result into the JSON-RPC response.
 func respond(c fiber.Ctx, data []string, err error) error {
 	if err != nil {
-		return sendErrorResponse(c, http.StatusInternalServerError, err.Error())
+		return sendErrorResponse(c, statusFor(err), err.Error())
 	}
 
 	return sendSuccessResponse(c, data)
+}
+
+// statusFor is the HTTP status of a method error. A malformed call answers
+// 400, like a body that is not JSON, and an input error 422. Everything else
+// answers 500. That includes msgChangeFailed, one text for a wrong password,
+// an unknown user and an unreachable directory: telling those apart by status
+// would tell apart what the shared text hides. It also includes
+// msgResetFailed, one text for a policy rejection by the directory and an
+// outage, which the handler cannot tell apart.
+func statusFor(err error) int {
+	var input inputError
+
+	switch {
+	case errors.Is(err, ErrInvalidArgumentCount):
+		return http.StatusBadRequest
+	case errors.As(err, &input):
+		return http.StatusUnprocessableEntity
+	default:
+		return http.StatusInternalServerError
+	}
 }
 
 // sendSuccessResponse sends a successful JSON-RPC response.
