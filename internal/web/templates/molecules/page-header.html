@@ -55,12 +55,10 @@ the top right corner of the card; above sm the card is wide enough. */}}
 {{ else }}
 <header role="banner" class="max-sm:pt-10">
   <div class="flex flex-col items-center gap-3">
-    {{/* tabindex="-1" takes the figure and its shadow button out of the tab
-    order: it is decorative and was the page's first tab stop, ahead of the
-    form (WCAG 2.4.3). Pointer and screen-reader users can still activate it.
-    Its label names only that activation: without a tab stop, the arrow keys
-    that move its gaze are not reachable from the keyboard. */}}
-    <login-companion character="keyholder" tabindex="-1" label="Jingle the keys.">
+    {{/* The figure is a button: activating it jingles the keys, and the arrow
+    keys move its gaze. It stays in the tab order (WCAG 2.1.1), after the
+    display toolbar and before the form, as on screen (WCAG 2.4.3). */}}
+    <login-companion character="keyholder" label="Jingle the keys. Arrow keys change the gaze.">
       <img src="/static/logo.webp" fetchpriority="high" width="220" height="220" alt="{{ .LogoAltText }}" />
     </login-companion>
     {{ if .ProductName }}

@@ -44,24 +44,21 @@ func TestChrome_ToolbarPrecedesTheHeader(t *testing.T) {
 	}
 }
 
-// The animated keyholder is decorative. It must not be the first tab stop.
-func TestChrome_CompanionIsNotATabStop(t *testing.T) {
+// The animated keyholder is a button that screen readers announce, so it
+// must be reachable with Tab too (WCAG 2.1.1). A negative tabindex on the host
+// would take its shadow button out of the tab order. The toolbar test above
+// keeps it from being the first tab stop.
+func TestChrome_CompanionIsATabStop(t *testing.T) {
 	html := renderAllPages(t, options.DefaultBranding())["index"]
 	tag := regexp.MustCompile(`<login-companion[^>]*>`).FindString(html)
 	if tag == "" {
 		t.Fatal("start page should render the keyholder companion")
 	}
-	if !strings.Contains(tag, `tabindex="-1"`) {
-		t.Errorf("companion should carry tabindex=\"-1\": %s", tag)
+	if strings.Contains(tag, "tabindex") {
+		t.Errorf("companion must stay in the tab order: %s", tag)
 	}
-	// Its label becomes the shadow button's accessible name. Without a tab
-	// stop the arrow keys are out of keyboard reach, so the label must not
-	// offer them.
 	label := regexp.MustCompile(`\blabel="([^"]*)"`).FindStringSubmatch(tag)
 	if len(label) < 2 || label[1] == "" {
 		t.Fatalf("companion should carry a label: %s", tag)
-	}
-	if strings.Contains(strings.ToLower(label[1]), "arrow") {
-		t.Errorf("companion label advertises keys that cannot be reached: %q", label[1])
 	}
 }
