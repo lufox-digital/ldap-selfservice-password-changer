@@ -13,7 +13,9 @@ const msgPasswordChanged = "password changed successfully"
 // rejects (history, minimum age, complexity), or a directory that cannot be
 // reached. Errors after the user lookup (an outage, a required TLS layer)
 // would otherwise tell an unknown user from a known one by the text, so the
-// text names all causes and asserts none. The response time can still tell
+// text names all causes and asserts none. The status follows directoryFailure:
+// 422 for every answer of the directory, in the lookup and in the change, and
+// 503 only when it could not be reached. The response time can still tell
 // them apart: an unknown user fails at the lookup, a known one goes on to the
 // change.
 const msgChangeFailed = "We could not change your password. " +
@@ -57,7 +59,7 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 		slog.Error("password_change_failed", "username", sAMAccountName, "error", err)
 		// One text for every cause, so the text does not reveal which
 		// accounts exist; the log above keeps the cause.
-		return nil, userError(msgChangeFailed)
+		return nil, directoryFailure(msgChangeFailed, err)
 	}
 
 	slog.Info("password_changed", "username", sAMAccountName)

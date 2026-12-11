@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The footer attribution reads "Built by Lufox Digital GmbH" and links to www.lufox.de: Netresearch DTT GmbH is now Lufox Digital GmbH.
 - **The username hints show no example by default.** v1.8.0 told every user "Enter your network username (e.g., firstname.lastname)", which is wrong for directories with another username pattern. The hint now reads "Your network username."; installations that want the old example set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
+- A failed password change or reset answers 503 when the directory could not be reached and 422 for every other failure (wrong password, unknown user, policy or configuration refusal), instead of 500 for both ([#765](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/765)). The texts are unchanged.
 
 ---
 

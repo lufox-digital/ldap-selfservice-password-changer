@@ -91,7 +91,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 	if err != nil {
 		// Generic error to user, detailed error in logs
 		slog.Error("password_reset_failed", "username", token.Username, "error", err)
-		return nil, userError(msgResetFailed)
+		return nil, directoryFailure(msgResetFailed, err)
 	}
 
 	// Mark token as used

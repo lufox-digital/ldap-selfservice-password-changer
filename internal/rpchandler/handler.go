@@ -186,12 +186,12 @@ func respond(c fiber.Ctx, data []string, err error) error {
 }
 
 // statusFor is the HTTP status of a method error. A malformed call answers
-// 400, like a body that is not JSON, and an input error 422. Everything else
-// answers 500. That includes msgChangeFailed, one text for a wrong password,
-// an unknown user and an unreachable directory: telling those apart by status
-// would tell apart what the shared text hides. It also includes
-// msgResetFailed, one text for a policy rejection by the directory and an
-// outage, which the handler cannot tell apart.
+// 400, like a body that is not JSON, and an input error 422. msgChangeFailed
+// and msgResetFailed answer 422 for every answer of the directory, in the user
+// lookup and in the write, and 503 only for a failure identified as a network
+// failure; see directoryFailure. An unknown user fails at the lookup and a
+// known one at the write, so one status for every answer keeps the status from
+// revealing what the shared text hides. Everything else answers 500.
 func statusFor(err error) int {
 	var input inputError
 
@@ -200,6 +200,8 @@ func statusFor(err error) int {
 		return http.StatusBadRequest
 	case errors.As(err, &input):
 		return http.StatusUnprocessableEntity
+	case errors.As(err, new(unavailableError)):
+		return http.StatusServiceUnavailable
 	default:
 		return http.StatusInternalServerError
 	}

@@ -524,7 +524,7 @@ test("error from backend displays correctly", async ({ page }) => {
   // Mock API to return error
   await page.route("/api/rpc", (route) => {
     route.fulfill({
-      status: 500,
+      status: 422,
       contentType: "application/json",
       body: JSON.stringify({
         success: false,

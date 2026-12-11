@@ -2,10 +2,14 @@ package rpchandler
 
 import (
 	"errors"
+	"fmt"
+	"net"
 	"net/http"
 	"strings"
+	"syscall"
 	"testing"
 
+	goldap "github.com/go-ldap/ldap/v3"
 	ldap "github.com/netresearch/simple-ldap-go"
 )
 
@@ -43,18 +47,63 @@ func resetHandlerWithToken(client *mockResetLDAPClient, unlock bool) func() *Han
 	}
 }
 
+// The directory errors below are wrapped the way simple-ldap-go v1.18.1 wraps
+// them in ChangePasswordForSAMAccountNameContext and
+// ResetPasswordForSAMAccountNameContext (auth.go): the lookup error with
+// "failed to find user", a refused write or user bind in an LDAPError around
+// the go-ldap *Error, and a failed dial with "failed to dial LDAP server".
+
+// lookupFailed is the error when the user lookup fails with err.
+func lookupFailed(err error) error {
+	return fmt.Errorf("failed to find user nosuchuser for password change: %w", err)
+}
+
+// changeRefused is the error when the directory answers the password write of
+// a known user with code.
+func changeRefused(code uint16) error {
+	return fmt.Errorf("failed to change password for user testuser: %w",
+		ldap.NewLDAPError("ChangePasswordForSAMAccountName", "ldap://dc", goldap.NewError(code, errors.New("refused"))))
+}
+
+// userBindRefused is the error when the directory refuses the bind as the user
+// that proves the current password (non-AD directories).
+func userBindRefused() error {
+	return fmt.Errorf("failed to authenticate user testuser for password change: %w",
+		ldap.NewLDAPError("ChangePasswordForSAMAccountName", "ldap://dc",
+			goldap.NewError(goldap.LDAPResultInvalidCredentials, errors.New("invalid credentials"))))
+}
+
+// resetRefused is the error when the directory answers the administrative
+// reset of a known user with code.
+func resetRefused(code uint16) error {
+	return fmt.Errorf("failed to reset password for user testuser: %w",
+		ldap.NewLDAPError("ResetPasswordForSAMAccountName", "ldap://dc", goldap.NewError(code, errors.New("refused"))))
+}
+
+// unreachable is the error when no connection to the directory can be made,
+// as the app logged it with the directory stopped: the user lookup dials first.
+func unreachable() error {
+	dial := goldap.NewError(goldap.ErrorNetwork, &net.OpError{Op: "dial", Net: "tcp", Err: syscall.ECONNREFUSED})
+
+	return fmt.Errorf("failed to find user testuser for password change: %w",
+		fmt.Errorf("failed to get connection for SAM account search: %w",
+			fmt.Errorf("failed to dial LDAP server: %w", dial)))
+}
+
 // TestRPCInputErrorsAreNotServerErrors pins the status each kind of failure
-// answers with (#756). A mistake in what the user typed or sent is the
+// answers with (#756, #765). A mistake in what the user typed or sent is the
 // client's: 422 when the values are rejected, 400 when the call itself is
-// malformed. A failure on the server side stays 500. msgChangeFailed shares
-// one text for a wrong password, an unknown user and an outage, and also one
-// status, so the status reveals no more than the text does.
+// malformed. Every answer of the directory to a change or reset is 422 as
+// well, in the lookup and in the write: an unknown user fails at the lookup and
+// a known one at the write, so any other status for a write refusal would
+// reveal that the user exists. Only a directory that could not be reached
+// answers 503. Other failures on the server side stay 500.
 func TestRPCInputErrorsAreNotServerErrors(t *testing.T) {
 	t.Parallel()
 
 	tooLongNewPassword := `{"method":"change-password","params":["testuser","OldPass123!","A1!` +
 		strings.Repeat("a", MaxPasswordLength) + `"]}`
-	resetFails := &mockResetLDAPClient{resetPasswordError: errors.New("insufficient access")}
+	resetFails := &mockResetLDAPClient{resetPasswordError: resetRefused(goldap.LDAPResultInsufficientAccessRights)}
 	unlockFails := &mockResetLDAPClient{unlockError: errors.New("insufficient access")}
 
 	tests := []statusCase{
@@ -100,21 +149,60 @@ func TestRPCInputErrorsAreNotServerErrors(t *testing.T) {
 			`{"method":"change-password","params":["testuser","OldPass123!"]}`,
 			http.StatusBadRequest, msgBadRequest,
 		},
-		// change-password: one text and one status for every directory failure.
+		// change-password: one text for every directory failure; 422 for every
+		// answer of the directory, 503 only when it could not be reached.
 		{
-			"change: wrong current password", handlerWithDirectory(ldap.ErrInvalidCredentials),
-			`{"method":"change-password","params":["testuser","WrongPass1!","NewPass456!"]}`,
-			http.StatusInternalServerError, msgChangeFailed,
-		},
-		{
-			"change: unknown user", handlerWithDirectory(ldap.ErrUserNotFound),
+			"change: unknown user", handlerWithDirectory(lookupFailed(ldap.ErrUserNotFound)),
 			`{"method":"change-password","params":["nosuchuser","OldPass123!","NewPass456!"]}`,
-			http.StatusInternalServerError, msgChangeFailed,
+			http.StatusUnprocessableEntity, msgChangeFailed,
 		},
 		{
-			"change: directory unreachable", handlerWithDirectory(errors.New("dial tcp: connection refused")),
+			"change: wrong current password (user bind)", handlerWithDirectory(userBindRefused()),
+			`{"method":"change-password","params":["testuser","WrongPass1!","NewPass456!"]}`,
+			http.StatusUnprocessableEntity, msgChangeFailed,
+		},
+		{
+			"change: directory policy refuses the new password",
+			handlerWithDirectory(changeRefused(goldap.LDAPResultConstraintViolation)),
 			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
-			http.StatusInternalServerError, msgChangeFailed,
+			http.StatusUnprocessableEntity, msgChangeFailed,
+		},
+		{
+			"change: directory unwilling to perform (no TLS layer)",
+			handlerWithDirectory(changeRefused(goldap.LDAPResultUnwillingToPerform)),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusUnprocessableEntity, msgChangeFailed,
+		},
+		{
+			"change: Active Directory without LDAPS", handlerWithDirectory(ldap.ErrActiveDirectoryMustBeLDAPS),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusUnprocessableEntity, msgChangeFailed,
+		},
+		{
+			"change: directory unreachable", handlerWithDirectory(unreachable()),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusServiceUnavailable, msgChangeFailed,
+		},
+		{
+			"change: connection closed before the answer",
+			handlerWithDirectory(fmt.Errorf("failed to change password for user testuser: %w",
+				goldap.NewError(goldap.ErrorNetwork, errors.New("ldap: connection closed")))),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusServiceUnavailable, msgChangeFailed,
+		},
+		{
+			"change: TLS handshake fails",
+			handlerWithDirectory(fmt.Errorf("failed to find user testuser for password change: %w",
+				goldap.NewError(goldap.ErrorNetwork, errors.New("tls: failed to verify certificate")))),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusServiceUnavailable, msgChangeFailed,
+		},
+		{
+			"change: network error without the go-ldap wrapper",
+			handlerWithDirectory(fmt.Errorf("failed to change password for user testuser: %w",
+				&net.OpError{Op: "read", Net: "tcp", Err: syscall.ECONNRESET})),
+			`{"method":"change-password","params":["testuser","OldPass123!","NewPass456!"]}`,
+			http.StatusServiceUnavailable, msgChangeFailed,
 		},
 
 		// reset-password: the values are rejected.
@@ -139,12 +227,26 @@ func TestRPCInputErrorsAreNotServerErrors(t *testing.T) {
 			`{"method":"reset-password","params":["validtoken"]}`,
 			http.StatusBadRequest, msgBadRequest,
 		},
-		// reset-password: failures on the server side.
+		// reset-password: one text for every directory failure; 422 for every
+		// answer of the directory, 503 only when it could not be reached.
 		{
 			"reset: directory refuses the reset", resetHandlerWithToken(resetFails, false),
 			`{"method":"reset-password","params":["validtoken","NewPass456!"]}`,
-			http.StatusInternalServerError, msgResetFailed,
+			http.StatusUnprocessableEntity, msgResetFailed,
 		},
+		{
+			"reset: user no longer in the directory",
+			resetHandlerWithToken(&mockResetLDAPClient{resetPasswordError: lookupFailed(ldap.ErrUserNotFound)}, false),
+			`{"method":"reset-password","params":["validtoken","NewPass456!"]}`,
+			http.StatusUnprocessableEntity, msgResetFailed,
+		},
+		{
+			"reset: directory unreachable",
+			resetHandlerWithToken(&mockResetLDAPClient{resetPasswordError: unreachable()}, false),
+			`{"method":"reset-password","params":["validtoken","NewPass456!"]}`,
+			http.StatusServiceUnavailable, msgResetFailed,
+		},
+		// reset-password: failures on the server side.
 		{
 			"reset: unlock fails after the reset", resetHandlerWithToken(unlockFails, true),
 			`{"method":"reset-password","params":["validtoken","NewPass456!"]}`,
