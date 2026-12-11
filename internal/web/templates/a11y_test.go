@@ -132,8 +132,8 @@ func TestA11y_IconButtonsAreVisibleAndCentered(t *testing.T) {
 }
 
 // Compact mode shrinks controls to 36px for fine pointers; on a touch screen
-// buttons and bordered input boxes keep 44px (WCAG 2.5.5), whatever the
-// density.
+// buttons keep 44px and input boxes 48px, so the input inside them is 44px
+// (WCAG 2.5.5), whatever the density.
 func TestA11y_CompactKeeps44pxTargetsOnTouch(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		found := 0
@@ -161,11 +161,43 @@ func assertTouchSizes(t *testing.T, page string, n *html.Node) int {
 			continue
 		}
 		found++
+		if small == "compact:h-9" && isInputContainer(n) {
+			touch = "compact:any-pointer-coarse:h-12"
+		}
 		if !classes[touch] {
 			t.Errorf("%s: <%s id=%q> has %s but no %s", page, n.Data, attrValue(n, "id"), small, touch)
 		}
 	}
 	return found
+}
+
+// The focusable <input> sits inside its box's border, 2px wide or 3px under
+// prefers-contrast: more. Where targets are 44px (comfortable mode, and compact
+// mode with a coarse pointer) the box is 48px, or 50px with the thicker
+// border, so the input itself is 44px tall (WCAG 2.5.5). Compact mode with a
+// fine pointer keeps its 36px box.
+func TestA11y_TextInputIs44pxTallWhereTargetsAre44px(t *testing.T) {
+	want := []string{
+		"comfortable:h-12", "compact:any-pointer-coarse:h-12", "compact:h-9",
+		"contrast-more:comfortable:h-[50px]", "contrast-more:compact:any-pointer-coarse:h-[50px]",
+	}
+	for name, page := range renderAllPages(t, options.DefaultBranding()) {
+		containers := elementsWhere(t, page, isInputContainer)
+		if len(containers) == 0 {
+			t.Fatalf("%s: no input container found", name)
+		}
+		for _, n := range containers {
+			classes := classTokens(n)
+			for _, token := range want {
+				if !classes[token] {
+					t.Errorf("%s: input box needs %s so the input is 44px tall", name, token)
+				}
+			}
+			if classes["comfortable:h-11"] || classes["compact:any-pointer-coarse:h-11"] {
+				t.Errorf("%s: a 44px input box leaves the input 40px tall", name)
+			}
+		}
+	}
 }
 
 func isIconButton(n *html.Node) bool {
