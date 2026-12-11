@@ -214,45 +214,97 @@ func TestTheme_LufoxPrimaryButtonHoverChangesColor(t *testing.T) {
 	}
 }
 
-// Under prefers-contrast: less in dark mode the card surface (gray-900) must
-// stay distinct from gray-800, the background of inputs and of hovered
-// buttons on it, or hover gives no feedback.
-func TestTheme_LufoxLessContrastKeepsHoverVisible(t *testing.T) {
+// Under a contrast preference the card must stay distinct from the background
+// of hovered buttons on it, or hover gives no feedback. In light mode the card
+// is white and hover is gray-100; in dark mode the card is gray-900 and hover
+// (and the inputs) gray-800.
+func TestTheme_LufoxContrastPreferenceKeepsHoverVisible(t *testing.T) {
 	css, err := os.ReadFile("../tailwind.css")
 	if err != nil {
 		t.Fatal(err)
 	}
-	darkGray800 := regexp.MustCompile(`(?s)\nhtml\.dark\[data-brand="lufox"\] \{.*?--color-gray-800: (#[0-9a-f]+);`)
-	gray800 := darkGray800.FindSubmatch(css)
-	if gray800 == nil {
-		t.Fatal("the dark Lufox block sets no gray-800")
+	const light, dark = `html[data-brand="lufox"]`, `html.dark[data-brand="lufox"]`
+	for _, contrast := range []string{"less", "more"} {
+		media := lufoxContrastBlock(t, css, contrast)
+		lightGray100 := lufoxGrayValue(t, css, media, light, "gray-100")
+		if lightGray100 == "#ffffff" {
+			t.Errorf("light %s-contrast gray-100 is white like the card, so hover shows no change", contrast)
+		}
+		card, hover := lufoxGrayValue(t, css, media, dark, "gray-900"), lufoxGrayValue(t, css, media, dark, "gray-800")
+		if card == hover {
+			t.Errorf("dark %s-contrast gray-900 is %s, the same as gray-800, so hover shows no change", contrast, card)
+		}
 	}
-	var less []byte
-	for _, m := range regexp.MustCompile(`(?s)\n@media \(prefers-contrast: less\) \{(.*?)\n\}`).FindAllSubmatch(css, -1) {
+}
+
+// The preset's card has no border, so the dark footer at its bottom reaches
+// its edges; a transparent border would leave a strip of page color around it.
+func TestTheme_LufoxCardHasNoBorder(t *testing.T) {
+	css, err := os.ReadFile("../tailwind.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	card := regexp.MustCompile(`(?s)\nhtml\[data-brand="lufox"\] \.page-card \{(.*?)\n\}`).FindSubmatch(css)
+	if card == nil {
+		t.Fatal("tailwind.css has no html[data-brand=\"lufox\"] .page-card rule")
+	}
+	if !regexp.MustCompile(`border-width: 0;`).Match(card[1]) {
+		t.Errorf("the Lufox card keeps a border: %s", card[1])
+	}
+}
+
+// lufoxContrastBlock returns the body of the prefers-contrast media block
+// that holds the Lufox rules.
+func lufoxContrastBlock(t *testing.T, css []byte, contrast string) string {
+	t.Helper()
+	pattern := regexp.MustCompile(`(?s)\n@media \(prefers-contrast: ` + contrast + `\) \{(.*?)\n\}`)
+	for _, m := range pattern.FindAllSubmatch(css, -1) {
 		if strings.Contains(string(m[1]), `data-brand="lufox"`) {
-			less = m[1]
+			return string(m[1])
 		}
 	}
-	if less == nil {
-		t.Fatal("tailwind.css has no prefers-contrast: less block for the Lufox preset")
+	t.Fatalf("tailwind.css has no prefers-contrast: %s block for the Lufox preset", contrast)
+
+	return ""
+}
+
+// lufoxGrayValue returns the value of a gray step for selector (the light or
+// the dark preset) under a contrast media block: the preset's ramp for that
+// scheme, overridden by the last media rule whose selector list names
+// selector. A light-only media rule is ignored in dark mode, because the dark
+// ramp outranks it for every gray step it sets.
+func lufoxGrayValue(t *testing.T, css []byte, media, selector, step string) string {
+	t.Helper()
+	value := regexp.MustCompile(`--color-` + step + `: (#[0-9a-f]+);`)
+	var got string
+	blocks := []string{`html[data-brand="lufox"]`}
+	if strings.HasPrefix(selector, "html.dark") {
+		blocks = append(blocks, selector)
 	}
-	// The last rule that names the dark preset wins: it is the most specific
-	// one, or as specific and later.
-	var card string
-	for _, m := range regexp.MustCompile(`(?s)([^{}]*)\{([^{}]*)\}`).FindAllSubmatch(less, -1) {
-		if !strings.Contains(string(m[1]), `html.dark[data-brand="lufox"]`) {
-			continue
+	for _, block := range blocks {
+		body := regexp.MustCompile(`(?s)\n` + regexp.QuoteMeta(block) + ` \{(.*?)\n\}`).FindSubmatch(css)
+		if body == nil {
+			t.Fatalf("tailwind.css has no %s block", block)
 		}
-		if v := regexp.MustCompile(`--color-gray-900: (#[0-9a-f]+);`).FindSubmatch(m[2]); v != nil {
-			card = string(v[1])
+		if v := value.FindSubmatch(body[1]); v != nil {
+			got = string(v[1])
 		}
 	}
-	if card == "" {
-		t.Fatal("the less-contrast block sets no dark gray-900")
+	comment := regexp.MustCompile(`(?s)/\*.*?\*/`)
+	for _, rule := range regexp.MustCompile(`(?s)([^{}]*)\{([^{}]*)\}`).FindAllStringSubmatch(media, -1) {
+		names := false
+		for _, s := range strings.Split(comment.ReplaceAllString(rule[1], ""), ",") {
+			names = names || strings.TrimSpace(s) == selector
+		}
+		if v := value.FindStringSubmatch(rule[2]); names && v != nil {
+			got = v[1]
+		}
 	}
-	if card == string(gray800[1]) {
-		t.Errorf("dark less-contrast gray-900 is %s, the same as gray-800, so hover shows no change", card)
+	if got == "" {
+		t.Fatalf("no %s value for %s", step, selector)
 	}
+
+	return got
 }
 
 // lufoxBlueRamp returns the blue-N values that the tailwind.css block for

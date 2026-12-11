@@ -196,7 +196,7 @@ html[data-brand="lufox"] header p {
 
 /* Cards have no outline and no shadow in the brand rules. */
 html[data-brand="lufox"] .page-card {
-  border-color: transparent;
+  border-width: 0;
   box-shadow: none;
 }
 
@@ -230,6 +230,11 @@ html[data-brand="lufox"] .page-card {
   html[data-brand="lufox"],
   html.dark[data-brand="lufox"] {
     --color-gray-900: #000000;
+  }
+
+  /* gray-100 is text in dark mode only. In light mode it is the hover
+   * background on the white card and must not turn white. */
+  html.dark[data-brand="lufox"] {
     --color-gray-100: #ffffff;
   }
 }
