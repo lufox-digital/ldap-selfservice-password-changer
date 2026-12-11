@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The footer attribution reads "Built by Lufox Digital GmbH" and links to www.lufox.de: Netresearch DTT GmbH is now Lufox Digital GmbH.
+- **The username hints show no example by default.** They used to say "for example firstname.lastname", which is wrong for directories with another username pattern. `BRANDING_USERNAME_EXAMPLE` sets the example; existing installations that want the old hint set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
 
 ---
 
