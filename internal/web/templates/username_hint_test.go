@@ -2,6 +2,7 @@
 package templates
 
 import (
+	"os"
 	"strings"
 	"testing"
 
@@ -110,7 +111,14 @@ func TestUsernameHintFollowsTheConfiguredExample(t *testing.T) {
 			t.Setenv("LDAP_BASE_DN", "dc=example,dc=com")
 			t.Setenv("LDAP_READONLY_USER", "cn=readonly,dc=example,dc=com")
 			t.Setenv("LDAP_READONLY_PASSWORD", "secret")
-			if tt.env != nil {
+			// t.Setenv restores the caller's value afterwards; the unset case
+			// then removes the variable, so an exported value cannot leak in.
+			t.Setenv("BRANDING_USERNAME_EXAMPLE", "")
+			if tt.env == nil {
+				if err := os.Unsetenv("BRANDING_USERNAME_EXAMPLE"); err != nil {
+					t.Fatal(err)
+				}
+			} else {
 				t.Setenv("BRANDING_USERNAME_EXAMPLE", *tt.env)
 			}
 
