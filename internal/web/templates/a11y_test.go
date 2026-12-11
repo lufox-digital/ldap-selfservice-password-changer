@@ -2,7 +2,6 @@
 package templates
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 
@@ -15,19 +14,55 @@ import (
 // request is in flight: display:none would leave the busy button unnamed
 // (WCAG 4.1.2). The spinner is decoration and must not become its name.
 func TestA11y_PrimaryButtonKeepsItsNameWhileLoading(t *testing.T) {
-	spinner := regexp.MustCompile(`<svg[^>]*animate-spin[^>]*aria-hidden="true"`)
-
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
-		if !strings.Contains(page, "[&[data-loading='true']>span]:sr-only") {
+		buttons := elementsWhere(t, page, func(n *html.Node) bool {
+			return n.Data == "button" && attrValue(n, "type") == "submit"
+		})
+		if len(buttons) != 1 {
+			t.Fatalf("%s: want 1 submit button, found %d", name, len(buttons))
+		}
+		button := buttons[0]
+		classes := classTokens(button)
+		if !classes["[&[data-loading='true']>span]:sr-only"] {
 			t.Errorf("%s: the loading state must hide the label visually only (sr-only)", name)
 		}
-		if strings.Contains(page, "[&[data-loading='true']>span]:hidden") {
+		if classes["[&[data-loading='true']>span]:hidden"] {
 			t.Errorf("%s: the loading state removes the label from the accessibility tree", name)
 		}
-		if !spinner.MatchString(page) {
-			t.Errorf("%s: the loading spinner must be aria-hidden", name)
+		// The loading variants select direct children, so label and spinner
+		// must be children of the button itself.
+		labels := childrenWhere(button, func(n *html.Node) bool { return n.Data == "span" })
+		if len(labels) != 1 || strings.TrimSpace(textOf(labels[0])) == "" {
+			t.Errorf("%s: the submit button needs one <span> child holding its label", name)
+		}
+		spinners := childrenWhere(button, func(n *html.Node) bool {
+			return n.Data == "svg" && classTokens(n)["animate-spin"]
+		})
+		if len(spinners) != 1 || attrValue(spinners[0], "aria-hidden") != "true" {
+			t.Errorf("%s: the submit button needs one aria-hidden spinner <svg> child", name)
 		}
 	}
+}
+
+func childrenWhere(n *html.Node, match func(*html.Node) bool) []*html.Node {
+	var found []*html.Node
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		if c.Type == html.ElementNode && match(c) {
+			found = append(found, c)
+		}
+	}
+	return found
+}
+
+func textOf(n *html.Node) string {
+	if n.Type == html.TextNode {
+		return n.Data
+	}
+	var b strings.Builder
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		b.WriteString(textOf(c))
+	}
+	return b.String()
 }
 
 // White on the dark-mode blue-500 measured 3.76:1 (WCAG 1.4.3 needs 4.5:1).
