@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The footer attribution reads "Built by Lufox Digital GmbH" and links to www.lufox.de: Netresearch DTT GmbH is now Lufox Digital GmbH.
 - **The username hints show no example by default.** v1.8.0 told every user "Enter your network username (e.g., firstname.lastname)", which is wrong for directories with another username pattern. The hint now reads "Your network username."; installations that want the old example set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
 
+### Security
+
+- `bunfig.toml` sets a minimum release age of three days for bun resolves, including Renovate's weekly lock-file maintenance ([#766](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/766)). A security fix that needs a younger version adds that exact `name@version` to `minimumReleaseAgeExcludes`; see the development guide.
+
 ---
 
 ## [v1.8.0] - 2026-11-30

@@ -1,0 +1,8 @@
+[install]
+# Resolve only package versions published at least three days (259200 s)
+# ago, so a freshly published malicious release is not pulled in by a fresh
+# resolve, such as Renovate's weekly lock-file maintenance (#766).
+# bun install --frozen-lockfile installs what bun.lock pins and is not held
+# back. A security fix younger than three days: see "Minimum release age" in
+# docs/development-guide.md.
+minimumReleaseAge = 259200
