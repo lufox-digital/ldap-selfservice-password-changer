@@ -222,7 +222,8 @@ func TestTheme_LufoxLessContrastKeepsHoverVisible(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	gray800 := regexp.MustCompile(`(?s)\nhtml\.dark\[data-brand="lufox"\] \{.*?--color-gray-800: (#[0-9a-f]+);`).FindSubmatch(css)
+	darkGray800 := regexp.MustCompile(`(?s)\nhtml\.dark\[data-brand="lufox"\] \{.*?--color-gray-800: (#[0-9a-f]+);`)
+	gray800 := darkGray800.FindSubmatch(css)
 	if gray800 == nil {
 		t.Fatal("the dark Lufox block sets no gray-800")
 	}
@@ -313,27 +314,7 @@ func TestTheme_LufoxHonoursTheOperatorDarkLogo(t *testing.T) {
 		if strings.Contains(h, "lufox/logo-dark.svg") {
 			t.Errorf("%s: header shows the Lufox dark logo although BRANDING_DIR supplies logo-dark.webp", name)
 		}
-		img := regexp.MustCompile(`<img\s+src="/static/logo-dark\.webp"[^>]*>`).FindString(h)
-		class := regexp.MustCompile(`\bclass="([^"]*)"`).FindStringSubmatch(img)
-		if len(class) < 2 {
-			t.Fatalf("%s: header does not show the operator dark logo: %s", name, h)
-		}
-		// The Lufox logo's box, so the header keeps its height in both schemes.
-		tokens := map[string]bool{}
-		for _, token := range strings.Fields(class[1]) {
-			tokens[token] = true
-		}
-		for _, want := range []string{"hidden", "dark:block", "h-8", "w-auto"} {
-			if !tokens[want] {
-				t.Errorf("%s: operator dark logo lacks class %s: %s", name, want, img)
-			}
-		}
-		for token := range tokens {
-			if strings.Contains(token, "h-28") || strings.Contains(token, "h-48") ||
-				strings.Contains(token, "h-24") || strings.Contains(token, "h-32") {
-				t.Errorf("%s: operator dark logo keeps the stock logo box (%s): %s", name, token, img)
-			}
-		}
+		checkOperatorDarkLogoBox(t, name, h)
 	}
 }
 
@@ -384,6 +365,33 @@ func TestTheme_LufoxOperatorDarkLogoKeepsItsAltText(t *testing.T) {
 			}
 			if !strings.Contains(img, `alt=""`) {
 				t.Errorf("%s (%+v): operator dark logo beside a wordmark should be decorative: %s", name, tc, img)
+			}
+		}
+	}
+}
+
+// checkOperatorDarkLogoBox checks that the operator's dark logo in header h
+// has the Lufox logo's box, so the header keeps its height in both schemes.
+func checkOperatorDarkLogoBox(t *testing.T, page, h string) {
+	t.Helper()
+	img := regexp.MustCompile(`<img\s+src="/static/logo-dark\.webp"[^>]*>`).FindString(h)
+	class := regexp.MustCompile(`\bclass="([^"]*)"`).FindStringSubmatch(img)
+	if len(class) < 2 {
+		t.Fatalf("%s: header does not show the operator dark logo: %s", page, h)
+	}
+	tokens := map[string]bool{}
+	for _, token := range strings.Fields(class[1]) {
+		tokens[token] = true
+	}
+	for _, want := range []string{"hidden", "dark:block", "h-8", "w-auto"} {
+		if !tokens[want] {
+			t.Errorf("%s: operator dark logo lacks class %s: %s", page, want, img)
+		}
+	}
+	for token := range tokens {
+		for _, stock := range []string{"h-24", "h-28", "h-32", "h-48"} {
+			if strings.HasSuffix(token, stock) {
+				t.Errorf("%s: operator dark logo keeps the stock logo box (%s): %s", page, token, img)
 			}
 		}
 	}
