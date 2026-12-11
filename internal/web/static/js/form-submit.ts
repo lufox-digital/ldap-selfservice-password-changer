@@ -43,9 +43,16 @@ export const showSuccess = (form: HTMLFormElement, successContainer: HTMLElement
  * would land beside the pressed control (Submit, the secondary link, the next
  * field's reveal button). The work runs after the click, or once the press is
  * cancelled or the pointer released elsewhere, and at the latest on the next
- * press, key press or input. A blur from the keyboard runs at once.
+ * press, key press or input. A touch release without a click (a tap on text)
+ * ends the press after FALLBACK_MS. A blur that moves the focus into an iframe
+ * (the Turnstile widget) waits the same way, since the page sees no press
+ * there. A blur from the keyboard runs at once.
  */
-export const createBlurRunner = (form: HTMLFormElement): ((work: () => void) => void) => {
+const FALLBACK_MS = 500;
+
+export const createBlurRunner = (
+  form: HTMLFormElement
+): ((work: () => void, relatedTarget: EventTarget | null) => void) => {
   const area = form.closest<HTMLElement>(".page-card") ?? form;
   let pressed = false;
   let pending: (() => void)[] = [];
@@ -58,8 +65,20 @@ export const createBlurRunner = (form: HTMLFormElement): ((work: () => void) => 
   const flushAfterClick = () => {
     if (pressed || pending.length > 0) setTimeout(flush, 0);
   };
+  let fallback = 0;
+  const flushLater = () => {
+    clearTimeout(fallback);
+    fallback = window.setTimeout(flush, FALLBACK_MS);
+  };
 
-  document.addEventListener("pointerdown", flush, true);
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      clearTimeout(fallback);
+      flush();
+    },
+    true
+  );
   area.addEventListener(
     "pointerdown",
     () => {
@@ -72,20 +91,33 @@ export const createBlurRunner = (form: HTMLFormElement): ((work: () => void) => 
   document.addEventListener(
     "pointerup",
     (e) => {
-      if (e.pointerType !== "touch") flushAfterClick();
+      if (e.pointerType === "touch") flushLater();
+      else flushAfterClick();
     },
     true
   );
   document.addEventListener("click", flushAfterClick, true);
   for (const type of ["pointercancel", "keydown", "input"]) document.addEventListener(type, flush, true);
 
-  return (work) => {
+  return (work, relatedTarget) => {
     if (pressed) {
       pending.push(work);
       return;
     }
     flush();
-    work();
+    if (relatedTarget) {
+      work();
+      return;
+    }
+    // The focus left for no element of this page: check where it went.
+    setTimeout(() => {
+      if (document.activeElement?.tagName !== "IFRAME") {
+        work();
+        return;
+      }
+      pending.push(work);
+      flushLater();
+    }, 0);
   };
 };
 

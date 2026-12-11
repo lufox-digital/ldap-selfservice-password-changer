@@ -141,7 +141,7 @@ export const init = (opts: Opts) => {
         if (!errorSummary.classList.contains("hidden")) {
           updateErrorSummary(errorSummary, errorSummaryText, buildSummary(), false);
         }
-      });
+      }, e.relatedTarget);
     },
     true
   );
