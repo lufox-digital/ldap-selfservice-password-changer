@@ -820,7 +820,7 @@ Expected: Both modes show every label; only spacing and control size change
 Steps:
 
 1. Open the change-password page in either density mode
-2. Verify the username hint ("Your network username.", plus "for example …" when `BRANDING_USERNAME_EXAMPLE` is set) is visible below the label without any click
+2. Verify the username hint ("Your network username.", or "Your network username, for example <value>." when `BRANDING_USERNAME_EXAMPLE` holds a nonblank value) is visible below the label without any click
 
 Expected: Hints are always visible and referenced by the input's `aria-describedby`
 
