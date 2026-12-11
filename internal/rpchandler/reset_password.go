@@ -15,7 +15,7 @@ import (
 const MsgInvalidResetLink = "This reset link is invalid or has expired. Request a new link."
 
 // errInvalidResetLink is returned for every token failure; see MsgInvalidResetLink.
-var errInvalidResetLink error = userError(MsgInvalidResetLink)
+var errInvalidResetLink error = inputError(MsgInvalidResetLink)
 
 // MsgPasswordReset is the success message returned after a password reset. It
 // is exported because the reset page renders the same text for its success
@@ -34,7 +34,7 @@ func (h *Handler) resetPassword(params []string) ([]string, error) {
 
 	// Validate new password is not empty
 	if newPassword == "" {
-		return nil, userError(msgNewPasswordEmpty)
+		return nil, inputError(msgNewPasswordEmpty)
 	}
 
 	// Get token from store

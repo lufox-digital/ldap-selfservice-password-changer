@@ -33,19 +33,19 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
 	newPassword := params[2]
 
 	if sAMAccountName == "" {
-		return nil, userError(msgUsernameRequired)
+		return nil, inputError(msgUsernameRequired)
 	}
 
 	if currentPassword == "" {
-		return nil, userError(msgCurrentPasswordEmpty)
+		return nil, inputError(msgCurrentPasswordEmpty)
 	}
 
 	if newPassword == "" {
-		return nil, userError(msgNewPasswordEmpty)
+		return nil, inputError(msgNewPasswordEmpty)
 	}
 
 	if currentPassword == newPassword {
-		return nil, userError(msgPasswordUnchanged)
+		return nil, inputError(msgPasswordUnchanged)
 	}
 
 	// Validate new password requirements.
