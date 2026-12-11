@@ -189,6 +189,9 @@ export const mustNotIncludeUsername = (fieldName: string) => (v: string) => {
 export const toggleValidator = (validate: (v: string) => string, enabled: boolean) => (v: string) =>
   enabled ? validate(v) : "";
 
+/** Error text for an address that fails the format check. */
+export const invalidEmailMessage = "The input must be a valid email address";
+
 /**
  * Validates that a field contains a valid email address format.
  * Uses a comprehensive regex pattern following RFC 5322 guidelines.
@@ -203,8 +206,6 @@ export const toggleValidator = (validate: (v: string) => string, enabled: boolea
  * isValidEmail("user@example.com"); // Returns: ""
  * isValidEmail("user+tag@sub.example.co.uk"); // Returns: ""
  */
-export const invalidEmailMessage = "The input must be a valid email address";
-
 export const isValidEmail = (v: string) => {
   // Simplified email regex — covers the common cases. Not full RFC 5322
   // (no IDN, no quoted local parts). Good enough for LDAP deployments.
