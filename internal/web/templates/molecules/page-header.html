@@ -12,7 +12,7 @@ the top right corner of the card; above sm the card is wide enough. */}}
     with the color scheme, and the alt text it gets in the default look. */}}
     <img src="{{ asset "lufox/logo.svg" }}" class="h-8 w-auto dark:hidden" width="128" height="32" alt="{{ .LogoAltText }}" />
     {{ if .HasDarkLogo }}
-    <img src="/static/logo-dark.webp" class="hidden h-8 w-auto dark:block" alt="{{ .OperatorLogoAltText }}" />
+    <img src="/static/logo-dark.webp" class="hidden h-8 w-auto max-w-full object-contain dark:block" alt="{{ .OperatorLogoAltText }}" />
     {{ else }}
     <img src="{{ asset "lufox/logo-dark.svg" }}" class="hidden h-8 w-auto dark:block" width="128" height="32" alt="{{ .LogoAltText }}" />
     {{ end }}

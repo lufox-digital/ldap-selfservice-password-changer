@@ -435,7 +435,9 @@ func checkOperatorDarkLogoBox(t *testing.T, page, h string) {
 	for _, token := range strings.Fields(class[1]) {
 		tokens[token] = true
 	}
-	for _, want := range []string{"hidden", "dark:block", "h-8", "w-auto"} {
+	// max-w-full and object-contain keep a wide wordmark inside the header
+	// without distorting it.
+	for _, want := range []string{"hidden", "dark:block", "h-8", "w-auto", "max-w-full", "object-contain"} {
 		if !tokens[want] {
 			t.Errorf("%s: operator dark logo lacks class %s: %s", page, want, img)
 		}
