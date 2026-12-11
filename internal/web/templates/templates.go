@@ -166,19 +166,11 @@ func parseCommonTemplates(tpl *template.Template, branding options.Branding) err
 	return nil
 }
 
-// brandingFor returns the branding to render with.
-//
-// An Opts assembled by hand rather than by options.ParseArgs carries a zero
-// Branding, which would render an empty <title> and an unnamed logo. Falling
-// back to the stock configuration keeps such a caller from producing a broken
-// page. NewBranding always derives a non-empty PageTitle, so an empty one is a
-// reliable marker that the value never went through it.
+// brandingFor returns the branding to render with: the stock one for an Opts
+// assembled by hand (see options.Branding.OrDefault), so such a caller cannot
+// produce a broken page.
 func brandingFor(opts *options.Opts) options.Branding {
-	if opts.Branding.PageTitle == "" {
-		return options.DefaultBranding()
-	}
-
-	return opts.Branding
+	return opts.Branding.OrDefault()
 }
 
 // templateFuncs returns the functions every template may call. asset maps an

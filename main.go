@@ -287,13 +287,10 @@ func manifestHandler(assets fs.FS, generated []byte) fiber.Handler {
 }
 
 // brandedManifest builds the web app manifest for the configured branding. An
-// Opts assembled by hand carries a zero Branding, which falls back to the
-// stock one, as the page templates do.
+// Opts assembled by hand falls back to the stock branding by the same rule as
+// the page templates (options.Branding.OrDefault).
 func brandedManifest(opts *options.Opts) ([]byte, error) {
-	branding := opts.Branding
-	if branding.Name() == "" {
-		branding = options.DefaultBranding()
-	}
+	branding := opts.Branding.OrDefault()
 
 	manifest, err := webstatic.Manifest(branding.Name(), branding.ThemeColor())
 	if err != nil {

@@ -26,6 +26,7 @@ import (
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/rpchandler"
 	webstatic "github.com/netresearch/ldap-selfservice-password-changer/internal/web/static"
+	"github.com/netresearch/ldap-selfservice-password-changer/internal/web/templates"
 )
 
 // TestRunHealthCheckSuccess tests runHealthCheck with a successful health endpoint.
@@ -537,6 +538,18 @@ func TestBuildApp_ManifestFollowsBranding(t *testing.T) {
 		require.NoError(t, err)
 		_, _, body := get(t, &options.Opts{Branding: branding})
 		assert.Contains(t, body, `"name": "Acme Passwords"`)
+	})
+
+	// A Branding assembled by hand never went through NewBranding. The pages
+	// then render the stock branding, and the manifest must name the same.
+	t.Run("hand-built branding matches the pages", func(t *testing.T) {
+		opts := &options.Opts{Branding: options.Branding{ProductName: "Acme"}}
+		_, _, body := get(t, opts)
+		page, err := templates.RenderIndex(opts)
+		require.NoError(t, err)
+		require.Contains(t, string(page), "GopherPass")
+		require.NotContains(t, string(page), "Acme")
+		assert.Contains(t, body, `"name": "GopherPass"`)
 	})
 
 	t.Run("override wins", func(t *testing.T) {

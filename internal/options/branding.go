@@ -185,6 +185,20 @@ func DefaultBranding() Branding {
 	return b
 }
 
+// OrDefault returns b, or DefaultBranding when b never went through
+// NewBranding. An Opts assembled by hand rather than by ParseArgs carries such
+// a Branding, which would render an empty title and an unnamed logo and
+// manifest. NewBranding always derives a non-empty PageTitle, so an empty one
+// is a reliable marker. The pages and the manifest both use this rule, so they
+// cannot disagree about which branding applies.
+func (b Branding) OrDefault() Branding {
+	if b.PageTitle == "" {
+		return DefaultBranding()
+	}
+
+	return b
+}
+
 // Name returns the deployment's display name: the wordmark when one is shown,
 // otherwise the logo's alternative text. NewBranding guarantees at least one
 // of the two is set, so the result is never empty and sub-page titles never

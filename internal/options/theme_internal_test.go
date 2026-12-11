@@ -58,6 +58,17 @@ func TestBuildBranding_ReportsAnUnknownThemeAsConfigError(t *testing.T) {
 	assert.Contains(t, errs.Error(), "BRANDING_THEME")
 }
 
+// A Branding that never went through NewBranding falls back to the default;
+// one that did is kept, even with an empty product name.
+func TestBranding_OrDefault(t *testing.T) {
+	assert.Equal(t, DefaultBranding(), Branding{}.OrDefault())
+	assert.Equal(t, DefaultBranding(), Branding{ProductName: "Acme"}.OrDefault())
+
+	logoOnly, err := NewBranding("", "", "", "Acme Corporation", true)
+	require.NoError(t, err)
+	assert.Equal(t, logoOnly, logoOnly.OrDefault())
+}
+
 func TestDefaultBranding_IsTheGopherPassPreset(t *testing.T) {
 	b := DefaultBranding()
 	assert.Equal(t, ThemeGopherPass, b.Theme)
