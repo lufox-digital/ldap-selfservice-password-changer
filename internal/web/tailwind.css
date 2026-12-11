@@ -101,11 +101,10 @@
  *
  * Text and controls keep the repository's 7:1 contrast target where the
  * brand allows it. White on the brand blue is 5.2:1: AA, not AAA. The
- * default look's primary button does not reach 7:1 either: white on its
- * blue-600 is 5.3:1, on its dark-mode blue-500 3.8:1. The primary button
- * darkens on hover to #1d4ed8 (6.7:1): blue-700 in light mode, blue-600 in
- * dark mode. Footer links use the dark ink-muted value (11:1) rather than
- * ink-subtle (6.8:1), which would miss the 7:1 target.
+ * primary button is blue-800 in both color schemes, which the preset maps to
+ * the brand blue, and darkens on hover to blue-900, #1d4ed8 (6.7:1). Footer
+ * links use the dark ink-muted value (11:1) rather than ink-subtle (6.8:1),
+ * which would miss the 7:1 target.
  *
  * html[data-brand] outranks the :root rules of the prefers-contrast blocks
  * below, so the preset repeats them for its own ramp at the end of this
@@ -185,9 +184,6 @@ html.dark[data-brand="lufox"] {
   --color-gray-800: #2a2d34;
   --color-gray-900: #1f2228;
   --color-gray-950: #15171c;
-
-  /* The primary button is blue-500 in dark mode and blue-600 on hover. */
-  --color-blue-600: #1d4ed8;
 }
 
 html[data-brand="lufox"] :is(h1, h2, header p) {

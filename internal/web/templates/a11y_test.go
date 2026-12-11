@@ -69,7 +69,8 @@ func textOf(n *html.Node) string {
 // The button keeps one background in both modes; blue-800 also meets the
 // repository's 7:1 target. On the dark card blue-800 is only 2.23:1, so the
 // button's shape needs a lighter dark-mode border: blue-400 is 7.47:1
-// against the dark card (WCAG 1.4.11 needs 3:1).
+// against the dark card (WCAG 1.4.11 needs 3:1). A dark: background class may
+// only repeat the light one (the Lufox theme test reads the dark steps).
 func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
 	for name, page := range renderAllPages(t, options.DefaultBranding()) {
 		buttons := elementsWhere(t, page, func(n *html.Node) bool {
@@ -86,8 +87,9 @@ func TestA11y_PrimaryButtonBackgroundIsTheSameInDarkMode(t *testing.T) {
 			t.Errorf("%s: primary button needs the dark-mode border dark:border-blue-400", name)
 		}
 		for token := range classes {
-			if strings.HasPrefix(token, "dark:bg-") || strings.HasPrefix(token, "dark:hover:bg-") {
-				t.Errorf("%s: dark mode must not override the primary button background (%s)", name, token)
+			isDarkBg := strings.HasPrefix(token, "dark:bg-") || strings.HasPrefix(token, "dark:hover:bg-")
+			if isDarkBg && !classes[strings.TrimPrefix(token, "dark:")] {
+				t.Errorf("%s: dark mode must not change the primary button background (%s)", name, token)
 			}
 		}
 	}
@@ -237,16 +239,18 @@ func TestA11y_SecondaryButtonMeetsComfortableTargetSize(t *testing.T) {
 		links := elementsWhere(t, page, func(n *html.Node) bool {
 			return n.Data == "a" && classTokens(n)["bg-transparent"] && classTokens(n)["font-semibold"]
 		})
-		if len(links) != 1 {
-			t.Fatalf("%s: want 1 secondary button, found %d", name, len(links))
+		if len(links) == 0 {
+			t.Fatalf("%s: no secondary button found", name)
 		}
-		classes := classTokens(links[0])
-		assertVisibleBorder(t, name+" secondary button", classes)
-		if !classes["comfortable:h-11"] {
-			t.Errorf("%s: secondary button must be 44px high in comfortable mode (comfortable:h-11)", name)
-		}
-		if classes["comfortable:h-10"] {
-			t.Errorf("%s: secondary button still 40px high in comfortable mode", name)
+		for _, link := range links {
+			classes := classTokens(link)
+			assertVisibleBorder(t, name+" secondary button", classes)
+			if !classes["comfortable:h-11"] {
+				t.Errorf("%s: secondary button must be 44px high in comfortable mode (comfortable:h-11)", name)
+			}
+			if classes["comfortable:h-10"] {
+				t.Errorf("%s: secondary button still 40px high in comfortable mode", name)
+			}
 		}
 	}
 }
