@@ -480,7 +480,7 @@ web/
 RenderIndex(opts *options.Opts) ([]byte, error)
 RenderForgotPassword(opts *options.Opts) ([]byte, error)
 RenderResetPassword(opts *options.Opts) ([]byte, error)
-MakeInputOpts(name, placeholder, inputType, autocomplete, help string) InputOpts
+MakeInputOpts(name, label, inputType, autocomplete, help string) InputOpts
 ```
 
 **Features**:

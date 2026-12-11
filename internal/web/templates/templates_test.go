@@ -20,7 +20,7 @@ func TestMakeInputOpts(t *testing.T) {
 	tests := []struct {
 		name         string
 		inputName    string
-		placeholder  string
+		label        string
 		inputType    string
 		autocomplete string
 		help         string
@@ -29,7 +29,7 @@ func TestMakeInputOpts(t *testing.T) {
 		{
 			name:         "valid password input",
 			inputName:    "new_password",
-			placeholder:  "New Password",
+			label:        "New Password",
 			inputType:    "password",
 			autocomplete: "new-password",
 			help:         "Enter your new password",
@@ -38,7 +38,7 @@ func TestMakeInputOpts(t *testing.T) {
 		{
 			name:         "valid text input",
 			inputName:    "username",
-			placeholder:  "Username",
+			label:        "Username",
 			inputType:    "text",
 			autocomplete: "username",
 			help:         "Enter your username",
@@ -47,7 +47,7 @@ func TestMakeInputOpts(t *testing.T) {
 		{
 			name:         "valid email input",
 			inputName:    "email",
-			placeholder:  "Email",
+			label:        "Email",
 			inputType:    "email",
 			autocomplete: "email",
 			help:         "Enter your email",
@@ -56,7 +56,7 @@ func TestMakeInputOpts(t *testing.T) {
 		{
 			name:         "empty type causes panic",
 			inputName:    "field",
-			placeholder:  "Field",
+			label:        "Field",
 			inputType:    "",
 			autocomplete: "off",
 			help:         "Help text",
@@ -65,7 +65,7 @@ func TestMakeInputOpts(t *testing.T) {
 		{
 			name:         "number type causes panic",
 			inputName:    "age",
-			placeholder:  "Age",
+			label:        "Age",
 			inputType:    "number",
 			autocomplete: "off",
 			help:         "Enter your age",
@@ -77,12 +77,12 @@ func TestMakeInputOpts(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.wantPanic {
 				assert.Panics(t, func() {
-					MakeInputOpts(tt.inputName, tt.placeholder, tt.inputType, tt.autocomplete, tt.help)
+					MakeInputOpts(tt.inputName, tt.label, tt.inputType, tt.autocomplete, tt.help)
 				})
 			} else {
-				result := MakeInputOpts(tt.inputName, tt.placeholder, tt.inputType, tt.autocomplete, tt.help)
+				result := MakeInputOpts(tt.inputName, tt.label, tt.inputType, tt.autocomplete, tt.help)
 				assert.Equal(t, tt.inputName, result.Name)
-				assert.Equal(t, tt.placeholder, result.Placeholder)
+				assert.Equal(t, tt.label, result.Label)
 				assert.Equal(t, tt.inputType, result.Type)
 				assert.Equal(t, tt.autocomplete, result.Autocomplete)
 				assert.Equal(t, tt.help, result.Help)
@@ -95,14 +95,14 @@ func TestMakeInputOpts(t *testing.T) {
 func TestInputOptsStruct(t *testing.T) {
 	opts := InputOpts{
 		Name:         "password",
-		Placeholder:  "Enter Password",
+		Label:        "Enter Password",
 		Type:         "password",
 		Autocomplete: "current-password",
 		Help:         "Your current password",
 	}
 
 	assert.Equal(t, "password", opts.Name)
-	assert.Equal(t, "Enter Password", opts.Placeholder)
+	assert.Equal(t, "Enter Password", opts.Label)
 	assert.Equal(t, "password", opts.Type)
 	assert.Equal(t, "current-password", opts.Autocomplete)
 	assert.Equal(t, "Your current password", opts.Help)
