@@ -2,6 +2,9 @@
 package templates
 
 import (
+	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -44,5 +47,47 @@ func TestKeyholderPreservesOperatorBranding(t *testing.T) {
 	}
 	if strings.Contains(string(page), "login-companion") || !strings.Contains(string(page), `src="/static/logo.webp"`) {
 		t.Fatal("operator branding must keep its logo without loading the companion")
+	}
+}
+
+// The companion's own minimum height must not override the header sizes that
+// tailwind.css sets, or the start page's header is taller than the static logo
+// on the other pages; it must still keep the button a 44px touch target.
+func TestKeyholderMinimumHeightLetsTheHeaderSizesApply(t *testing.T) {
+	avatar, err := static.Static.ReadFile("companion/avatar.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := regexp.MustCompile(`(?s)\n:host \{([^}]*)\}`).FindSubmatch(avatar)
+	if host == nil {
+		t.Fatal("avatar.css has no :host rule")
+	}
+	floor := regexp.MustCompile(`min-height: (\d+)px;`).FindSubmatch(host[1])
+	if floor == nil {
+		t.Fatal("avatar.css :host has no min-height in px")
+	}
+	minHeight, err := strconv.Atoi(string(floor[1]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if minHeight < 44 {
+		t.Errorf("min-height %dpx makes the keyholder button smaller than 44px", minHeight)
+	}
+	css, err := os.ReadFile("../tailwind.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	heights := regexp.MustCompile(`--companion-height: (\d+(?:\.\d+)?)rem;`).FindAllSubmatch(css, -1)
+	if len(heights) == 0 {
+		t.Fatal("tailwind.css sets no --companion-height")
+	}
+	for _, h := range heights {
+		rem, err := strconv.ParseFloat(string(h[1]), 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if px := rem * 16; float64(minHeight) > px {
+			t.Errorf("min-height %dpx overrides --companion-height %srem (%gpx)", minHeight, h[1], px)
+		}
 	}
 }

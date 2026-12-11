@@ -14,10 +14,12 @@ login-companion > img {
   height: 100%;
   object-fit: contain;
 }
+/* The floor keeps the button a 44px touch target and lets the sizes the host
+   page sets apply, down to the 6rem (96px) compact header. */
 :host {
   display: block;
   contain: layout style;
-  min-height: 100px;
+  min-height: 44px;
 }
 :host .avatar {
   display: block;
