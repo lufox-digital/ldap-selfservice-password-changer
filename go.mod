@@ -8,7 +8,7 @@ require (
 	github.com/go-ldap/ldap/v3 v3.4.15
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/joho/godotenv v1.5.1
-	github.com/netresearch/simple-ldap-go v1.19.0
+	github.com/netresearch/simple-ldap-go v1.20.0
 	github.com/stretchr/testify v1.12.1
 	github.com/valyala/fasthttp v1.81.0
 	golang.org/x/net v0.65.0
