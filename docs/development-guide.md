@@ -31,7 +31,7 @@ no shim or bootstrapper to enable first — install Bun, then run `bun install`.
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/netresearch/ldap-selfservice-password-changer.git
+git clone https://github.com/lufox-digital/ldap-selfservice-password-changer.git
 cd ldap-selfservice-password-changer
 ```
 
@@ -896,7 +896,7 @@ docker build -t ldap-password-changer .
 docker run \
   -d --name ldap-password-changer \
   -p 3000:3000 \
-  ghcr.io/netresearch/ldap-selfservice-password-changer \
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer \
   -ldap-server ldaps://dc1.example.com:636 \
   -base-dn DC=example,DC=com \
   -readonly-user readonly \
@@ -915,7 +915,7 @@ docker run \
   -e LDAP_READONLY_USER=readonly \
   -e LDAP_READONLY_PASSWORD=readonly-password \
   -e LDAP_IS_AD=true \
-  ghcr.io/netresearch/ldap-selfservice-password-changer
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer
 ```
 
 ### Self-Signed Certificates

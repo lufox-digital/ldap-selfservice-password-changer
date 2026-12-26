@@ -47,7 +47,7 @@ docker run -d -p 3000:3000 \
   -e SMTP_PASSWORD=your_app_password \
   -e SMTP_FROM_ADDRESS=noreply@example.com \
   -e APP_BASE_URL=https://password.example.com \
-  ghcr.io/netresearch/ldap-selfservice-password-changer
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer
 ```
 
 Access at `http://localhost:3000`
@@ -61,7 +61,7 @@ Access at `http://localhost:3000`
 
 ```bash
 # Clone and build
-git clone https://github.com/netresearch/ldap-selfservice-password-changer
+git clone https://github.com/lufox-digital/ldap-selfservice-password-changer
 cd ldap-selfservice-password-changer
 bun install
 bun run build

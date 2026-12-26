@@ -137,7 +137,7 @@ ldap-selfservice-password-changer/
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/netresearch/ldap-selfservice-password-changer.git
+git clone https://github.com/lufox-digital/ldap-selfservice-password-changer.git
 cd ldap-selfservice-password-changer
 
 # 2. Install dependencies
@@ -158,7 +158,7 @@ Server runs on `http://localhost:3000` (default)
 
 ```bash
 # Using Docker
-docker pull ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 docker run -p 3000:3000 --env-file .env ldap-selfservice-password-changer
 
 # Or build from source

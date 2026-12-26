@@ -803,10 +803,10 @@ nikto -h https://passwd.example.com
 
 ```bash
 # Trivy
-docker run aquasec/trivy image ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker run aquasec/trivy image ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Grype
-grype ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+grype ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 ```
 
 **Expected Results**:

@@ -10,21 +10,21 @@
 
 ```bash
 # Pull latest image
-docker pull ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Run with environment file
 docker run -d \
   --name ldap-passwd \
   -p 3000:3000 \
   --env-file .env \
-  ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 ```
 
 ### Docker Compose
 
 ```bash
 # Clone repository
-git clone https://github.com/netresearch/ldap-selfservice-password-changer.git
+git clone https://github.com/lufox-digital/ldap-selfservice-password-changer.git
 cd ldap-selfservice-password-changer
 
 # Configure environment
@@ -337,7 +337,7 @@ env_file:
 # compose.production.yml
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000" # Bind to localhost only
@@ -434,7 +434,7 @@ spec:
     spec:
       containers:
         - name: ldap-passwd
-          image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+          image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
           ports:
             - containerPort: 3000
               name: http
@@ -617,7 +617,7 @@ systemctl reload nginx
 ```yaml
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     labels:
       - "traefik.enable=true"
 
@@ -975,7 +975,7 @@ services:
 
 ```bash
 # Pull latest version
-docker pull ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Restart container
 docker compose down
@@ -1011,7 +1011,7 @@ kubectl rollout restart deployment/ldap-passwd -n identity
 # Docker Swarm
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     deploy:
       replicas: 3
       update_config:
