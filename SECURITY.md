@@ -23,7 +23,7 @@ We take security seriously and appreciate responsible disclosure of vulnerabilit
 
 **Preferred Method: GitHub Security Advisories**
 
-1. Go to the [Security tab](https://github.com/netresearch/ldap-selfservice-password-changer/security)
+1. Go to the [Security tab](https://github.com/lufox-digital/ldap-selfservice-password-changer/security)
 2. Click "Report a vulnerability"
 3. Fill out the form with:
    - **Description**: Clear explanation of the vulnerability
@@ -272,7 +272,7 @@ Security updates are announced via:
 
 **For Users**:
 
-1. Check [Security Advisories](https://github.com/netresearch/ldap-selfservice-password-changer/security/advisories)
+1. Check [Security Advisories](https://github.com/lufox-digital/ldap-selfservice-password-changer/security/advisories)
 2. Review CHANGELOG for security fixes
 3. Pull latest Docker image or rebuild from source
 4. Test in staging environment
@@ -335,10 +335,10 @@ transitive version via the top-level `overrides` block in `package.json`.
 ```bash
 # Trivy
 docker run aquasec/trivy image \
-  ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Grype
-grype ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+grype ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 ```
 
 ### Manual Testing

@@ -10,21 +10,21 @@
 
 ```bash
 # Pull latest image
-docker pull ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Run with environment file
 docker run -d \
   --name ldap-passwd \
   -p 3000:3000 \
   --env-file .env \
-  ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+  ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 ```
 
 ### Docker Compose
 
 ```bash
 # Clone repository
-git clone https://github.com/netresearch/ldap-selfservice-password-changer.git
+git clone https://github.com/lufox-digital/ldap-selfservice-password-changer.git
 cd ldap-selfservice-password-changer
 
 # Configure environment
@@ -39,7 +39,7 @@ docker compose --profile dev up -d
 
 ```bash
 # Download latest release
-wget https://github.com/netresearch/ldap-selfservice-password-changer/releases/latest/download/ldap-passwd-linux-amd64
+wget https://github.com/lufox-digital/ldap-selfservice-password-changer/releases/latest/download/ldap-passwd-linux-amd64
 
 # Make executable
 chmod +x ldap-passwd-linux-amd64
@@ -337,7 +337,7 @@ env_file:
 # compose.production.yml
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     restart: unless-stopped
     ports:
       - "127.0.0.1:3000:3000" # Bind to localhost only
@@ -434,7 +434,7 @@ spec:
     spec:
       containers:
         - name: ldap-passwd
-          image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+          image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
           ports:
             - containerPort: 3000
               name: http
@@ -617,7 +617,7 @@ systemctl reload nginx
 ```yaml
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     labels:
       - "traefik.enable=true"
 
@@ -973,15 +973,20 @@ services:
 
 ### Updating Docker Image
 
+A deployment from before 2026-12-04 still names the image under the former
+organisation. Change `image:` in `compose.yml` or in the Kubernetes
+deployment to `ghcr.io/lufox-digital/ldap-selfservice-password-changer` first;
+a pull alone does not change it.
+
 ```bash
 # Pull latest version
-docker pull ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
 
 # Restart container
 docker compose down
 docker compose up -d
 
-# Or rolling update (Kubernetes)
+# Or rolling update (Kubernetes); apply the manifest first if you changed it
 kubectl rollout restart deployment/ldap-passwd -n identity
 ```
 
@@ -1011,7 +1016,7 @@ kubectl rollout restart deployment/ldap-passwd -n identity
 # Docker Swarm
 services:
   ldap-passwd:
-    image: ghcr.io/netresearch/ldap-selfservice-password-changer:latest
+    image: ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
     deploy:
       replicas: 3
       update_config:
@@ -1183,8 +1188,8 @@ docker exec ldap-passwd env | grep MIN_
 
 ## 📚 Additional Resources
 
-- **GitHub Repository**: https://github.com/netresearch/ldap-selfservice-password-changer
-- **Docker Image**: https://github.com/netresearch/ldap-selfservice-password-changer/pkgs/container/ldap-selfservice-password-changer
+- **GitHub Repository**: https://github.com/lufox-digital/ldap-selfservice-password-changer
+- **Docker Image**: https://github.com/lufox-digital/ldap-selfservice-password-changer/pkgs/container/ldap-selfservice-password-changer
 - **Development Guide**: [docs/development-guide.md](development-guide.md)
 - **Security Documentation**: [docs/security.md](security.md)
 - **API Reference**: [docs/api-reference.md](api-reference.md)

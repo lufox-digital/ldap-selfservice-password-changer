@@ -573,7 +573,7 @@ All are `devDependencies`; the package has no runtime `dependencies`.
 
 Per-package coverage percentages are not listed here — they go stale faster than
 anyone updates them. Run `go test -cover ./...`, or read the
-[Codecov dashboard](https://codecov.io/gh/netresearch/ldap-selfservice-password-changer).
+[Codecov dashboard](https://codecov.io/gh/lufox-digital/ldap-selfservice-password-changer).
 
 ### Unit Tests
 

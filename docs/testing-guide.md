@@ -646,7 +646,7 @@ jobs:
 
 > The repository already runs Go tests, linting, and license checks through
 > [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), which delegates to the shared
-> `netresearch/.github` `go-check.yml` workflow with `setup-bun: true`. Add the frontend
+> `lufox-digital/.github` `go-check.yml` workflow with `setup-bun: true`. Add the frontend
 > test steps there rather than creating a competing workflow.
 
 ### Pre-Commit Checks

@@ -33,7 +33,7 @@ RUN set -eux; \
 FROM scratch AS runner
 
 LABEL org.opencontainers.image.title="LDAP Self-Service Password Changer" \
-      org.opencontainers.image.source="https://github.com/netresearch/ldap-selfservice-password-changer" \
+      org.opencontainers.image.source="https://github.com/lufox-digital/ldap-selfservice-password-changer" \
       org.opencontainers.image.vendor="Netresearch DTT GmbH" \
       org.opencontainers.image.licenses="MIT"
 

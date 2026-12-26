@@ -4,7 +4,7 @@ name: Release
 # release lifecycle (preflight -> binaries -> container -> atomic publish)
 # to the release-go-app.yml reusable orchestrator.
 #
-# INTENTIONAL DRIFT from the netresearch/.github go-app template:
+# INTENTIONAL DRIFT from the lufox-digital/.github go-app template:
 # 32-bit linux targets (386, arm/v6, arm/v7) are removed from BOTH the
 # binary matrix and the container platforms because gofiber/fiber/v3 uses
 # math.MaxUint32, which overflows int on 32-bit platforms. Recorded in

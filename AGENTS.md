@@ -15,7 +15,7 @@
 
 LDAP self-service password changer (hybrid Go + TypeScript web app). Email-based reset, rate limiting, WCAG 2.2 AAA compliance. Single binary deployment with embedded assets.
 
-**Stack**: Go 1.27 + Fiber v3, TypeScript (ultra-strict), Tailwind CSS 4, Docker multi-stage, **Bun** (migrated from pnpm in [`8f69f47`](https://github.com/netresearch/ldap-selfservice-password-changer/commit/8f69f47)).
+**Stack**: Go 1.27 + Fiber v3, TypeScript (ultra-strict), Tailwind CSS 4, Docker multi-stage, **Bun** (migrated from pnpm in [`8f69f47`](https://github.com/lufox-digital/ldap-selfservice-password-changer/commit/8f69f47)).
 
 ## Commands
 
@@ -101,7 +101,7 @@ PR:
 
 ## Releases
 
-Unified with the org's release pipeline ([`netresearch/.github`](https://github.com/netresearch/.github) reusables).
+Unified with the org's release pipeline ([`lufox-digital/.github`](https://github.com/lufox-digital/.github) reusables).
 
 ```bash
 git tag -s vX.Y.Z -m "vX.Y.Z"    # annotated + signed tag (required)
