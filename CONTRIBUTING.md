@@ -264,7 +264,7 @@ const form = document.querySelector("#form");
 The coverage gate is enforced by Codecov; its project and patch targets live in
 the repository's Codecov configuration, which is the authority for the numbers.
 Current per-package coverage is on the
-[Codecov dashboard](https://codecov.io/gh/netresearch/ldap-selfservice-password-changer),
+[Codecov dashboard](https://codecov.io/gh/lufox-digital/ldap-selfservice-password-changer),
 and `go test -cover ./...` prints it locally.
 
 Per-package percentages are deliberately not restated here. They used to be, and
@@ -471,7 +471,7 @@ For significant architectural or design decisions, create an ADR:
 ### Getting Help
 
 - **Documentation**: Check [docs/](docs/) directory first
-- **Issues**: Search [existing issues](https://github.com/netresearch/ldap-selfservice-password-changer/issues)
+- **Issues**: Search [existing issues](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues)
 - **Discussions**: Use GitHub Discussions for questions
 
 ### Reporting Bugs

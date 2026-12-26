@@ -10,7 +10,7 @@ body:
       value: |
         ## 🔒 Security Vulnerability Reporting
 
-        **⚠️ IMPORTANT: For sensitive security vulnerabilities, please use GitHub's [Private Security Advisory](https://github.com/netresearch/ldap-selfservice-password-changer/security/advisories/new) feature instead of creating a public issue.**
+        **⚠️ IMPORTANT: For sensitive security vulnerabilities, please use GitHub's [Private Security Advisory](https://github.com/lufox-digital/ldap-selfservice-password-changer/security/advisories/new) feature instead of creating a public issue.**
 
         Use this public issue template only for:
         - Security enhancements or hardening suggestions

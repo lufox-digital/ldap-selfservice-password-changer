@@ -13,7 +13,7 @@ services:
       - test
 
   # OpenLDAP server with seeded dev users.
-  # Pattern borrowed from netresearch/ldap-manager dev stack.
+  # Pattern borrowed from lufox-digital/ldap-manager dev stack.
   openldap:
     image: osixia/openldap:2.6.15
     container_name: gopherpass-openldap

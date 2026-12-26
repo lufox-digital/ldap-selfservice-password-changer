@@ -242,7 +242,7 @@ type resetEmailData struct {
 ## References
 
 - [ADR 0002: Self-Service Password Reset Functionality](0002-password-reset-functionality.md)
-- [Issue #627: Custom email templates](https://github.com/netresearch/ldap-selfservice-password-changer/issues/627)
+- [Issue #627: Custom email templates](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/627)
 - [RFC 5322 - Internet Message Format](https://tools.ietf.org/html/rfc5322)
 - [RFC 2045 - MIME Part One: Format of Internet Message Bodies](https://tools.ietf.org/html/rfc2045)
 - [RFC 2046 - MIME Part Two: Media Types](https://tools.ietf.org/html/rfc2046)

@@ -6,7 +6,7 @@
 #   - authenticated users can read everything else
 #
 # Config is read from environment so compose.yml stays the single source of
-# truth. Patterned after netresearch/ldap-manager's dev stack.
+# truth. Patterned after lufox-digital/ldap-manager's dev stack.
 set -euo pipefail
 
 LDAP_HOST="${1:-ldap://openldap:389}"

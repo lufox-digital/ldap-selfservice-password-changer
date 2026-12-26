@@ -180,7 +180,7 @@ go test ./... -cover
 ```
 
 **Current coverage**: tracked by Codecov, not restated here — see the
-[codecov badge and dashboard](https://codecov.io/gh/netresearch/ldap-selfservice-password-changer).
+[codecov badge and dashboard](https://codecov.io/gh/lufox-digital/ldap-selfservice-password-changer).
 Hardcoded per-package percentages in Markdown go stale within a release; the
 command above prints the authoritative local numbers.
 
@@ -223,8 +223,8 @@ There is no CSRF protection; see WAF-02 in
 
 ### Official Links
 
-- **Repository**: https://github.com/netresearch/ldap-selfservice-password-changer
-- **Docker Image**: https://github.com/netresearch/ldap-selfservice-password-changer/pkgs/container/ldap-selfservice-password-changer
+- **Repository**: https://github.com/lufox-digital/ldap-selfservice-password-changer
+- **Docker Image**: https://github.com/lufox-digital/ldap-selfservice-password-changer/pkgs/container/ldap-selfservice-password-changer
 - **License**: [MIT License](LICENSE)
 
 ### External Documentation
@@ -232,7 +232,7 @@ There is no CSRF protection; see WAF-02 in
 - [Go Fiber Documentation](https://docs.gofiber.io/)
 - [Tailwind CSS v4 Docs](https://tailwindcss.com/docs)
 - [WCAG 2.2 Guidelines](https://www.w3.org/WAI/WCAG22/quickref/)
-- [simple-ldap-go](https://github.com/netresearch/simple-ldap-go)
+- [simple-ldap-go](https://github.com/lufox-digital/simple-ldap-go)
 
 ### Contributing
 

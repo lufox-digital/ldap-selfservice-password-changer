@@ -7,11 +7,11 @@ Self-service password **change & reset** for **Active Directory and LDAP** — w
 
   <img src="./internal/web/static/logo.webp" height="256" alt="GopherPass Logo">
 
-[![CI](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/ci.yml/badge.svg)](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/codeql.yml/badge.svg)](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/codeql.yml)
-[![Template Drift](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/check-template-drift.yml/badge.svg)](https://github.com/netresearch/ldap-selfservice-password-changer/actions/workflows/check-template-drift.yml)
-[![codecov](https://codecov.io/gh/netresearch/ldap-selfservice-password-changer/branch/main/graph/badge.svg)](https://codecov.io/gh/netresearch/ldap-selfservice-password-changer)
-[![managed by netresearch/.github templates](https://img.shields.io/badge/template-netresearch%2F.github-2F99A4?logo=github)](https://github.com/netresearch/.github/tree/main/templates/go-app)
+[![CI](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/ci.yml/badge.svg)](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/codeql.yml/badge.svg)](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/codeql.yml)
+[![Template Drift](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/check-template-drift.yml/badge.svg)](https://github.com/lufox-digital/ldap-selfservice-password-changer/actions/workflows/check-template-drift.yml)
+[![codecov](https://codecov.io/gh/lufox-digital/ldap-selfservice-password-changer/branch/main/graph/badge.svg)](https://codecov.io/gh/lufox-digital/ldap-selfservice-password-changer)
+[![managed by lufox-digital/.github templates](https://img.shields.io/badge/template-lufox--digital%2F.github-2F99A4?logo=github)](https://github.com/lufox-digital/.github/tree/main/templates/go-app)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![WCAG 2.2 AAA](https://img.shields.io/badge/WCAG%202.2-AAA%20Compliant-brightgreen?style=flat-square)](https://www.w3.org/WAI/WCAG22/quickref/?currentsidebar=%23col_customize&levels=aaa)
 
@@ -358,6 +358,6 @@ GopherPass is licensed under the [MIT License](LICENSE).
 
 **Built with ❤️ by [Netresearch DTT GmbH](https://www.netresearch.de/)**
 
-[Documentation](docs/) • [Issues](https://github.com/netresearch/ldap-selfservice-password-changer/issues) • [Contributing](#contributing)
+[Documentation](docs/) • [Issues](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues) • [Contributing](#contributing)
 
 </div>
