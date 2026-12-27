@@ -974,13 +974,15 @@ services:
 ### Updating Docker Image
 
 A deployment from before 2026-12-04 still names the image under the former
-organisation. Change `image:` in `compose.yml` or in the Kubernetes
-deployment to `ghcr.io/lufox-digital/ldap-selfservice-password-changer` first;
-a pull alone does not change it.
+organisation, and a pull alone does not change that. If it uses the tag
+`latest`, change `ghcr.io/netresearch/` to `ghcr.io/lufox-digital/` in the
+`image:` line of `compose.yml` or in the Kubernetes deployment first. If it
+pins a version from before that date, keep the old address until you move to a
+newer version, because most older tags exist only there.
 
 ```bash
-# Pull latest version
-docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
+# Pull the image that compose.yml names
+docker compose pull
 
 # Restart container
 docker compose down
