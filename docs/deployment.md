@@ -974,19 +974,31 @@ services:
 ### Updating Docker Image
 
 A deployment from before 2026-12-04 still names the image under the former
-organisation. Change `image:` in `compose.yml` or in the Kubernetes
-deployment to `ghcr.io/lufox-digital/ldap-selfservice-password-changer` first;
-a pull alone does not change it.
+organisation, and a pull alone does not change that. The tag decides the step:
+
+- **`latest`:** change `ghcr.io/netresearch/` to `ghcr.io/lufox-digital/` in the
+  `image:` line of `compose.yml` or of the Kubernetes deployment, then update.
+- **A pinned version up to 1.8.0:** keep the old address, because these tags exist
+  only there (1.7.0 exists under both). Change the address together with the first
+  version after 1.8.0.
+
+With Docker Compose. If you use the production example, add
+`-f compose.production.yml` after `docker compose` in each command:
 
 ```bash
-# Pull latest version
-docker pull ghcr.io/lufox-digital/ldap-selfservice-password-changer:latest
-
-# Restart container
+# Pull the image that compose.yml names, then restart
+docker compose pull
 docker compose down
 docker compose up -d
+```
 
-# Or rolling update (Kubernetes); apply the manifest first if you changed it
+With `docker run`: pull the image with your tag, remove the old container, and
+start it again with the command from the installation.
+
+With Kubernetes:
+
+```bash
+# Apply the manifest first if you changed it
 kubectl rollout restart deployment/ldap-passwd -n identity
 ```
 
