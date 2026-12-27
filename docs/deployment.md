@@ -982,7 +982,8 @@ organisation, and a pull alone does not change that. The tag decides the step:
   only there (1.7.0 exists under both). Change the address together with the first
   version after 1.8.0.
 
-With Docker Compose:
+With Docker Compose. If you use the production example, add
+`-f compose.production.yml` after `docker compose` in each command:
 
 ```bash
 # Pull the image that compose.yml names, then restart
@@ -990,6 +991,9 @@ docker compose pull
 docker compose down
 docker compose up -d
 ```
+
+With `docker run`: pull the image with your tag, remove the old container, and
+start it again with the command from the installation.
 
 With Kubernetes:
 
