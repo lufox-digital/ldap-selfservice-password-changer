@@ -7,8 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [v1.9.0] - 2026-12-30
+
+### Upgrade notes
+
+- **The hint at the username shows no example any more.** If your users need one, set `BRANDING_USERNAME_EXAMPLE`, for example to `firstname.lastname`, which every installation showed before.
+- **The container image has a new address.** It is `ghcr.io/lufox-digital/ldap-selfservice-password-changer`. The versions up to 1.8.0 stay at the old address under `ghcr.io/netresearch`; new versions appear only at the new one.
+
 ### Added
 
+- `PASSWORD_HINT` shows a text of the operator at the field for a new password, on the change page and on the reset page. A new password that stands in this text is refused. Unset or empty shows none ([#791](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/791)).
+- `PAGE_NOTICE` shows a text of the operator below the heading of the start page, for example who can use it. Unset or empty shows none ([#792](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/792)).
 - `BRANDING_USERNAME_EXAMPLE` sets the username the hint below each username field gives as an example ([#764](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/764)). Unset or empty, the hint gives none.
 
 ### Changed
@@ -16,9 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The footer attribution reads "Built by Lufox Digital GmbH" and links to www.lufox.de: Netresearch DTT GmbH is now Lufox Digital GmbH.
 - **The username hints show no example by default.** v1.8.0 told every user "Enter your network username (e.g., firstname.lastname)", which is wrong for directories with another username pattern. The hint now reads "Your network username."; installations that want the old example set `BRANDING_USERNAME_EXAMPLE=firstname.lastname`.
 - A failed password change or reset answers 503 when the directory could not be reached and 422 for every other failure (wrong password, unknown user, policy or configuration refusal), instead of 500 for both ([#765](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/765)). The texts are unchanged.
+- An input error, such as an empty field, a new password that breaks a rule or an expired reset link, answers 422 instead of 500. A wrong number of parameters answers 400 ([#763](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/763)). A monitoring that counts 500 as a fault of the server sees fewer of them.
+- Go module dependencies are updated: `netresearch/simple-ldap-go` 1.23.1 ([#790](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/790)) and `valyala/fasthttp` 1.81.0.
 
 ### Security
 
+- The binaries and the container image are built with Go 1.27.5 instead of 1.27.4. It contains security fixes to `encoding/json`, `mime`, `mime/multipart` and `net/http` ([Go release history](https://go.dev/doc/devel/release#go1.27.5)). `golang.org/x/net` is 0.65.0.
+- The CA certificate bundle in the container image comes from Alpine 3.25.1 instead of 3.24.4 ([#779](https://github.com/lufox-digital/ldap-selfservice-password-changer/pull/779)).
 - `bunfig.toml` sets a minimum release age of three days for bun resolves, including Renovate's weekly lock-file maintenance ([#766](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues/766)). A security fix that needs a younger version adds that exact `name@version` to `minimumReleaseAgeExcludes`; see the development guide.
 
 ---
