@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [v1.9.1] - 2026-12-30
+
+### Changed
+
+- The licence, the README and the vendor label of the container image name Lufox Digital GmbH, the new name of Netresearch DTT GmbH. The program is the same as in v1.9.0.
+
+---
+
 ## [v1.9.0] - 2026-12-30
 
 ### Upgrade notes
