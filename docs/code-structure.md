@@ -96,6 +96,7 @@ type Opts struct {
     MinLowercase               uint
     PasswordCanIncludeUsername bool
     PasswordHint               string
+    PageNotice                 string
 
     // Password Reset Configuration
     PasswordResetEnabled        bool

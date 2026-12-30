@@ -164,6 +164,14 @@ PASSWORD_CAN_INCLUDE_USERNAME=false
 PASSWORD_HINT=
 ```
 
+#### Page Notice
+
+```bash
+# Text below the heading of the start page, for example who can use it
+# (default: empty, no text)
+PAGE_NOTICE=
+```
+
 #### Password Reset Feature
 
 ```bash

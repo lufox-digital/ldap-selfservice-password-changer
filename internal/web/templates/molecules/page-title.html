@@ -3,8 +3,8 @@
   {{ index . 0 }}
 </h1>
 
-{{ if gt (len .) 1 }}
-<p class="comfortable:text-sm compact:text-xs text-center text-gray-700 dark:text-gray-300" data-hide-on-success>
+{{ if and (gt (len .) 1) (index . 1) }}
+<p class="comfortable:text-sm comfortable:mb-4 compact:text-xs compact:mb-2 wrap-anywhere text-center text-gray-700 dark:text-gray-300" data-hide-on-success>
   {{ index . 1 }}
 </p>
 {{ end }} {{ if gt (len .) 2 }}
