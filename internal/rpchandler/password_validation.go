@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"unicode/utf16"
+	"unicode/utf8"
 
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/options"
 	"github.com/netresearch/ldap-selfservice-password-changer/internal/validators"
@@ -25,6 +26,20 @@ func errPasswordTooLong() error {
 		"The new password must not be longer than %d characters.",
 		MaxPasswordLength,
 	))
+}
+
+// containsFold reports whether part stands in text, in any upper or lower case.
+// A comparison of strings.ToLower results misses letters with two lower-case
+// forms, such as the Greek sigma.
+func containsFold(text, part string) bool {
+	runes, length := []rune(text), utf8.RuneCountInString(part)
+	for start := 0; start+length <= len(runes); start++ {
+		if strings.EqualFold(string(runes[start:start+length]), part) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // ValidateNewPassword validates a new password against configured requirements.
@@ -99,6 +114,11 @@ func ValidateNewPassword(password, username string, opts *options.Opts) error {
 		username != "" &&
 		strings.Contains(strings.ToLower(password), strings.ToLower(username)) {
 		return inputError(msgPasswordHasUsername)
+	}
+
+	// Everybody can read the hint, so an example in it is no secret.
+	if password != "" && containsFold(opts.PasswordHint, password) {
+		return inputError(msgTakenFromHint)
 	}
 
 	return nil

@@ -95,6 +95,7 @@ type Opts struct {
     MinUppercase               uint
     MinLowercase               uint
     PasswordCanIncludeUsername bool
+    PasswordHint               string
 
     // Password Reset Configuration
     PasswordResetEnabled        bool
@@ -379,6 +380,7 @@ predicates with `opts`.
 - ✅ Minimum uppercase (`MIN_UPPERCASE`, default 1)
 - ✅ Minimum lowercase (`MIN_LOWERCASE`, default 1)
 - ✅ Username exclusion (`PASSWORD_CAN_INCLUDE_USERNAME`, default false, i.e. excluded) — enforced in `rpchandler`
+- ✅ Hint exclusion (`PASSWORD_HINT`, default empty) — a password that stands in the hint is refused, in `rpchandler` only
 
 ---
 

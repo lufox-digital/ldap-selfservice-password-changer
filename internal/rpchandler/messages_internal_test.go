@@ -16,6 +16,7 @@ var userFacingMessages = []string{
 	msgNewPasswordEmpty,
 	msgPasswordUnchanged,
 	msgPasswordHasUsername,
+	msgTakenFromHint,
 	msgBadRequest,
 	msgUnknownMethod,
 	msgResetDisabled,

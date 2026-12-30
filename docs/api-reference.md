@@ -85,6 +85,7 @@ Changes a user's password in the LDAP/ActiveDirectory server.
 - `"The new password must contain at least {N} uppercase letter(s)."`
 - `"The new password must contain at least {N} lowercase letter(s)."`
 - `"The new password must not contain your username."`
+- `"Choose a new password that is not in the hint."`
 
 ##### Rate Limit Error
 
@@ -177,7 +178,8 @@ func (c *Handler) changePassword(params []string) ([]string, error) {
   // 8. Uppercase validation (validators.MinUppercaseLettersInString)
   // 9. Lowercase validation (validators.MinLowercaseLettersInString)
   // 10. Username inclusion check (optional, based on c.opts.PasswordCanIncludeUsername)
-  // 11. LDAP password change operation
+  // 11. Hint check (c.opts.PasswordHint)
+  // 12. LDAP password change operation
 
   return []string{"password changed successfully"}, nil
 }
@@ -237,6 +239,7 @@ All validation rules are configurable via environment variables or command-line 
 | Minimum Uppercase  | `MIN_UPPERCASE` / `--min-uppercase`                                 | 1       | `MinUppercaseLettersInString`                                             | `mustIncludeUppercase(n)`              |
 | Minimum Lowercase  | `MIN_LOWERCASE` / `--min-lowercase`                                 | 1       | `MinLowercaseLettersInString`                                             | `mustIncludeLowercase(n)`              |
 | Username Exclusion | `PASSWORD_CAN_INCLUDE_USERNAME` / `--password-can-include-username` | false   | `!strings.Contains(strings.ToLower(password), strings.ToLower(username))` | `mustNotIncludeUsername` (conditional) |
+| Hint Exclusion     | `PASSWORD_HINT` / `--password-hint`                                 | empty   | `!containsFold(hint, password)`                                           | none, the server answers               |
 
 ### Symbol Character Set
 

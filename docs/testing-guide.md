@@ -821,6 +821,7 @@ Steps:
 
 1. Open the change-password page in either density mode
 2. Verify the username hint ("Your network username.", or "Your network username, for example jdoe42." with `BRANDING_USERNAME_EXAMPLE=jdoe42`; a blank value gives no example) is visible below the label without any click
+3. With `PASSWORD_HINT` set, verify that its text is visible below the label "New Password" here and on the reset page. Then send the example from the text as the new password: the answer is "Choose a new password that is not in the hint."
 
 Expected: Hints are always visible and referenced by the input's `aria-describedby`
 

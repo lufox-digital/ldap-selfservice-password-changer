@@ -69,6 +69,8 @@ MIN_SYMBOLS=1
 MIN_UPPERCASE=1
 MIN_LOWERCASE=1
 PASSWORD_CAN_INCLUDE_USERNAME=false
+# Hint at the field for a new password; a password that stands in it is refused.
+PASSWORD_HINT=
 
 # Branding (optional; unset => stock appearance)
 # BRANDING_DIR replaces individual static assets; only the allowlist in

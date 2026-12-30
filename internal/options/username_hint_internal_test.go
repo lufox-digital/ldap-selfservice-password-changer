@@ -59,25 +59,7 @@ func TestParseArgs_UsernameExample(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("LDAP_SERVER", "ldaps://ldap.example.com:636")
-			t.Setenv("LDAP_BASE_DN", "dc=example,dc=com")
-			t.Setenv("LDAP_READONLY_USER", "cn=readonly,dc=example,dc=com")
-			t.Setenv("LDAP_READONLY_PASSWORD", "secret")
-			// t.Setenv restores the caller's value afterwards; the unset case
-			// then removes the variable, so an exported value cannot leak in.
-			t.Setenv("BRANDING_USERNAME_EXAMPLE", "")
-			if tt.env == nil {
-				if err := os.Unsetenv("BRANDING_USERNAME_EXAMPLE"); err != nil {
-					t.Fatal(err)
-				}
-			} else {
-				t.Setenv("BRANDING_USERNAME_EXAMPLE", *tt.env)
-			}
-
-			opts, err := ParseArgs(nil)
-			if err != nil {
-				t.Fatalf("ParseArgs: %v", err)
-			}
+			opts := parseWithEnv(t, "BRANDING_USERNAME_EXAMPLE", tt.env)
 			if got := opts.UsernameHint(); got != tt.wantHint {
 				t.Errorf("UsernameHint() = %q, want %q", got, tt.wantHint)
 			}
@@ -86,3 +68,31 @@ func TestParseArgs_UsernameExample(t *testing.T) {
 }
 
 func ptr(s string) *string { return &s }
+
+// parseWithEnv runs ParseArgs with the required settings and with the variable
+// name set to value, or unset when value is nil.
+func parseWithEnv(t *testing.T, name string, value *string) *Opts {
+	t.Helper()
+
+	t.Setenv("LDAP_SERVER", "ldaps://ldap.example.com:636")
+	t.Setenv("LDAP_BASE_DN", "dc=example,dc=com")
+	t.Setenv("LDAP_READONLY_USER", "cn=readonly,dc=example,dc=com")
+	t.Setenv("LDAP_READONLY_PASSWORD", "secret")
+	// t.Setenv restores the caller's value afterwards; the unset case
+	// then removes the variable, so an exported value cannot leak in.
+	t.Setenv(name, "")
+	if value == nil {
+		if err := os.Unsetenv(name); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		t.Setenv(name, *value)
+	}
+
+	opts, err := ParseArgs(nil)
+	if err != nil {
+		t.Fatalf("ParseArgs: %v", err)
+	}
+
+	return opts
+}
