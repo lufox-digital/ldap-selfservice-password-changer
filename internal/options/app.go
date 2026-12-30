@@ -55,6 +55,10 @@ type Opts struct {
 	MinUppercase               uint
 	MinLowercase               uint
 	PasswordCanIncludeUsername bool
+	// PasswordHint is the hint at the field for a new password. Everybody
+	// can read it, so a new password must not stand in it. Empty, the default,
+	// shows none.
+	PasswordHint string
 
 	// Password Reset Configuration
 	PasswordResetEnabled         bool
@@ -322,6 +326,12 @@ func ParseArgs(args []string) (*Opts, error) {
 			"password-can-include-username",
 			envBoolOrDefault("PASSWORD_CAN_INCLUDE_USERNAME", false, errs),
 			"Enables that the password can include the username.",
+		)
+		fPasswordHint = fs.String(
+			"password-hint",
+			envStringOrDefault("PASSWORD_HINT", ""),
+			"Hint at the field for a new password. A new password that stands in it is refused. "+
+				"Unset or empty shows none.",
 		)
 
 		// Password Reset flags
@@ -593,6 +603,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		MinUppercase:               *fMinUppercase,
 		MinLowercase:               *fMinLowercase,
 		PasswordCanIncludeUsername: *fPasswordCanIncludeUsername,
+		PasswordHint:               strings.TrimSpace(*fPasswordHint),
 
 		PasswordResetEnabled:         *fPasswordResetEnabled,
 		UnlockAccountOnPasswordReset: *fUnlockAccountOnPasswordReset,

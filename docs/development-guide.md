@@ -80,6 +80,7 @@ MIN_SYMBOLS="1"
 MIN_UPPERCASE="1"
 MIN_LOWERCASE="1"
 PASSWORD_CAN_INCLUDE_USERNAME="false"
+PASSWORD_HINT=""
 ```
 
 **Configuration Notes**:
@@ -494,6 +495,7 @@ ldap-selfservice-password-changer/
 | `MIN_UPPERCASE`                 | No       | `1`     | Minimum uppercase letters                 |
 | `MIN_LOWERCASE`                 | No       | `1`     | Minimum lowercase letters                 |
 | `PASSWORD_CAN_INCLUDE_USERNAME` | No       | `false` | Allow username in password                |
+| `PASSWORD_HINT`                 | No       | -       | Hint at the field for a new password      |
 
 ### Command-Line Flags
 
@@ -532,6 +534,9 @@ All environment variables have corresponding flags:
 
 --password-can-include-username
     Allow password to include username
+
+--password-hint string
+    Hint at the field for a new password; a password that stands in it is refused
 ```
 
 **Example**:

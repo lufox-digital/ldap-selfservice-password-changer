@@ -157,6 +157,11 @@ MIN_LOWERCASE=1
 
 # Allow username in password (default: false)
 PASSWORD_CAN_INCLUDE_USERNAME=false
+
+# Hint at the field for a new password (default: empty, no hint).
+# A new password that stands in this text is refused. The text must fit the
+# rules above.
+PASSWORD_HINT=
 ```
 
 #### Password Reset Feature
