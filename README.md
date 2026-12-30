@@ -342,7 +342,7 @@ bun run dev
 
 ## Project Background
 
-GopherPass was originally developed by [Netresearch DTT GmbH](https://www.netresearch.de/) for Active Directory environments and later expanded to support OpenLDAP. The project emphasizes security, accessibility, and user experience while maintaining simplicity and ease of deployment.
+GopherPass was originally developed by Netresearch DTT GmbH, today [Lufox Digital GmbH](https://www.lufox.de/), for Active Directory environments and later expanded to support OpenLDAP. The project emphasizes security, accessibility, and user experience while maintaining simplicity and ease of deployment.
 
 ## Contributing
 
@@ -361,7 +361,7 @@ GopherPass is licensed under the [MIT License](LICENSE).
 
 <div align="center">
 
-**Built with ❤️ by [Netresearch DTT GmbH](https://www.netresearch.de/)**
+**Built with ❤️ by [Lufox Digital GmbH](https://www.lufox.de/)**
 
 [Documentation](docs/) • [Issues](https://github.com/lufox-digital/ldap-selfservice-password-changer/issues) • [Contributing](#contributing)
 
