@@ -81,6 +81,7 @@ MIN_UPPERCASE="1"
 MIN_LOWERCASE="1"
 PASSWORD_CAN_INCLUDE_USERNAME="false"
 PASSWORD_HINT=""
+PAGE_NOTICE=""
 ```
 
 **Configuration Notes**:
@@ -496,6 +497,7 @@ ldap-selfservice-password-changer/
 | `MIN_LOWERCASE`                 | No       | `1`     | Minimum lowercase letters                 |
 | `PASSWORD_CAN_INCLUDE_USERNAME` | No       | `false` | Allow username in password                |
 | `PASSWORD_HINT`                 | No       | -       | Hint at the field for a new password      |
+| `PAGE_NOTICE`                   | No       | -       | Text below the heading of the start page  |
 
 ### Command-Line Flags
 
@@ -537,6 +539,9 @@ All environment variables have corresponding flags:
 
 --password-hint string
     Hint at the field for a new password; a password that stands in it is refused
+
+--page-notice string
+    Text below the heading of the start page, for example who can use it
 ```
 
 **Example**:

@@ -59,6 +59,9 @@ type Opts struct {
 	// can read it, so a new password must not stand in it. Empty, the default,
 	// shows none.
 	PasswordHint string
+	// PageNotice is a text below the heading of the start page, for example
+	// who can use it. Empty, the default, shows none.
+	PageNotice string
 
 	// Password Reset Configuration
 	PasswordResetEnabled         bool
@@ -333,6 +336,11 @@ func ParseArgs(args []string) (*Opts, error) {
 			"Hint at the field for a new password. A new password that stands in it is refused. "+
 				"Unset or empty shows none.",
 		)
+		fPageNotice = fs.String(
+			"page-notice",
+			envStringOrDefault("PAGE_NOTICE", ""),
+			"Text below the heading of the start page, for example who can use it. Unset or empty shows none.",
+		)
 
 		// Password Reset flags
 		fPasswordResetEnabled = fs.Bool(
@@ -604,6 +612,7 @@ func ParseArgs(args []string) (*Opts, error) {
 		MinLowercase:               *fMinLowercase,
 		PasswordCanIncludeUsername: *fPasswordCanIncludeUsername,
 		PasswordHint:               strings.TrimSpace(*fPasswordHint),
+		PageNotice:                 strings.TrimSpace(*fPageNotice),
 
 		PasswordResetEnabled:         *fPasswordResetEnabled,
 		UnlockAccountOnPasswordReset: *fUnlockAccountOnPasswordReset,

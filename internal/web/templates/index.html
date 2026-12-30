@@ -25,7 +25,7 @@
       {{ template "keyholder-header" .branding }}
 
       <main role="main">
-        {{ template "page-title" (slice "Change Your Password" "" "Password Change Form") }}
+        {{ template "page-title" (slice "Change Your Password" .opts.PageNotice "Password Change Form") }}
 
         <form class="space-y-4" id="form" method="post" novalidate aria-label="Password change form" autocomplete="on">
           {{ template "noscript-notice" }}

@@ -95,6 +95,10 @@ GopherPass is configured via environment variables or command-line flags. Key se
 - `MIN_LOWERCASE` - Required lowercase letters (default: 1)
 - `PASSWORD_HINT` - Hint at the field for a new password, on the change page and on the reset page (default: empty, no hint). Example: `At least three words and a number with hyphens and one capital letter, for example Apple-river-table-47.` The text must fit the rules that you set here. A new password that stands in this text is refused, because everybody can read it
 
+### Page Notice
+
+- `PAGE_NOTICE` - Text below the heading of the start page (default: empty, no text). Example: `For customer accounts only. Employees use the page in the company network.` The page is in English, so a text in another language gets the wrong voice in a screen reader
+
 ### Password Reset Feature
 
 - `PASSWORD_RESET_ENABLED` - Enable email-based password reset
