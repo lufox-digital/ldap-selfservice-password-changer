@@ -34,7 +34,7 @@ FROM scratch AS runner
 
 LABEL org.opencontainers.image.title="LDAP Self-Service Password Changer" \
       org.opencontainers.image.source="https://github.com/lufox-digital/ldap-selfservice-password-changer" \
-      org.opencontainers.image.vendor="Netresearch DTT GmbH" \
+      org.opencontainers.image.vendor="Lufox Digital GmbH" \
       org.opencontainers.image.licenses="MIT"
 
 # Run as nobody:nogroup (65534:65534) for defense-in-depth.
