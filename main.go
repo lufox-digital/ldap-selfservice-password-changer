@@ -260,8 +260,8 @@ func buildApp(opts *options.Opts) (*fiber.App, error) {
 	app.Get("/static/"+webstatic.ManifestFile, manifestHandler(assets, manifest))
 
 	app.Use("/static", static.New("", static.Config{
-		FS:     assets,
-		MaxAge: staticCacheMaxAgeSeconds,
+		FS:             assets,
+		ModifyResponse: staticCacheControl,
 	}))
 
 	return app, nil
@@ -320,6 +320,19 @@ func versionedCacheControl(c fiber.Ctx) error {
 	} else {
 		c.Set(fiber.HeaderCacheControl, "no-cache")
 	}
+	return nil
+}
+
+// staticCacheControl lets browsers and shared caches keep a static file for a
+// day. The header is set here and not through static.Config.MaxAge, because
+// whether MaxAge sends "public" depends on the fiber release.
+func staticCacheControl(c fiber.Ctx) error {
+	status := c.Response().StatusCode()
+	if status < fiber.StatusOK || status >= fiber.StatusBadRequest {
+		return nil
+	}
+	c.Set(fiber.HeaderCacheControl, fmt.Sprintf("public, max-age=%d", staticCacheMaxAgeSeconds))
+
 	return nil
 }
 

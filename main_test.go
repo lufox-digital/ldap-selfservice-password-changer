@@ -636,6 +636,10 @@ func TestBuildApp_VersionedAssets(t *testing.T) {
 	status, cacheControl = get("/static/favicon.ico")
 	require.Equal(t, http.StatusOK, status)
 	assert.Equal(t, fmt.Sprintf("public, max-age=%d", staticCacheMaxAgeSeconds), cacheControl)
+
+	status, cacheControl = get("/static/missing.txt")
+	require.Equal(t, http.StatusNotFound, status)
+	assert.Empty(t, cacheControl, "a missing file must not be cached")
 }
 
 // TestRegisterCorePages verifies the real registerCorePages function wires
